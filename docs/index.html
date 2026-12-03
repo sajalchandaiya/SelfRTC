@@ -181,6 +181,15 @@
   .req small { display:block; color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.06em; font-weight:600; }
   .req strong { display:block; font-size:17px; margin-top:4px; }
 
+  .stack { display:grid; grid-template-columns:1fr 1fr; gap:18px; max-width:1000px; margin:0 auto; }
+  .stack-col { padding:24px; border-radius:var(--radius); border:1px solid var(--line); background:var(--card); }
+  .stack-col h3 { margin:0 0 4px; font-size:18px; }
+  .stack-col p { margin:0 0 16px; color:var(--muted); font-size:15px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { padding:7px 14px; border-radius:999px; border:1px solid var(--line2); background:#ffffff08; font-size:14px; font-weight:600; transition:border-color .15s, background .15s; }
+  .chip:hover { border-color:var(--green); background:#22c55e14; }
+  @media (max-width: 720px) { .stack { grid-template-columns:1fr; } }
+
   /* faq */
   .faq { max-width:820px; margin:0 auto; }
   .faq details { border-bottom:1px solid var(--line); }
@@ -245,7 +254,7 @@
   <div class="wrap">
     <a class="logo" href="#"><span class="logo-mark"><svg class="i" style="width:18px;height:18px"><use href="#i-phone"/></svg></span>OpenRTC</a>
     <div class="nav-links">
-      <a href="#features">Features</a><a href="#how">How it works</a><a href="#compare">Compare</a><a href="#screens">Screenshots</a><a href="#faq">FAQ</a>
+      <a href="#features">Features</a><a href="#how">How it works</a><a href="#stack">Integrations</a><a href="#compare">Compare</a><a href="#screens">Screenshots</a><a href="#faq">FAQ</a>
     </div>
     <a class="btn btn-ghost btn-sm" href="https://github.com/sajalchandaiya/SelfRTC"><svg class="i" style="width:18px;height:18px"><use href="#i-github"/></svg>GitHub</a>
   </div>
@@ -360,6 +369,20 @@ client.<span class="f">mountCallUI</span>();          <span class="c">// ringing
 }
 
 <span class="k">await</span> OpenRTC.calls.<span class="f">invite</span>(to: [<span class="s">'bob'</span>], video: <span class="k">true</span>);</code></pre></div>
+    </div>
+  </div>
+</section>
+
+<section id="stack">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Works with your stack</span>
+      <h2>Keep your backend. Add calling.</h2>
+      <p>SelfRTC runs next to your existing backend. You add one endpoint that signs a token, then drop the SDK into your frontend. Every guide has tested, copy-paste code.</p>
+    </div>
+    <div class="stack">
+      <div class="stack-col reveal"><h3>Frontend</h3><p>Drop-in call UI, or build your own on SDK events.</p><div class="chips"><a class="chip" href="https://github.com/sajalchandaiya/SelfRTC/blob/main/docs/guides/web.md#plain-html--javascript-no-npm-no-bundler">Plain HTML / JS</a><a class="chip" href="https://github.com/sajalchandaiya/SelfRTC/blob/main/docs/guides/web.md#react">React</a><a class="chip" href="https://github.com/sajalchandaiya/SelfRTC/blob/main/docs/guides/web.md#nextjs-app-router">Next.js</a><a class="chip" href="https://github.com/sajalchandaiya/SelfRTC/blob/main/docs/guides/web.md#vue-3">Vue / Nuxt</a><a class="chip" href="https://github.com/sajalchandaiya/SelfRTC/blob/main/docs/guides/web.md#angular">Angular</a><a class="chip" href="https://github.com/sajalchandaiya/SelfRTC/blob/main/docs/guides/web.md#svelte--sveltekit">Svelte</a><a class="chip" href="https://github.com/sajalchandaiya/SelfRTC/tree/main/sdks/flutter">Flutter</a></div></div>
+      <div class="stack-col reveal"><h3>Backend</h3><p>One token endpoint with no dependencies, tested against a live server.</p><div class="chips"><a class="chip" href="https://github.com/sajalchandaiya/SelfRTC/blob/main/docs/guides/backend.md#python-django-flask-fastapi">Python</a><a class="chip" href="https://github.com/sajalchandaiya/SelfRTC/blob/main/docs/guides/backend.md#python-django-flask-fastapi">Django</a><a class="chip" href="https://github.com/sajalchandaiya/SelfRTC/blob/main/docs/guides/backend.md#ruby-rails-sinatra">Ruby on Rails</a><a class="chip" href="https://github.com/sajalchandaiya/SelfRTC/blob/main/docs/guides/backend.md#php-laravel-symfony-plain-php">PHP / Laravel</a><a class="chip" href="https://github.com/sajalchandaiya/SelfRTC/blob/main/docs/guides/backend.md#go">Go</a><a class="chip" href="https://github.com/sajalchandaiya/SelfRTC/blob/main/docs/guides/backend.md#java--kotlin-spring-boot">Java / Spring</a><a class="chip" href="https://github.com/sajalchandaiya/SelfRTC/blob/main/docs/guides/backend.md#c--net-aspnet-core">.NET</a><a class="chip" href="https://github.com/sajalchandaiya/SelfRTC/blob/main/docs/guides/backend.md#nodejs-express-nestjs-fastify">Node.js</a></div></div>
     </div>
   </div>
 </section>

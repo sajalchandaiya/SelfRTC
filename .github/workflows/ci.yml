@@ -11,6 +11,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # Runtimes for the backend token examples (examples/backends/*); PHP, Ruby, Python, Java are preinstalled.
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
       - run: npm ci
       - run: npx playwright-core install --with-deps chromium
       - run: npm run test:all

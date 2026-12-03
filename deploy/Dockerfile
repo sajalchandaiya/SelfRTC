@@ -24,6 +24,8 @@ COPY --from=build /app/protocol/package.json protocol/
 COPY --from=build /app/protocol/dist protocol/dist
 COPY --from=build /app/server/package.json server/
 COPY --from=build /app/server/dist server/dist
+COPY --from=build /app/sdks/web/browser sdks/web/browser
+COPY --from=build /app/sdks/web/sw sdks/web/sw
 COPY --from=build /app/examples/web-basic/public examples/web-basic/public
 RUN mkdir -p /data && chown node:node /data
 USER node

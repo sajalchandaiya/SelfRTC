@@ -29,6 +29,8 @@ export interface ServerConfig {
   };
   /** Directory served as static files in dev mode. */
   staticDir: string;
+  /** Web SDK package dir (browser build + service worker), served at /sdk/*. */
+  sdkDir: string;
   maxPeersPerRoom: number;
   /** SQLite file for devices, push config and call history (":memory:" for tests). */
   dbPath: string;
@@ -124,6 +126,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
       turnCredentialTtlSeconds: int(env.OPENRTC_TURN_TTL_SECONDS, 24 * 3600, 'OPENRTC_TURN_TTL_SECONDS'),
     },
     staticDir: env.OPENRTC_STATIC_DIR ?? path.resolve(here, '../../examples/web-basic/public'),
+    sdkDir: env.OPENRTC_SDK_DIR ?? path.resolve(here, '../../sdks/web'),
     maxPeersPerRoom: int(env.OPENRTC_MAX_PEERS_PER_ROOM, 50, 'OPENRTC_MAX_PEERS_PER_ROOM'),
     dbPath: env.OPENRTC_DB_PATH ?? path.resolve('data/openrtc.db'),
     ringTimeoutSeconds: int(env.OPENRTC_RING_TIMEOUT_SECONDS, 30, 'OPENRTC_RING_TIMEOUT_SECONDS'),

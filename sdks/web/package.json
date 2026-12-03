@@ -24,11 +24,13 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./openrtc-sw.js": "./sw/openrtc-sw.js"
+    "./openrtc-sw.js": "./sw/openrtc-sw.js",
+    "./browser": "./browser/openrtc.js"
   },
   "files": [
     "dist",
-    "sw"
+    "sw",
+    "browser"
   ],
   "dependencies": {
     "@openrtc/protocol": "0.1.0",

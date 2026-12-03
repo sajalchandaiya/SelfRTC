@@ -27,7 +27,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc -b protocol sdks/web server && npm run build -w examples/web-basic",
+    "build": "tsc -b protocol sdks/web server && npm run build:sdk-browser && npm run build -w examples/web-basic",
+    "build:sdk-browser": "esbuild sdks/web/dist/index.js --bundle --format=esm --target=es2020 --minify --sourcemap --legal-comments=eof --outfile=sdks/web/browser/openrtc.js",
     "typecheck": "tsc -b protocol sdks/web server",
     "dev": "npm run build && OPENRTC_DEV_MODE=true node --disable-warning=ExperimentalWarning server/dist/index.js",
     "start": "node --disable-warning=ExperimentalWarning server/dist/index.js",

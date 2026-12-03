@@ -14,7 +14,7 @@
 [![SFU: mediasoup](https://img.shields.io/badge/SFU-mediasoup-ff6f00.svg)](https://mediasoup.org)
 [![Node 22+](https://img.shields.io/badge/node-22%2B-339933.svg)](https://nodejs.org)
 
-[Screenshots](#-screenshots) · [Quick start](#-quick-start-5-minutes) · [Deploy](#-deploy-on-your-own-server) · [Backend](#-connect-your-backend) · [Web SDK](#-web-sdk-browser) · [Flutter SDK](#-flutter-sdk-android-ios-web-desktop) · [AI agent prompt](#-let-your-ai-agent-do-the-integration) · [FAQ](#-faq)
+[Screenshots](#-screenshots) · [Quick start](#-quick-start-5-minutes) · [Deploy](#-deploy-on-your-own-server) · [Guides](#-integration-guides-pick-your-stack) · [Backend](#-connect-your-backend) · [Web SDK](#-web-sdk-browser) · [Flutter SDK](#-flutter-sdk-android-ios-web-desktop) · [AI agent prompt](#-let-your-ai-agent-do-the-integration) · [FAQ](#-faq)
 
 <img src="docs/screenshots/web-screen-share-desktop.png" alt="OpenRTC group video call with screen sharing in the browser: a self-hosted, free WebRTC alternative to Agora" width="860">
 
@@ -277,6 +277,24 @@ Point the `rtc.example.com` DNS record at your server, then reload Caddy. Your a
 
 ---
 
+## 📚 Integration guides: pick your stack
+
+SelfRTC works **next to any backend and any frontend**. Your backend only signs a small token, and your frontend drops in the SDK. Every guide below has copy-paste code that we've tested.
+
+| Your frontend | Guide | | Your backend | Guide |
+|---|---|---|---|---|
+| **Plain HTML / JS** (no build step) | [web guide →](docs/guides/web.md#plain-html--javascript-no-npm-no-bundler) | | **Python** (Django, Flask, FastAPI) | [backend guide →](docs/guides/backend.md#python-django-flask-fastapi) |
+| **React** (Vite, CRA) | [web guide →](docs/guides/web.md#react) | | **Ruby** (Rails, Sinatra) | [backend guide →](docs/guides/backend.md#ruby-rails-sinatra) |
+| **Next.js** (App Router) | [web guide →](docs/guides/web.md#nextjs-app-router) | | **PHP** (Laravel, Symfony, plain) | [backend guide →](docs/guides/backend.md#php-laravel-symfony-plain-php) |
+| **Vue 3 / Nuxt** | [web guide →](docs/guides/web.md#vue-3) | | **Go** | [backend guide →](docs/guides/backend.md#go) |
+| **Angular** | [web guide →](docs/guides/web.md#angular) | | **Java / Kotlin** (Spring Boot) | [backend guide →](docs/guides/backend.md#java--kotlin-spring-boot) |
+| **Svelte / SvelteKit** | [web guide →](docs/guides/web.md#svelte--sveltekit) | | **C# / .NET** (ASP.NET Core) | [backend guide →](docs/guides/backend.md#c--net-aspnet-core) |
+| **Flutter** (Android, iOS, web, desktop) | [Flutter section ↓](#-flutter-sdk-android-ios-web-desktop) | | **Node.js** (Express, NestJS, Next) | [backend guide →](docs/guides/backend.md#nodejs-express-nestjs-fastify) |
+
+> **"My core backend is Python/Ruby/PHP/… and I need WebRTC."** Keep your backend exactly as it is. Run the SelfRTC server next to it (like a database), and add **one** endpoint that returns a token for the logged-in user. That's the whole server-side integration. [`examples/backends/python/app.py`](examples/backends/python/app.py) is a complete working example, standard library only, and is tested end to end in a real browser.
+
+---
+
 ## 🔌 Connect your backend
 
 Your backend needs **one endpoint**: it checks that the user is logged in and returns an OpenRTC token for them. Tokens are standard **HS256 JWTs**, so any JWT library works. The examples below have **no dependencies**.
@@ -340,18 +358,7 @@ def openrtc_token(api_key, api_secret, identity, name=None, room=None, ttl_secon
 ```
 </details>
 
-<details>
-<summary><b>Any other language (PHP, Go, Java, Ruby, .NET, …)</b></summary>
-
-Use your language's JWT library and sign with **HS256** and your API secret. Use the claims from the table above. For example, PHP with `firebase/php-jwt`:
-
-```php
-$token = \Firebase\JWT\JWT::encode([
-  'iss' => getenv('OPENRTC_API_KEY'), 'sub' => (string)$user->id, 'name' => $user->name,
-  'iat' => time(), 'exp' => time() + 6 * 3600, 'grants' => ['publish' => true, 'subscribe' => true],
-], getenv('OPENRTC_API_SECRET'), 'HS256');
-```
-</details>
+**Ruby, PHP, Go, Java, C#/.NET** and framework endpoints (Django, Flask, FastAPI, Rails, Laravel, Spring Boot, ASP.NET Core, Express, NestJS): see the **[backend guide](docs/guides/backend.md)**. Every token function there is a real file in [`examples/backends/`](examples/backends) that CI runs against a live server.
 
 **From the CLI** (for testing):
 
@@ -381,12 +388,22 @@ The real-time signaling protocol (WebSocket JSON) is documented in [protocol/REA
 
 ## 🌐 Web SDK (browser)
 
+> Step-by-step code for **plain HTML/JS, React, Next.js, Vue, Angular and Svelte** is in the **[web integration guide](docs/guides/web.md)**.
+
 ### Install
 
-The packages aren't on npm yet. Build them from this repo and install the two tarballs:
+**No build step (plain HTML/JS, server-rendered pages):** your SelfRTC server serves the SDK itself:
+
+```html
+<script type="module">
+  import { OpenRTC } from 'https://rtc.example.com/sdk/openrtc.js';
+</script>
+```
+
+**npm-based apps:** the packages aren't on npm yet. Build them from this repo and install the two tarballs:
 
 ```bash
-# in the openrtc repo
+# in the SelfRTC repo
 npm ci && npm run build
 npm pack -w protocol -w sdks/web          # → openrtc-protocol-0.1.0.tgz, openrtc-client-0.1.0.tgz
 
@@ -534,7 +551,9 @@ Copy the prompt below into **Claude Code, Cursor, GitHub Copilot, Windsurf** or 
 
 ````text
 You are integrating OpenRTC (free, self-hosted WebRTC calling: 1:1 + group calls, screen sharing, push ringing)
-into THIS repository. Source + docs: https://github.com/sajalchandaiya/SelfRTC (read its README.md and protocol/README.md first).
+into THIS repository. Source + docs: https://github.com/sajalchandaiya/SelfRTC. Read its README.md, then the guide for
+this repo's stack: docs/guides/web.md (HTML/JS, React, Next.js, Vue, Angular, Svelte) and docs/guides/backend.md
+(Python, Ruby, PHP, Go, Java, C#, Node). Copy the token function for this backend's language from examples/backends/.
 
 MY SETUP (edit these):
 - OpenRTC server URL: https://rtc.example.com   (or "not deployed yet — give me the deploy steps")
@@ -547,7 +566,9 @@ FACTS ABOUT OPENRTC (do not invent other APIs):
    for calling. With "room": "<name>" = room token for joining that room. API key/secret come from
    `node server/dist/cli.js create-app` and are configured on the server as OPENRTC_API_KEYS=key:secret.
 2. Web SDK: package @openrtc/client (not on npm yet: build the repo, `npm pack -w protocol -w sdks/web`, install
-   both .tgz files). Usage:
+   both .tgz files). Sites without a bundler can instead `import { OpenRTC } from '<serverUrl>/sdk/openrtc.js'`.
+   Create ONE client per logged-in user (React/Vue: in a provider/composable; Next.js: dynamic import in a
+   'use client' component), and disconnect() it on logout/unmount. Usage:
      const client = new OpenRTC({ serverUrl, displayName, tokenProvider: async () => '<fetch token from backend>' });
      client.mountCallUI(); await client.connect();
      await client.calls.invite({ to: 'bob' | ['bob','carol'], video: true });
@@ -616,11 +637,13 @@ All settings are environment variables:
 | Flutter SDK `openrtc_flutter`: Dart mediasoup-client port, rooms, calls, group calls, screen share, FCM/CallKit ringing, call UI, `setup` tool | ✅ unit tests, plus Flutter-web ↔ JS end-to-end tests in Chromium |
 | Web: ring when no tab is open (Web Push, service worker with Accept and Decline, deep-link auto-answer) | ✅ tested in Chromium |
 | `deploy/`: Dockerfile, Docker Compose with coturn | ⚠️ written, not yet tested |
-| Packages on npm and pub.dev | 🔜 for now install from this repo (see above) |
+| Integration guides: plain HTML/JS, React, Next.js, Vue (run in Chromium), Angular and Svelte (not build-tested); backends in 7 languages | ✅ |
+| Packages on npm and pub.dev | 🔜 for now install from this repo (see above), or load `/sdk/openrtc.js` from your server |
 
 **Tests:**
 - 14 calling and 8 signaling tests
-- 9 real-browser tests: rooms, calling UI, group calls with screen share, Web Push
+- Backend token examples in 7 languages (Node, Python, Ruby, PHP, Go, Java, C#) checked against a live server
+- 10 real-browser tests: rooms, calling UI, group calls with screen share, Web Push, plain HTML page + Python backend
 - 27 Flutter unit tests
 - 6 Flutter-web ↔ JS end-to-end tests
 
@@ -696,10 +719,12 @@ server/                   Node.js/TypeScript server: signaling, calls, rooms, me
 sdks/web/                 @openrtc/client: Web SDK + drop-in call UI + service worker
 sdks/flutter/             openrtc_flutter: Flutter SDK (Android, iOS, web, desktop)
 examples/web-basic/       browser demos: call.html (calling) and index.html (rooms)
+examples/plain-html/      single-file HTML page (SDK loaded from the server, no build step)
+examples/backends/        token code for Python, Ruby, PHP, Go, Java, C#, Node (tested in CI) + Python demo app
 examples/flutter_call_app Flutter example app
 deploy/                   Dockerfile, docker-compose (+ coturn), .env.example
 tests/                    integration + real-browser end-to-end tests
-docs/                     screenshots and the project landing page
+docs/                     integration guides (docs/guides), screenshots, landing page
 ```
 
 See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for the roadmap.

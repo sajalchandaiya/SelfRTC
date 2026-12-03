@@ -10,6 +10,7 @@ import { WorkerPool } from './media/WorkerPool.js';
 import { RoomManager } from './rooms/RoomManager.js';
 import { Connection } from './signaling/Connection.js';
 import { serveStatic } from './http/static.js';
+import { serveSdk } from './http/sdk.js';
 import { handleApi, json } from './http/api.js';
 import { Store } from './store/Store.js';
 import { PushService } from './push/PushService.js';
@@ -52,6 +53,7 @@ export async function startServer(
       const url = new URL(req.url ?? '/', 'http://localhost');
       if (url.pathname === '/healthz') return json(res, 200, { status: 'ok', ...rooms.stats(), sessions: sessions.size });
       if (await handleApi(req, res, url, { config, store, calls, push })) return;
+      if (await serveSdk(config.sdkDir, req, res, url.pathname)) return;
 
       if (config.devMode && url.pathname === '/dev/token') {
         // DEV ONLY: in production the customer's backend mints tokens with its API secret.
