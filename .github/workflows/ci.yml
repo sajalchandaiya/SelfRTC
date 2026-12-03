@@ -44,6 +44,26 @@ jobs:
           flutter pub get
           flutter analyze --no-fatal-infos
 
+  react-native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Build the SDK and install it into the example app (as tarballs, like users do)
+        run: ./examples/react-native-call-app/scripts/install-sdk.sh
+      - name: Type-check the example app against the packed SDK
+        working-directory: examples/react-native-call-app
+        run: npx tsc --noEmit
+      - name: Build the Android app (all native modules, one ABI)
+        working-directory: examples/react-native-call-app/android
+        run: ./gradlew assembleDebug -PreactNativeArchitectures=x86_64 --console=plain
+
   docker:
     runs-on: ubuntu-latest
     steps:

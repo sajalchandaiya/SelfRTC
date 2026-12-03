@@ -1,0 +1,76 @@
+{
+  "name": "@selfrtc/react-native",
+  "version": "0.1.0",
+  "description": "React Native SDK for SelfRTC, the free self-hosted WebRTC platform: 1:1 and group video calls on Android and iOS, with a drop-in call screen and native ringing (CallKit, ConnectionService).",
+  "keywords": [
+    "react-native",
+    "webrtc",
+    "video-call",
+    "voice-call",
+    "group-call",
+    "callkit",
+    "self-hosted",
+    "mediasoup",
+    "agora-alternative",
+    "open-source"
+  ],
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "react-native": "lib/index.js",
+  "files": [
+    "lib",
+    "src",
+    "ios",
+    "android/build.gradle",
+    "android/src",
+    "SelfRTCReactNative.podspec",
+    "react-native.config.js",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p ."
+  },
+  "peerDependencies": {
+    "@selfrtc/client": "0.1.0",
+    "@selfrtc/protocol": "0.1.0",
+    "@react-native-async-storage/async-storage": ">=1.21.0",
+    "react": ">=18.2.0",
+    "react-native": ">=0.74.0",
+    "react-native-callkeep": ">=4.3.0",
+    "react-native-svg": ">=15.0.0",
+    "react-native-voip-push-notification": ">=3.3.0",
+    "react-native-webrtc": ">=124.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react-native-callkeep": {
+      "optional": true
+    },
+    "react-native-voip-push-notification": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@selfrtc/client": "file:../web",
+    "@selfrtc/protocol": "file:../../protocol",
+    "@react-native-async-storage/async-storage": "^3.1.1",
+    "@types/react": "^19.2.0",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-callkeep": "^4.6.1",
+    "react-native-svg": "^15.16.2",
+    "react-native-voip-push-notification": "^3.4.0",
+    "react-native-webrtc": "^155.0.1",
+    "typescript": "^5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sajalchandaiya/SelfRTC.git",
+    "directory": "sdks/react-native"
+  },
+  "homepage": "https://github.com/sajalchandaiya/SelfRTC#-react-native-sdk-android-ios",
+  "license": "Apache-2.0",
+  "funding": {
+    "type": "buymeacoffee",
+    "url": "https://buymeacoffee.com/sajal0206"
+  }
+}

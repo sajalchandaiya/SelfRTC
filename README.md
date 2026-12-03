@@ -4,7 +4,7 @@
 
 ### Free, self-hosted WebRTC platform: a no-cost, open-source alternative to Agora
 
-**Add 1:1 calls, group video calls and screen sharing to your web or Flutter app, on your own server. No per-minute fees, no usage limits, no vendor lock-in.**
+**Add 1:1 calls, group video calls and screen sharing to your web, Flutter or React Native app, on your own server. No per-minute fees, no usage limits, no vendor lock-in.**
 
 [![CI](https://github.com/sajalchandaiya/SelfRTC/actions/workflows/ci.yml/badge.svg)](https://github.com/sajalchandaiya/SelfRTC/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
@@ -12,11 +12,12 @@
 [![Price](https://img.shields.io/badge/price-free%20forever-2ea44f.svg)](#-faq)
 [![Web SDK](https://img.shields.io/badge/SDK-Web%20(TypeScript)-3178c6.svg)](#-web-sdk-browser)
 [![Flutter SDK](https://img.shields.io/badge/SDK-Flutter-02569B.svg)](#-flutter-sdk-android-ios-web)
+[![React Native SDK](https://img.shields.io/badge/SDK-React%20Native-61DAFB.svg)](#%EF%B8%8F-react-native-sdk-android-ios)
 [![SFU: mediasoup](https://img.shields.io/badge/SFU-mediasoup-ff6f00.svg)](https://mediasoup.org)
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/sajal0206)
 [![Node 22+](https://img.shields.io/badge/node-22%2B-339933.svg)](https://nodejs.org)
 
-[Screenshots](#-screenshots) · [Quick start](#-quick-start-5-minutes) · [Deploy](#-deploy-on-your-own-server) · [Guides](#-integration-guides-pick-your-stack) · [Backend](#-connect-your-backend) · [Web SDK](#-web-sdk-browser) · [Flutter SDK](#-flutter-sdk-android-ios-web) · [AI agent prompt](#-let-your-ai-agent-do-the-integration) · [FAQ](#-faq)
+[Screenshots](#-screenshots) · [Quick start](#-quick-start-5-minutes) · [Deploy](#-deploy-on-your-own-server) · [Guides](#-integration-guides-pick-your-stack) · [Backend](#-connect-your-backend) · [Web SDK](#-web-sdk-browser) · [Flutter SDK](#-flutter-sdk-android-ios-web) · [React Native SDK](#%EF%B8%8F-react-native-sdk-android-ios) · [AI agent prompt](#-let-your-ai-agent-do-the-integration) · [FAQ](#-faq)
 
 <img src="docs/screenshots/web-screen-share-desktop.png" alt="SelfRTC group video call with screen sharing in the browser: a self-hosted, free WebRTC alternative to Agora" width="860">
 
@@ -46,7 +47,7 @@ Hosted calling APIs such as Agora, Twilio Video or Vonage bill **per participant
   - Android: FCM and the full-screen call UI
   - iOS: PushKit VoIP and CallKit
   - Browsers: standard Web Push, no Firebase needed
-- 🎨 **Drop-in call UI** for web and Flutter: incoming, outgoing, in-call, group grid, screen-share spotlight and the "add people" sheet, in light and dark themes. You can also build your own UI on the SDK events.
+- 🎨 **Drop-in call UI** for web, Flutter and React Native: incoming, outgoing, in-call, group grid, screen-share spotlight and the "add people" sheet, in light and dark themes. You can also build your own UI on the SDK events.
 - 🧩 **Rooms API** for meetings, classes and live sessions: join a room directly without the calling layer
 - 🔐 **Secure by default**:
   - your backend signs short-lived JWT access tokens
@@ -82,6 +83,18 @@ Hosted calling APIs such as Agora, Twilio Video or Vonage bill **per participant
     <td><img src="docs/screenshots/flutter-in-call.png" alt="Flutter video call UI" width="200"></td>
     <td><img src="docs/screenshots/flutter-screen-share.png" alt="Flutter screen share viewer" width="200"></td>
     <td><img src="docs/screenshots/web-home-dark.png" alt="Dark mode calling app" width="200"></td>
+  </tr>
+  <tr>
+    <th>React Native: incoming call</th>
+    <th>React Native: in a call</th>
+    <th>React Native: group call</th>
+    <th></th>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/rn-android-incoming-call.png" alt="React Native incoming call screen on Android" width="200"></td>
+    <td><img src="docs/screenshots/rn-android-in-call.png" alt="React Native 1:1 video call on Android" width="200"></td>
+    <td><img src="docs/screenshots/rn-android-group-call.png" alt="React Native group video call on Android" width="200"></td>
+    <td></td>
   </tr>
 </table>
 
@@ -138,7 +151,7 @@ Open the printed URL on each device and accept the certificate warning, because 
 ```
  ┌──────────────┐  1. "give me a call token"  ┌──────────────────┐
  │  Your app    │ ──────────────────────────▶ │  YOUR backend    │  any language: Node, Python,
- │ (Web/Flutter)│ ◀────────────────────────── │  (signs a JWT)   │  PHP, Go, Java, Ruby, …
+ │ (Web/mobile) │ ◀────────────────────────── │  (signs a JWT)   │  PHP, Go, Java, Ruby, …
  └──────┬───────┘     2. JWT (HS256)          └──────────────────┘
         │ 3. WSS /ws?token=…  (signaling: rings, accept, join)
         ▼
@@ -321,6 +334,7 @@ SelfRTC works **next to any backend and any frontend**. Your backend only signs 
 | **Angular** | [web guide →](docs/guides/web.md#angular) | | **Java / Kotlin** (Spring Boot) | [backend guide →](docs/guides/backend.md#java--kotlin-spring-boot) |
 | **Svelte / SvelteKit** | [web guide →](docs/guides/web.md#svelte--sveltekit) | | **C# / .NET** (ASP.NET Core) | [backend guide →](docs/guides/backend.md#c--net-aspnet-core) |
 | **Flutter** (Android, iOS, web) | [Flutter section ↓](#-flutter-sdk-android-ios-web) | | **Node.js** (Express, NestJS, Next) | [backend guide →](docs/guides/backend.md#nodejs-express-nestjs-fastify) |
+| **React Native** (Android, iOS) | [React Native section ↓](#%EF%B8%8F-react-native-sdk-android-ios) | | | |
 
 > **"My core backend is Python/Ruby/PHP/… and I need WebRTC."** Keep your backend exactly as it is. Run the SelfRTC server next to it (like a database), and add **one** endpoint that returns a token for the logged-in user. That's the whole server-side integration. [`examples/backends/python/app.py`](examples/backends/python/app.py) is a complete working example, standard library only, and is tested end to end in a real browser.
 
@@ -549,6 +563,35 @@ The full Flutter docs are in [sdks/flutter/README.md](sdks/flutter/README.md), a
 
 ---
 
+## ⚛️ React Native SDK (Android, iOS)
+
+`@selfrtc/react-native` runs the same calling core as the web SDK on top of [react-native-webrtc](https://github.com/react-native-webrtc/react-native-webrtc), so React Native, Flutter and browser users can all call each other. It includes a drop-in `<CallUI>` (incoming, outgoing, in-call, group grid, mute, camera, flip, speaker) and native ringing through CallKit (iOS) and ConnectionService (Android).
+
+```tsx
+import InCallManager from 'react-native-incall-manager';
+import RNCallKeep from 'react-native-callkeep';
+import { CallUI, createSelfRTC, setupNativeCalling } from '@selfrtc/react-native';
+
+const client = createSelfRTC({ serverUrl: 'https://rtc.example.com', displayName: user.name, tokenProvider });
+setupNativeCalling(client, { callKeep: RNCallKeep, appName: 'My App' });
+await client.connect();
+
+await client.calls.invite({ to: ['bob'], video: true });   // from your own button
+
+<CallUI client={client} inCallManager={InCallManager} />   // once, in your root view
+```
+
+| | Status |
+|---|---|
+| 1:1 and group calls, drop-in call UI | ✅ Tested on the Android emulator and the iOS simulator against a browser |
+| Ringing while the app is closed (FCM + ConnectionService, VoIP push + CallKit) | ⚠️ Implemented, not yet verified on a real phone |
+| Screen sharing from the phone | 🔜 Not yet (phones can view a share) |
+| Expo Go | ❌ Needs native modules: use a development build |
+
+The packages aren't on npm yet: install, native setup and push are in [sdks/react-native/README.md](sdks/react-native/README.md), and a complete example app is in [`examples/react-native-call-app`](examples/react-native-call-app).
+
+---
+
 ## 🔔 Push notifications (ring when the app is closed)
 
 | Platform | How | Setup |
@@ -591,7 +634,7 @@ The SDKs fetch the public part of this config from `GET /v1/client-config`, so *
 Copy the prompt below into **Claude Code, Cursor, GitHub Copilot, Windsurf** or any other coding agent. Open the agent in **your own app's repository**, fill in the three lines at the top, and the agent will:
 - deploy the server, or point the app at an existing one;
 - add the token endpoint to your backend;
-- wire calling into your web and/or Flutter app.
+- wire calling into your web, Flutter and/or React Native app.
 
 ````text
 You are integrating SelfRTC (free, self-hosted WebRTC calling: 1:1 + group calls, screen sharing, push ringing)
@@ -601,7 +644,7 @@ this repo's stack: docs/guides/web.md (HTML/JS, React, Next.js, Vue, Angular, Sv
 
 MY SETUP (edit these):
 - SelfRTC server URL: https://rtc.example.com   (or "not deployed yet — give me the deploy steps")
-- Clients to integrate: web | flutter | both
+- Clients to integrate: web | flutter | react-native (any combination)
 - How my app identifies the logged-in user: <e.g. req.user.id from session middleware>
 
 FACTS ABOUT SELFRTC (do not invent other APIs):
@@ -621,6 +664,12 @@ FACTS ABOUT SELFRTC (do not invent other APIs):
      await SelfRTC.initialize(serverUrl: ..., tokenProvider: () => <fetch token>, displayName: ...);
      runApp(const SelfRTCCallOverlay(child: MyApp()));
      await SelfRTC.calls.invite(to: ['bob'], video: true);
+3b. React Native SDK: @selfrtc/react-native (not on npm yet: build the tarballs as in sdks/react-native/README.md).
+     Peers: react-native-webrtc, react-native-svg, @react-native-async-storage/async-storage, react-native-callkeep,
+     react-native-voip-push-notification, react-native-incall-manager. Not Expo Go (needs a development build).
+     const client = createSelfRTC({ serverUrl, tokenProvider, displayName });
+     setupNativeCalling(client, { callKeep: RNCallKeep, appName: 'My App' }); await client.connect();
+     <CallUI client={client} inCallManager={InCallManager} />   (last child of the root view)
 4. Call history: GET {serverUrl}/v1/calls with Authorization: Bearer <session token>.
 5. Server needs: Node 22+ or Docker, a public IP in SELFRTC_ANNOUNCED_ADDRESS, SELFRTC_PUBLIC_URL, HTTPS in front
    (e.g. Caddy reverse_proxy to :7880), open UDP+TCP 40000-49999, and ideally coturn (TURN) on 3478.
@@ -635,6 +684,9 @@ b) Web (if selected): install the SDK, create the client once after login, mount
    copy the service worker, and disconnect on logout.
 c) Flutter (if selected): add the dependency, run the setup command, initialize after login, wrap the app in
    SelfRTCCallOverlay, add call buttons.
+c2) React Native (if selected): install the tarballs and peers, apply the Android manifest and iOS Info.plist
+   entries from sdks/react-native/README.md, request camera/mic permissions, create the client after login,
+   render <CallUI>, add call buttons.
 d) If the server isn't deployed: write the exact deploy steps for my hosting (Docker Compose in deploy/ or Node +
    systemd + Caddy), including the firewall ports.
 e) Verify: build/type-check the project, and give me a short manual test plan (two browsers/devices, call each other).
@@ -685,6 +737,7 @@ All settings are environment variables:
 | Push: FCM HTTP v1, APNs VoIP (CallKit) and Web Push, call tickets, invalid-token cleanup | ✅ tested against fake FCM/APNs servers. Not yet tested against real Google and Apple services. |
 | Web SDK `@selfrtc/client`: rooms, calls, auto-reconnect, background notifications, drop-in UI | ✅ |
 | Flutter SDK `selfrtc_flutter`: Dart mediasoup-client port, rooms, calls, group calls, screen share, FCM/CallKit ringing, call UI, `setup` tool | ✅ unit tests in CI; Flutter-web ↔ JS end-to-end tests in Chromium (run locally, not in CI yet) |
+| React Native SDK `@selfrtc/react-native`: calls, group calls, drop-in `<CallUI>`, CallKit/ConnectionService ringing | ✅ calls tested on the Android emulator and iOS simulator; Android build in CI. ⚠️ Ringing while closed not yet verified on a real phone; no screen sharing from the phone yet |
 | Web: ring when no tab is open (Web Push, service worker with Accept and Decline, deep-link auto-answer) | ✅ tested in Chromium |
 | `deploy/`: Dockerfile, Docker Compose with coturn | ✅ image built, run and smoke-tested in CI. ⚠️ Full compose stack and coturn not yet tried on a VPS. |
 | Integration guides: plain HTML/JS (in CI), React, Next.js, Vue (verified manually in Chromium, not in CI), Angular and Svelte (not build-tested); backends in 7 languages | ✅ |
@@ -695,6 +748,7 @@ All settings are environment variables:
 - Backend token examples in 7 languages (Node, Python, Ruby, PHP, Go, Java, C#) checked against a live server
 - 11 real-browser tests: rooms, calling UI, group calls with screen share, Web Push, plain HTML page + Python backend
 - 27 Flutter unit tests
+- 6 React Native SDK unit tests, plus the example app's Android build in CI
 - 6 Flutter-web ↔ JS end-to-end tests (run locally: `examples/flutter_call_app`)
 
 ```bash
@@ -720,7 +774,7 @@ Yes. SelfRTC is open source under the Apache-2.0 license. There are no per-minut
 <details>
 <summary><b>Is this a free alternative to Agora, Twilio Video, Vonage or Zoom SDK?</b></summary>
 
-For in-app voice calls, video calls, group calls and screen sharing, yes. You get a calling engine with ringing, push notifications for closed apps, and drop-in UIs for web and Flutter, without paying per minute. The difference: you host and operate the server yourself, so you own its uptime and scaling.
+For in-app voice calls, video calls, group calls and screen sharing, yes. You get a calling engine with ringing, push notifications for closed apps, and drop-in UIs for web, Flutter and React Native, without paying per minute. The difference: you host and operate the server yourself, so you own its uptime and scaling.
 </details>
 
 <details>
@@ -750,7 +804,7 @@ Media goes to `SELFRTC_ANNOUNCED_ADDRESS`. That must be your server's public IP.
 <details>
 <summary><b>Can I share my screen from a phone browser?</b></summary>
 
-No. Mobile browsers (Chrome on Android, Safari on iOS) don't support screen capture. Use the Flutter app on the phone, or a desktop browser. Phone browsers can still **view** someone else's shared screen.
+No. Mobile browsers (Chrome on Android, Safari on iOS) don't support screen capture. Use the Flutter app on the phone (React Native can't share yet), or a desktop browser. Phone browsers can still **view** someone else's shared screen.
 </details>
 
 <details>
@@ -768,10 +822,12 @@ protocol/                 signaling protocol v1 (source of truth): protocol/READ
 server/                   Node.js/TypeScript server: signaling, calls, rooms, mediasoup, push, auth, CLI
 sdks/web/                 @selfrtc/client: Web SDK + drop-in call UI + service worker
 sdks/flutter/             selfrtc_flutter: Flutter SDK (Android, iOS, web)
+sdks/react-native/        @selfrtc/react-native: React Native SDK (Android, iOS)
 examples/web-basic/       browser demos: call.html (calling) and index.html (rooms)
 examples/plain-html/      single-file HTML page (SDK loaded from the server, no build step)
 examples/backends/        token code for Python, Ruby, PHP, Go, Java, C#, Node (tested in CI) + Python demo app
 examples/flutter_call_app Flutter example app
+examples/react-native-call-app  React Native example app
 deploy/                   Dockerfile, docker-compose (+ coturn), .env.example
 tests/                    integration + real-browser end-to-end tests
 docs/                     integration guides (docs/guides), screenshots, landing page

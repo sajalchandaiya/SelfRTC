@@ -21,6 +21,10 @@ export interface SelfRTCOptions {
    */
   webPush?: boolean;
   serviceWorkerUrl?: string;
+  /** React Native / native apps only. Default "web". */
+  platform?: 'web' | 'android' | 'ios';
+  /** React Native / native apps only: stable id of this install. Default: localStorage. */
+  deviceId?: () => string | Promise<string>;
 }
 
 /** Entry point of the Web SDK. */
@@ -35,6 +39,8 @@ export class SelfRTC {
       notifications: opts.notifications !== false,
       webPush: opts.webPush,
       serviceWorkerUrl: opts.serviceWorkerUrl,
+      platform: opts.platform,
+      deviceId: opts.deviceId,
     });
   }
 

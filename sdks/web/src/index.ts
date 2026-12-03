@@ -5,6 +5,6 @@ export { LocalTrack, RemoteTrack, createLocalTracks, createScreenTracks, type Cr
 export { SelfRTCError } from './errors.js';
 export { PROTOCOL_VERSION } from '@selfrtc/protocol';
 export { Call, type CallDirection, type CallStatus, type CallEndedReason, type CallEvents } from './calls/Call.js';
-export { CallClient, type CallClientEvents, type InviteOptions, type SessionState } from './calls/CallClient.js';
+export { CallClient, randomId, type CallClientEvents, type InviteOptions, type SessionState, type PushTokens, type CallPlatformOptions } from './calls/CallClient.js';
 export { mountCallUI, type CallUIOptions } from './ui/CallOverlay.js';
 export { icon, type IconName } from './ui/icons.js';

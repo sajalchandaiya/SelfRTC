@@ -24,17 +24,44 @@ export interface InviteOptions {
 
 const DEVICE_ID_KEY = 'selfrtc.deviceId';
 
-function deviceId(): string {
+/** Random UUID v4. Works where `crypto.randomUUID` is missing (React Native, older browsers). */
+export function randomId(): string {
+  const c = (globalThis as { crypto?: Crypto }).crypto;
+  if (typeof c?.randomUUID === 'function') return c.randomUUID();
+  const b = new Uint8Array(16);
+  if (typeof c?.getRandomValues === 'function') c.getRandomValues(b);
+  else for (let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+  b[6] = (b[6]! & 0x0f) | 0x40;
+  b[8] = (b[8]! & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+function browserDeviceId(): string {
   try {
     let id = localStorage.getItem(DEVICE_ID_KEY);
     if (!id) {
-      id = crypto.randomUUID();
+      id = randomId();
       localStorage.setItem(DEVICE_ID_KEY, id);
     }
     return id;
   } catch {
-    return crypto.randomUUID();
+    return randomId();
   }
+}
+
+/** Options for running the calling layer outside a browser (React Native). */
+export interface CallPlatformOptions {
+  /** Reported to the server; decides which push channel rings this device. Default "web". */
+  platform?: 'web' | 'android' | 'ios';
+  /** Stable id of this app install. Default: kept in localStorage. */
+  deviceId?: () => string | Promise<string>;
+}
+
+/** Push tokens of this device: FCM (Android, iOS alerts) and APNs VoIP (iOS CallKit). */
+export interface PushTokens {
+  pushToken?: string | null;
+  voipToken?: string | null;
 }
 
 /**
@@ -53,7 +80,12 @@ export class CallClient extends Emitter<CallClientEvents> {
   constructor(
     private readonly serverUrl: string,
     private readonly tokenProvider: (() => Promise<string>) | undefined,
-    private readonly opts: { displayName?: string; notifications?: boolean; webPush?: boolean; serviceWorkerUrl?: string },
+    private readonly opts: {
+      displayName?: string;
+      notifications?: boolean;
+      webPush?: boolean;
+      serviceWorkerUrl?: string;
+    } & CallPlatformOptions,
   ) {
     super();
     // Opened from a call notification (service worker): ?selfrtcCall=<id>&selfrtcAction=accept|show
@@ -76,6 +108,39 @@ export class CallClient extends Emitter<CallClientEvents> {
 
   private deepLink?: { callId: string; accept: boolean };
   private lastToken?: string;
+  private pushTokens: PushTokens = {};
+
+  private get platform(): 'web' | 'android' | 'ios' {
+    return this.opts.platform ?? 'web';
+  }
+
+  /**
+   * Native apps: hand the server this device's push tokens (FCM and/or APNs VoIP).
+   * Safe to call any time; they are sent now if connected and on every reconnect.
+   */
+  async setPushTokens(tokens: PushTokens): Promise<void> {
+    this.pushTokens = { ...this.pushTokens, ...tokens };
+    if (this.state === 'connected') await this.request('device.update', tokens);
+  }
+
+  /**
+   * Act on a call the user answered or opened from a notification / native call screen.
+   * If the call is already known it is accepted now; otherwise as soon as the session
+   * (re)connects and the server reports it.
+   */
+  handleCallAction(callId: string, action: 'accept' | 'show'): void {
+    const call = this.calls.get(callId);
+    if (call) {
+      if (action === 'accept' && call.status === 'ringing' && call.direction === 'incoming') void call.accept().catch(() => {});
+      return;
+    }
+    this.deepLink = { callId, accept: action === 'accept' };
+  }
+
+  /** Looks up a known call by id. */
+  get(callId: string): Call | undefined {
+    return this.calls.get(callId);
+  }
 
   /** Active (not ended) calls. */
   get active(): Call[] {
@@ -114,16 +179,18 @@ export class CallClient extends Emitter<CallClientEvents> {
     });
     const hello = await signaling.request('session.hello', {
       protocolVersion: PROTOCOL_VERSION,
-      deviceId: deviceId(),
-      platform: 'web',
+      deviceId: this.opts.deviceId ? await this.opts.deviceId() : browserDeviceId(),
+      platform: this.platform,
       displayName: this.opts.displayName,
+      ...(this.pushTokens.pushToken ? { pushToken: this.pushTokens.pushToken } : {}),
+      ...(this.pushTokens.voipToken ? { voipToken: this.pushTokens.voipToken } : {}),
     });
     this.signaling = signaling;
     this.identity = hello.identity;
     this.retry = 0;
     this.setState('connected');
     this.reconcile(hello.calls);
-    if (this.opts.webPush !== false) void this.setupWebPush().catch((err) => console.warn('[selfrtc] web push unavailable:', err));
+    if (this.platform === 'web' && this.opts.webPush !== false) void this.setupWebPush().catch((err) => console.warn('[selfrtc] web push unavailable:', err));
   }
 
   /** Subscribes this browser to Web Push so calls ring even with no tab open. */

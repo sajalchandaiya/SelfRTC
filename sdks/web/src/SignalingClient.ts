@@ -25,12 +25,11 @@ interface Pending {
 
 /** Converts http(s)://host to ws(s)://host/ws?token=… */
 export function buildSocketUrl(serverUrl: string, token: string): string {
-  const url = new URL(serverUrl);
-  if (url.protocol === 'http:') url.protocol = 'ws:';
-  else if (url.protocol === 'https:') url.protocol = 'wss:';
-  url.pathname = url.pathname.replace(/\/+$/, '') + '/ws';
-  url.searchParams.set('token', token);
-  return url.toString();
+  // Plain string handling: React Native's URL implementation lacks a writable searchParams.
+  const m = /^(https?|wss?):\/\/([^/?#]+)([^?#]*)/i.exec(serverUrl.trim());
+  if (!m) throw new TypeError(`Invalid serverUrl: ${serverUrl}`);
+  const scheme = { http: 'ws', https: 'wss', ws: 'ws', wss: 'wss' }[m[1]!.toLowerCase() as 'http'];
+  return `${scheme}://${m[2]}${m[3]!.replace(/\/+$/, '')}/ws?token=${encodeURIComponent(token)}`;
 }
 
 /** JSON request/response + server events over one WebSocket. */
