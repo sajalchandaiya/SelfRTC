@@ -10,7 +10,7 @@
 
 **What you need:**
 
-1. A SelfRTC server, set up as in the [deploy guide](../../README.md#-deploy-on-your-own-server).
+1. A SelfRTC server, set up as in the [deploy guide](https://github.com/sajalchandaiya/SelfRTC/blob/main/README.md#-deploy-on-your-own-server).
 2. An API key and secret from `node server/dist/cli.js create-app` (or any random string of 32+ characters). Set them:
    - on the **SelfRTC server**: `SELFRTC_API_KEYS=<key>:<secret>`
    - on **your backend**: `SELFRTC_API_KEY=<key>` and `SELFRTC_API_SECRET=<secret>`
@@ -37,7 +37,7 @@
 | [C# / .NET](#c--net-aspnet-core) | no NuGet packages | ✅ CI (GitHub runners) |
 | [Node.js](#nodejs-express-nestjs-fastify) | `node:crypto` | ✅ CI |
 
-Every token function is a real file in [`examples/backends/`](../../examples/backends). [`tests/backend-tokens.test.mjs`](../../tests/backend-tokens.test.mjs) runs each one and checks three things against a live server:
+Every token function is a real file in [`examples/backends/`](https://github.com/sajalchandaiya/SelfRTC/tree/main/examples/backends). [`tests/backend-tokens.test.mjs`](https://github.com/sajalchandaiya/SelfRTC/blob/main/tests/backend-tokens.test.mjs) runs each one and checks three things against a live server:
 - the server accepts the token;
 - display names with quotes and accents survive;
 - a wrong secret is rejected.
@@ -50,7 +50,7 @@ The framework endpoints below are thin wrappers around those functions. Swap the
 
 ## Python (Django, Flask, FastAPI)
 
-[`examples/backends/python/selfrtc_token.py`](../../examples/backends/python/selfrtc_token.py):
+[`examples/backends/python/selfrtc_token.py`](https://github.com/sajalchandaiya/SelfRTC/blob/main/examples/backends/python/selfrtc_token.py):
 
 ```python
 """Python 3.7+ — standard library only.  Usage: python3 selfrtc_token.py <identity> [name] [room]"""
@@ -123,13 +123,13 @@ def selfrtc_token_route(user=Depends(get_current_user)):
                                    str(user.id), name=user.name)}
 ```
 
-**Runnable demo:** [`examples/backends/python/app.py`](../../examples/backends/python/app.py) uses only the standard library. It serves the [plain HTML page](../../examples/plain-html/index.html) and the token endpoint, so you can try a real call in two browser tabs. An end-to-end test runs exactly this setup in Chromium.
+**Runnable demo:** [`examples/backends/python/app.py`](https://github.com/sajalchandaiya/SelfRTC/blob/main/examples/backends/python/app.py) uses only the standard library. It serves the [plain HTML page](https://github.com/sajalchandaiya/SelfRTC/blob/main/examples/plain-html/index.html) and the token endpoint, so you can try a real call in two browser tabs. An end-to-end test runs exactly this setup in Chromium.
 
 ---
 
 ## Ruby (Rails, Sinatra)
 
-[`examples/backends/ruby/selfrtc_token.rb`](../../examples/backends/ruby/selfrtc_token.rb):
+[`examples/backends/ruby/selfrtc_token.rb`](https://github.com/sajalchandaiya/SelfRTC/blob/main/examples/backends/ruby/selfrtc_token.rb):
 
 ```ruby
 # Ruby 2.6+ — standard library only.  Usage: ruby selfrtc_token.rb <identity> [name] [room]
@@ -181,7 +181,7 @@ end
 
 ## PHP (Laravel, Symfony, plain PHP)
 
-[`examples/backends/php/selfrtc_token.php`](../../examples/backends/php/selfrtc_token.php):
+[`examples/backends/php/selfrtc_token.php`](https://github.com/sajalchandaiya/SelfRTC/blob/main/examples/backends/php/selfrtc_token.php):
 
 ```php
 <?php
@@ -228,7 +228,7 @@ echo json_encode(['token' => selfrtc_token(getenv('SELFRTC_API_KEY'), getenv('SE
 
 ## Go
 
-[`examples/backends/go/selfrtc_token.go`](../../examples/backends/go/selfrtc_token.go):
+[`examples/backends/go/selfrtc_token.go`](https://github.com/sajalchandaiya/SelfRTC/blob/main/examples/backends/go/selfrtc_token.go):
 
 ```go
 // Go 1.18+ — standard library only.
@@ -290,7 +290,7 @@ http.HandleFunc("/api/selfrtc-token", func(w http.ResponseWriter, r *http.Reques
 
 ## Java / Kotlin (Spring Boot)
 
-[`examples/backends/java/SelfRtcToken.java`](../../examples/backends/java/SelfRtcToken.java):
+[`examples/backends/java/SelfRtcToken.java`](https://github.com/sajalchandaiya/SelfRTC/blob/main/examples/backends/java/SelfRtcToken.java):
 
 ```java
 // Java 11+ — JDK only.  Usage: java SelfRtcToken.java <identity> [name] [room]
@@ -353,7 +353,7 @@ Kotlin can call `SelfRtcToken.create(...)` directly.
 
 ## C# / .NET (ASP.NET Core)
 
-[`examples/backends/csharp/SelfRtcToken.cs`](../../examples/backends/csharp/SelfRtcToken.cs):
+[`examples/backends/csharp/SelfRtcToken.cs`](https://github.com/sajalchandaiya/SelfRTC/blob/main/examples/backends/csharp/SelfRtcToken.cs):
 
 ```csharp
 // .NET 6+ — no NuGet packages.  Drop this class into your project.
@@ -397,7 +397,7 @@ app.MapGet("/api/selfrtc-token", (ClaimsPrincipal user, IConfiguration cfg) =>
 
 ## Node.js (Express, NestJS, Fastify)
 
-[`examples/backends/node/selfrtc-token.mjs`](../../examples/backends/node/selfrtc-token.mjs):
+[`examples/backends/node/selfrtc-token.mjs`](https://github.com/sajalchandaiya/SelfRTC/blob/main/examples/backends/node/selfrtc-token.mjs):
 
 ```js
 // Node.js 18+ — no dependencies.  Usage: node selfrtc-token.mjs <identity> [name] [room]
@@ -481,4 +481,8 @@ calls = json.load(urllib.request.urlopen(req))["calls"]   # caller, callees, vid
 - [ ] `GET /api/selfrtc-token` requires login and uses the user ID from **your** session
 - [ ] The secret is only in server-side environment variables: not in the frontend bundle, not in git
 - [ ] Token lifetime is a few hours. The SDKs fetch a new one automatically through `tokenProvider`.
-- [ ] Web app: see the [web guide](web.md). Flutter app: see the [Flutter SDK README](../../sdks/flutter/README.md).
+- [ ] Web app: see the [web guide](web.md). Flutter app: see the [Flutter SDK README](https://github.com/sajalchandaiya/SelfRTC/blob/main/sdks/flutter/README.md).
+
+---
+
+SelfRTC is free and open source. If it helps you, you can [buy me a coffee ☕](https://buymeacoffee.com/sajal0206).

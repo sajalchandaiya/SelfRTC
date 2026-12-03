@@ -47,7 +47,7 @@ Without the service worker, calls still ring while a tab is open, through the op
 
 ## Plain HTML / JavaScript (no npm, no bundler)
 
-This is a complete page: it signs in, connects, and places calls from your own form. The full file is in [`examples/plain-html/index.html`](../../examples/plain-html/index.html). It runs with the Python backend in [`examples/backends/python/app.py`](../../examples/backends/python/app.py), which uses only the standard library:
+This is a complete page: it signs in, connects, and places calls from your own form. The full file is in [`examples/plain-html/index.html`](https://github.com/sajalchandaiya/SelfRTC/blob/main/examples/plain-html/index.html). It runs with the Python backend in [`examples/backends/python/app.py`](https://github.com/sajalchandaiya/SelfRTC/blob/main/examples/backends/python/app.py), which uses only the standard library:
 
 ```bash
 SELFRTC_URL=https://rtc.example.com SELFRTC_API_KEY=... SELFRTC_API_SECRET=... python3 examples/backends/python/app.py
@@ -464,8 +464,12 @@ await call.hangup();
 | Symptom | Fix |
 |---|---|
 | `getUserMedia` fails / no camera prompt | Pages must be served over **HTTPS** (or `localhost`). |
-| Connects locally but calls have no video in production | Set `SELFRTC_ANNOUNCED_ADDRESS` to the server's public IP, open UDP 40000–49999, and add TURN. See the [deploy guide](../../README.md#-deploy-on-your-own-server). |
+| Connects locally but calls have no video in production | Set `SELFRTC_ANNOUNCED_ADDRESS` to the server's public IP, open UDP 40000–49999, and add TURN. See the [deploy guide](https://github.com/sajalchandaiya/SelfRTC/blob/main/README.md#-deploy-on-your-own-server). |
 | `401` from the server | The token was signed with a different secret than `SELFRTC_API_KEYS`, or it expired. Make sure `tokenProvider` fetches a **fresh** token each time. |
 | Two call screens appear / double ringing | You created two clients. Create exactly **one** per logged-in user, and `disconnect()` it on logout or unmount. |
 | `window is not defined` (SSR) | Import the SDK in the browser only: `useEffect`, `onMount`, or `import()` in a client component. |
 | No ringing with the tab closed | Serve `/selfrtc-sw.js` from your site's origin over HTTPS with a trusted certificate. |
+
+---
+
+SelfRTC is free and open source. If it helps you, you can [buy me a coffee ☕](https://buymeacoffee.com/sajal0206).

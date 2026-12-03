@@ -33,6 +33,10 @@
     "ws": "^8.23.1"
   },
   "license": "Apache-2.0",
+  "funding": {
+    "type": "buymeacoffee",
+    "url": "https://buymeacoffee.com/sajal0206"
+  },
   "devDependencies": {
     "@types/web-push": "^3.6.4"
   }

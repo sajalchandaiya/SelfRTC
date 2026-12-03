@@ -3,6 +3,8 @@ description: Free, self-hosted WebRTC calling for Flutter. 1:1 and group video c
 version: 0.1.0
 publish_to: none
 homepage: https://github.com/sajalchandaiya/SelfRTC
+funding:
+  - https://buymeacoffee.com/sajal0206
 topics:
   - webrtc
   - video-call

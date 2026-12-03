@@ -13,6 +13,7 @@
 [![Web SDK](https://img.shields.io/badge/SDK-Web%20(TypeScript)-3178c6.svg)](#-web-sdk-browser)
 [![Flutter SDK](https://img.shields.io/badge/SDK-Flutter-02569B.svg)](#-flutter-sdk-android-ios-web-desktop)
 [![SFU: mediasoup](https://img.shields.io/badge/SFU-mediasoup-ff6f00.svg)](https://mediasoup.org)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/sajal0206)
 [![Node 22+](https://img.shields.io/badge/node-22%2B-339933.svg)](https://nodejs.org)
 
 [Screenshots](#-screenshots) · [Quick start](#-quick-start-5-minutes) · [Deploy](#-deploy-on-your-own-server) · [Guides](#-integration-guides-pick-your-stack) · [Backend](#-connect-your-backend) · [Web SDK](#-web-sdk-browser) · [Flutter SDK](#-flutter-sdk-android-ios-web-desktop) · [AI agent prompt](#-let-your-ai-agent-do-the-integration) · [FAQ](#-faq)
@@ -747,7 +748,13 @@ See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for the roadmap.
 
 Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Before you open a PR, run `npm run test:all`, and also `flutter test` in `sdks/flutter` if you changed the Flutter SDK. The protocol in `protocol/` is the source of truth, so update `protocol/README.md` whenever you change messages.
 
-If SelfRTC saves you money, ⭐ **star the repo** so others can find a free, self-hosted WebRTC platform too.
+## ☕ Support SelfRTC
+
+SelfRTC is free and always will be. If it saves you money on calling fees, you can help keep it going:
+
+<a href="https://buymeacoffee.com/sajal0206"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-☕-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee" height="40"></a>
+
+You can also ⭐ **star the repo** so others can find a free, self-hosted WebRTC platform, or share it with a team that's paying per minute today.
 
 ## 📄 License
 

@@ -98,3 +98,7 @@ It is ISC licensed; see `lib/src/mediasoup/LICENSE.mediasoup-client`.
 `test/mediasoup_port_test.dart` compares the port against fixtures produced by the JS library,
 real Chromium SDPs and a real mediasoup router. To regenerate the fixtures, run
 `node tool/gen_fixtures.mjs` from `sdks/flutter`.
+
+## Support
+
+SelfRTC is free and open source. If it helps you, you can [buy me a coffee ☕](https://buymeacoffee.com/sajal0206).

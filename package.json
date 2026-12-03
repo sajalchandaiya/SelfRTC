@@ -39,6 +39,10 @@
     "dev:lan": "npm run build && node scripts/dev-lan.mjs"
   },
   "license": "Apache-2.0",
+  "funding": {
+    "type": "buymeacoffee",
+    "url": "https://buymeacoffee.com/sajal0206"
+  },
   "devDependencies": {
     "@types/node": "^22.20.7",
     "@types/ws": "^8.18.2",

@@ -39,3 +39,7 @@ The browser tests need Chromium: `npx playwright-core install chromium`.
 ## Reporting security issues
 
 Please **don't** open a public issue. See [SECURITY.md](SECURITY.md).
+
+## Other ways to help
+
+⭐ Star the repo, share it, or [buy me a coffee ☕](https://buymeacoffee.com/sajal0206). Thank you!
