@@ -9,7 +9,9 @@ Supports Android, iOS and web. Web has no push.
 ```yaml
 dependencies:
   selfrtc_flutter:
-    path: ../sdks/flutter   # or a git / hosted reference
+    git:
+      url: https://github.com/sajalchandaiya/SelfRTC.git
+      path: sdks/flutter
 ```
 
 Then patch the native projects. The command is idempotent. Use `--dry-run` to see a diff
@@ -102,3 +104,21 @@ real Chromium SDPs and a real mediasoup router. To regenerate the fixtures, run
 ## Support
 
 SelfRTC is free and open source. If it helps you, you can [buy me a coffee ☕](https://buymeacoffee.com/sajal0206).
+
+## Push (ringing when the app is in the background or killed)
+
+Push needs Firebase (Android) and an APNs VoIP key (iOS). Upload the credentials to your
+server once per app, on the machine where its database lives:
+
+```sh
+node server/dist/cli.js app set-push --api-key <KEY> \
+  --firebase-service-account ./service-account.json \
+  --google-services ./google-services.json \
+  --google-service-info ./GoogleService-Info.plist \
+  --apns-key ./AuthKey_ABC123.p8 --apns-key-id ABC123 --apns-team-id TEAMID --ios-bundle-id com.acme.app
+# add --apns-production for TestFlight / App Store builds
+```
+
+See the [main README's push section](https://github.com/sajalchandaiya/SelfRTC#-push-notifications-ring-when-the-app-is-closed)
+for the Docker variant and the Firebase/Apple console steps. Background, killed and
+lock-screen ringing has not been verified on a real device yet.

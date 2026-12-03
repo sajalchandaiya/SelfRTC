@@ -117,7 +117,7 @@ abstract final class SelfRTC {
   }
 
   /// For apps that register their own FCM background handler: forward messages here.
-  /// Returns true if it was an SelfRTC call push (and was handled).
+  /// Returns true if it was a SelfRTC call push (and was handled).
   @pragma('vm:entry-point')
   static Future<bool> handleFirebaseMessage(RemoteMessage message) async {
     await ensureFirebase(await SelfRTCStore.clientConfig());

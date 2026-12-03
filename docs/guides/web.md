@@ -6,12 +6,12 @@ Add **1:1 calls, group calls and screen sharing** with the drop-in call UI to an
 2. **Your web app** creates **one** `SelfRTC` client after login, calls `mountCallUI()` and `connect()`, and starts calls from your own buttons with `client.calls.invite(...)`.
 3. **Optional:** to ring users whose tab is closed, serve the service worker at `/selfrtc-sw.js`.
 
-| Stack | Tested by us |
+| Stack | How it was checked |
 |---|---|
 | [Plain HTML / JS (no build step)](#plain-html--javascript-no-npm-no-bundler) | ✅ end-to-end test in CI: browser call with video, against a Python backend |
-| [React (Vite, CRA, Remix SPA)](#react) | ✅ React 19 + Vite: built, type-checked, real call with video in Chromium (StrictMode on) |
-| [Next.js (App Router)](#nextjs-app-router) | ✅ Next.js 16: built, `next start`, token route + ringing verified in Chromium |
-| [Vue 3 / Nuxt](#vue-3) | ✅ Vue 3.5 + Vite: built, `vue-tsc` checked, real call with video in Chromium |
+| [React (Vite, CRA, Remix SPA)](#react) | ✅ React 19 + Vite: built, type-checked, real call with video in Chromium (StrictMode on). Checked manually, not in CI |
+| [Next.js (App Router)](#nextjs-app-router) | ✅ Next.js 16: built, `next start`, token route + ringing verified in Chromium. Checked manually, not in CI |
+| [Vue 3 / Nuxt](#vue-3) | ✅ Vue 3.5 + Vite: built, `vue-tsc` checked, real call with video in Chromium. Checked manually, not in CI |
 | [Angular](#angular) | ⚠️ same SDK calls; not build-tested yet |
 | [Svelte / SvelteKit](#svelte--sveltekit) | ⚠️ same SDK calls; not build-tested yet |
 

@@ -241,7 +241,7 @@ await SelfRTC.calls.invite(to: ['user_456'], video: true);
 **In the web app:**
 ```ts
 await SelfRTC.initialize({ serverUrl, tokenProvider });   // also registers the bundled service worker
-// copy one file: node_modules/@selfrtc/client/selfrtc-sw.js → public/  (or our Vite/Next plugin does it)
+// copy one file: node_modules/@selfrtc/client/sw/selfrtc-sw.js → public/  (or our Vite/Next plugin does it)
 ```
 
 That's it. Everything below is handled by the packages.

@@ -89,7 +89,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     apiKeys.set(key, secret);
   }
   if (apiKeys.size === 0) {
-    if (!devMode) throw new Error('SELFRTC_API_KEYS is required (format key:secret). Use `selfrtc create-app` to generate one.');
+    if (!devMode) throw new Error('SELFRTC_API_KEYS is required (format key:secret). Generate one with `node server/dist/cli.js create-app`.');
     apiKeys.set(DEV_API_KEY, DEV_API_SECRET);
   }
 

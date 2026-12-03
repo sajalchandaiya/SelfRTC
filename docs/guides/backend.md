@@ -337,8 +337,8 @@ public class SelfRtcToken {
 ```java
 @RestController
 public class SelfRtcController {
-    @Value("${selfrtc.api-key}") String apiKey;        // application.yml / env SELFRTC_API_KEY
-    @Value("${selfrtc.api-secret}") String apiSecret;
+    @Value("${SELFRTC_API_KEY}") String apiKey;        // from the environment
+    @Value("${SELFRTC_API_SECRET}") String apiSecret;
 
     @GetMapping("/api/selfrtc-token")
     public Map<String, String> token(@AuthenticationPrincipal MyUser user) throws Exception {

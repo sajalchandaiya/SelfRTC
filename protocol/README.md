@@ -106,7 +106,8 @@ Devices without a live session socket are reached by push (payload = `CallPushPa
 
 | Device | `call.incoming` | `call.cancelled` / `call.handledElsewhere` | `call.missed` |
 |---|---|---|---|
-| Android, web | FCM data message, high priority | FCM data message | FCM data message |
+| Android | FCM data message, high priority | FCM data message | FCM data message |
+| Web | Web Push (VAPID) to the service worker | Web Push | Web Push |
 | iOS | **APNs VoIP push** (PushKit → CallKit) | not sent (iOS forbids VoIP pushes that don't show a call) — the SDK reconciles via `session.hello` when the app wakes | FCM alert notification |
 
 The payload's `ticket` lets a killed app decline without a session token: `POST /v1/calls/{callId}/reject` with `Authorization: Bearer <ticket>`.

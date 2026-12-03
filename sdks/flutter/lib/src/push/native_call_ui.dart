@@ -63,8 +63,8 @@ CallKitParams callkitParamsFor(CallPushPayload p, {String appName = 'SelfRTC'}) 
   );
 }
 
-/// Handles an SelfRTC push payload (any isolate): shows / ends the native ringing UI.
-/// Returns true if the payload was an SelfRTC call push.
+/// Handles a SelfRTC push payload (any isolate): shows / ends the native ringing UI.
+/// Returns true if the payload was a SelfRTC call push.
 Future<bool> handleCallPushData(Map<String, dynamic> data) async {
   final p = CallPushPayload.tryParse(data);
   if (p == null) return false;

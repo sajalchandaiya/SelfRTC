@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import './load-env.js';
 import { loadConfig } from './config.js';
 import { startServer } from './server.js';
 import { createLogger } from './logger.js';

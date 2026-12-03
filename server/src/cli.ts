@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import './load-env.js';
 import { randomBytes } from 'node:crypto';
 import { parseArgs } from 'node:util';
 import { readFileSync } from 'node:fs';

@@ -11,12 +11,12 @@
 [![Self-hosted](https://img.shields.io/badge/self--hosted-yes-2ea44f.svg)](#-deploy-on-your-own-server)
 [![Price](https://img.shields.io/badge/price-free%20forever-2ea44f.svg)](#-faq)
 [![Web SDK](https://img.shields.io/badge/SDK-Web%20(TypeScript)-3178c6.svg)](#-web-sdk-browser)
-[![Flutter SDK](https://img.shields.io/badge/SDK-Flutter-02569B.svg)](#-flutter-sdk-android-ios-web-desktop)
+[![Flutter SDK](https://img.shields.io/badge/SDK-Flutter-02569B.svg)](#-flutter-sdk-android-ios-web)
 [![SFU: mediasoup](https://img.shields.io/badge/SFU-mediasoup-ff6f00.svg)](https://mediasoup.org)
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/sajal0206)
 [![Node 22+](https://img.shields.io/badge/node-22%2B-339933.svg)](https://nodejs.org)
 
-[Screenshots](#-screenshots) · [Quick start](#-quick-start-5-minutes) · [Deploy](#-deploy-on-your-own-server) · [Guides](#-integration-guides-pick-your-stack) · [Backend](#-connect-your-backend) · [Web SDK](#-web-sdk-browser) · [Flutter SDK](#-flutter-sdk-android-ios-web-desktop) · [AI agent prompt](#-let-your-ai-agent-do-the-integration) · [FAQ](#-faq)
+[Screenshots](#-screenshots) · [Quick start](#-quick-start-5-minutes) · [Deploy](#-deploy-on-your-own-server) · [Guides](#-integration-guides-pick-your-stack) · [Backend](#-connect-your-backend) · [Web SDK](#-web-sdk-browser) · [Flutter SDK](#-flutter-sdk-android-ios-web) · [AI agent prompt](#-let-your-ai-agent-do-the-integration) · [FAQ](#-faq)
 
 <img src="docs/screenshots/web-screen-share-desktop.png" alt="SelfRTC group video call with screen sharing in the browser: a self-hosted, free WebRTC alternative to Agora" width="860">
 
@@ -41,7 +41,7 @@ Hosted calling APIs such as Agora, Twilio Video or Vonage bill **per participant
 
 - 📞 **1:1 voice and video calling** with real ringing: invite, ring, accept, decline, cancel, busy, no-answer timeout and hang-up, across several devices per user
 - 👥 **Group calls**: ring several people at once, and add people in the middle of a call
-- 🖥️ **Screen sharing**: desktop browsers, Flutter Android, iOS (in-app) and desktop
+- 🖥️ **Screen sharing**: desktop browsers, Flutter Android and iOS (in-app). Flutter desktop is untested
 - 🔔 **Rings when the app is closed**:
   - Android: FCM and the full-screen call UI
   - iOS: PushKit VoIP and CallKit
@@ -120,7 +120,7 @@ npm run dev          # builds everything and starts the server in dev mode on :7
 **Testing on phones or other devices on your Wi-Fi:**
 
 ```bash
-npm run dev:lan      # HTTPS on https://<your-LAN-IP>:7880 with a self-signed certificate
+npm run dev:lan      # HTTPS on https://<your-LAN-IP>:7880 with a self-signed certificate (needs openssl)
 ```
 
 Open the printed URL on each device and accept the certificate warning, because browsers only allow camera and microphone over HTTPS.
@@ -200,20 +200,26 @@ sudo ufw allow 40000:49999/udp && sudo ufw allow 40000:49999/tcp && sudo ufw all
 
 ### Minimum configuration
 
-This is all that's needed to use SelfRTC next to any existing backend:
+This is all that's needed to use SelfRTC next to any existing backend.
+
+**1. Generate an API key and secret.** Your backend signs tokens with the secret.
 
 ```bash
-# 1. Generate an API key + secret (your backend signs tokens with the secret)
-node server/dist/cli.js create-app
+node server/dist/cli.js create-app        # from a built checkout (npm ci && npm run build)
+# no Node.js on the server (Docker)? any random 32+ character secret works:
+echo "SELFRTC_API_KEYS=myapp:$(openssl rand -hex 24)"
 ```
 
-```ini
-# 2. .env — the minimum for production
-SELFRTC_API_KEYS=APIxxxxxxxx:the-32+-character-secret-from-create-app
-SELFRTC_ANNOUNCED_ADDRESS=203.0.113.10        # your server's PUBLIC IP (media goes here)
-SELFRTC_PUBLIC_URL=https://rtc.example.com     # the HTTPS URL your apps use
+**2. Create `.env`** (`deploy/.env` for Docker, or `.env` in the repo folder for Node). The server and Docker Compose read it automatically.
 
-# 3. Strongly recommended: TURN, so calls connect through strict firewalls and mobile networks
+```ini
+SELFRTC_API_KEYS=APIxxxxxxxx:the-32+-character-secret-from-step-1
+# Your server's PUBLIC IP: browsers and phones send media here
+SELFRTC_ANNOUNCED_ADDRESS=203.0.113.10
+# The HTTPS URL your apps use (put a TLS proxy in front, see below)
+SELFRTC_PUBLIC_URL=https://rtc.example.com
+
+# Strongly recommended: TURN, so calls connect through strict firewalls and mobile networks
 SELFRTC_TURN_SECRET=a-long-random-secret
 SELFRTC_TURN_URLS=turn:203.0.113.10:3478?transport=udp,turn:203.0.113.10:3478?transport=tcp
 SELFRTC_STUN_URLS=stun:203.0.113.10:3478
@@ -228,17 +234,21 @@ SELFRTC_STUN_URLS=stun:203.0.113.10:3478
 git clone https://github.com/sajalchandaiya/SelfRTC.git && cd SelfRTC/deploy
 cp .env.example .env        # then edit .env (see above)
 docker compose up -d
+docker compose logs -f selfrtc
 ```
 
-Docker uses host networking because WebRTC needs the real public IP and thousands of UDP ports.
+Docker uses host networking because WebRTC needs the real public IP and thousands of UDP ports. The database (call history, push settings) lives in the `selfrtc-data` volume. To run CLI commands inside the container, use `docker compose exec selfrtc node server/dist/cli.js …` (see [Push notifications](#-push-notifications-ring-when-the-app-is-closed)).
 
 CI builds this image on every push, runs it, and checks it with the smoke test below. The full compose stack, including coturn on a real public IP, has not been tried on a VPS yet. Please open an issue if anything breaks.
 
 ### Option B: plain Node.js with systemd
 
 ```bash
-git clone https://github.com/sajalchandaiya/SelfRTC.git /opt/selfrtc && cd /opt/selfrtc
-npm ci && npm run build
+sudo useradd --system --home /opt/selfrtc --shell /usr/sbin/nologin selfrtc
+sudo git clone https://github.com/sajalchandaiya/SelfRTC.git /opt/selfrtc && cd /opt/selfrtc
+sudo npm ci && sudo npm run build
+sudo nano /opt/selfrtc/.env              # the settings from "Minimum configuration"
+sudo chmod 600 /opt/selfrtc/.env
 ```
 
 ```ini
@@ -248,20 +258,26 @@ Description=SelfRTC
 After=network.target
 
 [Service]
+User=selfrtc
 WorkingDirectory=/opt/selfrtc
 EnvironmentFile=/opt/selfrtc/.env
+# Database in /var/lib/selfrtc (created by systemd, writable by the selfrtc user)
+StateDirectory=selfrtc
+Environment=SELFRTC_DB_PATH=/var/lib/selfrtc/selfrtc.db
 ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning server/dist/index.js
 Restart=always
-User=www-data
 
 [Install]
 WantedBy=multi-user.target
 ```
 
 ```bash
-sudo systemctl enable --now selfrtc
+sudo systemctl daemon-reload && sudo systemctl enable --now selfrtc
 curl http://127.0.0.1:7880/healthz      # {"status":"ok",...}
+journalctl -u selfrtc -f                 # logs
 ```
+
+When the server runs under systemd, run CLI commands with the same database: `sudo -u selfrtc SELFRTC_DB_PATH=/var/lib/selfrtc/selfrtc.db node server/dist/cli.js …`.
 
 mediasoup ships prebuilt binaries for Linux x64 and arm64. On other platforms `npm ci` compiles it, which needs `python3`, `make` and `g++`.
 
@@ -304,7 +320,7 @@ SelfRTC works **next to any backend and any frontend**. Your backend only signs 
 | **Vue 3 / Nuxt** | [web guide →](docs/guides/web.md#vue-3) | | **Go** | [backend guide →](docs/guides/backend.md#go) |
 | **Angular** | [web guide →](docs/guides/web.md#angular) | | **Java / Kotlin** (Spring Boot) | [backend guide →](docs/guides/backend.md#java--kotlin-spring-boot) |
 | **Svelte / SvelteKit** | [web guide →](docs/guides/web.md#svelte--sveltekit) | | **C# / .NET** (ASP.NET Core) | [backend guide →](docs/guides/backend.md#c--net-aspnet-core) |
-| **Flutter** (Android, iOS, web, desktop) | [Flutter section ↓](#-flutter-sdk-android-ios-web-desktop) | | **Node.js** (Express, NestJS, Next) | [backend guide →](docs/guides/backend.md#nodejs-express-nestjs-fastify) |
+| **Flutter** (Android, iOS, web) | [Flutter section ↓](#-flutter-sdk-android-ios-web) | | **Node.js** (Express, NestJS, Next) | [backend guide →](docs/guides/backend.md#nodejs-express-nestjs-fastify) |
 
 > **"My core backend is Python/Ruby/PHP/… and I need WebRTC."** Keep your backend exactly as it is. Run the SelfRTC server next to it (like a database), and add **one** endpoint that returns a token for the logged-in user. That's the whole server-side integration. [`examples/backends/python/app.py`](examples/backends/python/app.py) is a complete working example, standard library only, and is tested end to end in a real browser.
 
@@ -312,7 +328,7 @@ SelfRTC works **next to any backend and any frontend**. Your backend only signs 
 
 ## 🔌 Connect your backend
 
-Your backend needs **one endpoint**: it checks that the user is logged in and returns an SelfRTC token for them. Tokens are standard **HS256 JWTs**, so any JWT library works. The examples below have **no dependencies**.
+Your backend needs **one endpoint**: it checks that the user is logged in and returns a SelfRTC token for them. Tokens are standard **HS256 JWTs**, so any JWT library works. The examples below have **no dependencies**.
 
 Claims:
 
@@ -475,7 +491,7 @@ The full working example is in [`examples/web-basic`](examples/web-basic) (`call
 
 ---
 
-## 📱 Flutter SDK (Android, iOS, web, desktop)
+## 📱 Flutter SDK (Android, iOS, web)
 
 ### Install
 
@@ -552,6 +568,19 @@ node server/dist/cli.js app set-push --api-key <KEY> \
 # add --apns-production for TestFlight / App Store builds
 node server/dist/cli.js app show-push --api-key <KEY>    # verify (secrets redacted)
 ```
+
+Run it **where the server's database is**. The settings are stored in the server's SQLite database and take effect without a restart.
+
+- **Plain Node.js:** run it from the repo folder. With systemd, prefix `sudo -u selfrtc SELFRTC_DB_PATH=/var/lib/selfrtc/selfrtc.db`.
+- **Docker:** copy the files into the container's data volume, then run the same command inside it:
+
+  ```bash
+  for f in service-account.json google-services.json GoogleService-Info.plist AuthKey_ABC123.p8; do
+    docker compose exec -T selfrtc sh -c "cat > /data/$f" < "$f"
+  done
+  docker compose exec selfrtc node server/dist/cli.js app set-push --api-key <KEY> \
+    --firebase-service-account /data/service-account.json --google-services /data/google-services.json ...
+  ```
 
 The SDKs fetch the public part of this config from `GET /v1/client-config`, so **your app doesn't need to bundle Firebase config files**.
 
@@ -635,6 +664,12 @@ All settings are environment variables:
 | `SELFRTC_TLS_CERT` / `SELFRTC_TLS_KEY` | — | Serve HTTPS/WSS directly from PEM files, without a proxy |
 | `SELFRTC_LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 | `SELFRTC_DEV_MODE` | `false` | Serves the demo apps and `/dev/token`. **Never use in production.** |
+| `SELFRTC_RTC_LISTEN_IP` | `0.0.0.0` | Local IP that mediasoup binds media sockets to |
+| `SELFRTC_TURN_TTL_SECONDS` | `86400` | Lifetime of the TURN credentials handed to clients |
+| `SELFRTC_VAPID_SUBJECT` | `SELFRTC_PUBLIC_URL` if HTTPS | `mailto:` or `https:` contact for Web Push |
+| `SELFRTC_STATIC_DIR` | `examples/web-basic/public` | Folder served at `/` (demo apps, dev mode) |
+| `SELFRTC_SDK_DIR` | `sdks/web` | Where `/sdk/selfrtc.js` and the service worker are served from |
+| `SELFRTC_ENV_FILE` | `.env` | Env file read at startup. Real environment variables win. |
 
 ---
 
@@ -649,18 +684,18 @@ All settings are environment variables:
 | Screen sharing | ✅ web and Flutter web tested in Chromium. Android and iOS capture not yet tried on a real device. |
 | Push: FCM HTTP v1, APNs VoIP (CallKit) and Web Push, call tickets, invalid-token cleanup | ✅ tested against fake FCM/APNs servers. Not yet tested against real Google and Apple services. |
 | Web SDK `@selfrtc/client`: rooms, calls, auto-reconnect, background notifications, drop-in UI | ✅ |
-| Flutter SDK `selfrtc_flutter`: Dart mediasoup-client port, rooms, calls, group calls, screen share, FCM/CallKit ringing, call UI, `setup` tool | ✅ unit tests, plus Flutter-web ↔ JS end-to-end tests in Chromium |
+| Flutter SDK `selfrtc_flutter`: Dart mediasoup-client port, rooms, calls, group calls, screen share, FCM/CallKit ringing, call UI, `setup` tool | ✅ unit tests in CI; Flutter-web ↔ JS end-to-end tests in Chromium (run locally, not in CI yet) |
 | Web: ring when no tab is open (Web Push, service worker with Accept and Decline, deep-link auto-answer) | ✅ tested in Chromium |
 | `deploy/`: Dockerfile, Docker Compose with coturn | ✅ image built, run and smoke-tested in CI. ⚠️ Full compose stack and coturn not yet tried on a VPS. |
-| Integration guides: plain HTML/JS, React, Next.js, Vue (run in Chromium), Angular and Svelte (not build-tested); backends in 7 languages | ✅ |
+| Integration guides: plain HTML/JS (in CI), React, Next.js, Vue (verified manually in Chromium, not in CI), Angular and Svelte (not build-tested); backends in 7 languages | ✅ |
 | Packages on npm and pub.dev | 🔜 for now install from this repo (see above), or load `/sdk/selfrtc.js` from your server |
 
 **Tests:**
 - 14 calling and 8 signaling tests
 - Backend token examples in 7 languages (Node, Python, Ruby, PHP, Go, Java, C#) checked against a live server
-- 10 real-browser tests: rooms, calling UI, group calls with screen share, Web Push, plain HTML page + Python backend
+- 11 real-browser tests: rooms, calling UI, group calls with screen share, Web Push, plain HTML page + Python backend
 - 27 Flutter unit tests
-- 6 Flutter-web ↔ JS end-to-end tests
+- 6 Flutter-web ↔ JS end-to-end tests (run locally: `examples/flutter_call_app`)
 
 ```bash
 npm test             # signaling + calling tests (fake FCM/APNs; no browser needed)

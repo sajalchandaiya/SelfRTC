@@ -69,6 +69,8 @@ export async function startServer(
           identity,
           name: url.searchParams.get('name') ?? undefined,
         });
+        // Dev only: lets apps on another local origin (e.g. `flutter run -d chrome`) fetch dev tokens.
+        res.setHeader('access-control-allow-origin', '*');
         return json(res, 200, { token });
       }
 

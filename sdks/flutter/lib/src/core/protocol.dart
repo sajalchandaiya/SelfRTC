@@ -106,7 +106,7 @@ class CallPushPayload {
     required this.serverUrl,
   });
 
-  /// Returns null if [data] is not an SelfRTC call push.
+  /// Returns null if [data] is not a SelfRTC call push.
   static CallPushPayload? tryParse(Map<String, dynamic> data) {
     final type = data['type'];
     if (type is! String || !_types.contains(type) || data['callId'] is! String) return null;

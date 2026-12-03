@@ -3,9 +3,23 @@
 Example app for `selfrtc_flutter`. It supports 1:1 calls and rooms, and gets its tokens from
 the server's dev endpoint (`/dev/token`, which requires `SELFRTC_DEV_MODE=true`).
 
+Start the server in dev mode first, from the repo root:
+
 ```sh
-flutter run -d chrome   # or an Android/iOS device
+npm install
+npm run dev       # http://localhost:7880 (fine for Chrome on this machine)
+npm run dev:lan   # https://<your-LAN-IP>:7880, needed for phones (camera access requires HTTPS)
 ```
+
+Then run the app:
+
+```sh
+flutter run -d chrome
+# Android / iOS device on the same Wi-Fi: prefill the server URL
+flutter run --dart-define=SELFRTC_SERVER=https://192.168.x.x:7880
+```
+
+The phone must trust the dev server's self-signed certificate (or use a real certificate).
 
 The native projects were already patched with `dart run selfrtc_flutter:setup`.
 

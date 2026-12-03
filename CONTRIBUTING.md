@@ -16,7 +16,7 @@ Requirements: **Node.js 22+**. For the Flutter SDK you also need Flutter 3.27+.
 
 ```bash
 npm run test:all                     # server, calling, backend token examples, real-browser e2e
-cd sdks/flutter && flutter analyze && flutter test     # if you touched the Flutter SDK
+cd sdks/flutter && flutter analyze --no-fatal-infos && flutter test     # if you touched the Flutter SDK
 ```
 
 The browser tests need Chromium: `npx playwright-core install chromium`.

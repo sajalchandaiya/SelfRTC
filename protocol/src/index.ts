@@ -274,7 +274,7 @@ export const CloseCode = {
   ServerShutdown: 4004,
 } as const;
 
-/** Claims inside an SelfRTC access token (JWT, HS256, signed with the app's API secret). */
+/** Claims inside a SelfRTC access token (JWT, HS256, signed with the app's API secret). */
 export interface AccessTokenClaims {
   /** API key of the app (issuer). */
   iss: string;
