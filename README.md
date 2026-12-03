@@ -767,7 +767,7 @@ Yes. All WebRTC media uses DTLS-SRTP between each device and your server, and si
 protocol/                 signaling protocol v1 (source of truth): protocol/README.md
 server/                   Node.js/TypeScript server: signaling, calls, rooms, mediasoup, push, auth, CLI
 sdks/web/                 @selfrtc/client: Web SDK + drop-in call UI + service worker
-sdks/flutter/             selfrtc_flutter: Flutter SDK (Android, iOS, web, desktop)
+sdks/flutter/             selfrtc_flutter: Flutter SDK (Android, iOS, web)
 examples/web-basic/       browser demos: call.html (calling) and index.html (rooms)
 examples/plain-html/      single-file HTML page (SDK loaded from the server, no build step)
 examples/backends/        token code for Python, Ruby, PHP, Go, Java, C#, Node (tested in CI) + Python demo app
