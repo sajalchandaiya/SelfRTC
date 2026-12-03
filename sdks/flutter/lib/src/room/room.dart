@@ -154,11 +154,21 @@ class Room extends ChangeNotifier implements LocalParticipantDelegate {
     }
     if (opts.audio || opts.video) {
       try {
-        final tracks = await createLocalTracks(CreateLocalTracksOptions(audio: opts.audio, video: opts.video));
+        List<LocalTrack> tracks;
+        try {
+          tracks = await createLocalTracks(CreateLocalTracksOptions(audio: opts.audio, video: opts.video));
+        } catch (e) {
+          // No camera, camera busy or camera permission refused: still join with the microphone
+          // (same as the web SDK) instead of joining with no media at all.
+          if (!(opts.audio && opts.video)) rethrow;
+          room._emit(RoomErrorEvent(e));
+          tracks = await createLocalTracks(const CreateLocalTracksOptions(audio: true, video: false));
+        }
         for (final t in tracks) {
           await room.publish(t);
         }
       } catch (e) {
+        debugPrint('[selfrtc] publishing local media failed: $e');
         room._emit(RoomErrorEvent(e));
       }
     }

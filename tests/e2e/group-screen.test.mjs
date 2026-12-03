@@ -136,7 +136,7 @@ test('group call with add-participant and screen share', { skip }, async () => {
   // Stop from the banner: everyone goes back to the grid.
   await ben.click('.ortc-banner button');
   for (const p of [ann, cat, dan]) await p.waitForSelector('.ortc-stage.ortc-screen-mode', { state: 'detached', timeout: 8000 });
-  assert.equal(await ben.locator('.ortc-banner').isHidden(), true);
+  await ben.waitForSelector('.ortc-banner', { state: 'hidden', timeout: 5000 });
 
   // Caller leaves; the call continues for the others.
   await ann.click('.ortc-overlay [data-action="hangup"]');

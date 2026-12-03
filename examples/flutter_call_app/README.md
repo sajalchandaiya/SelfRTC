@@ -21,6 +21,16 @@ flutter run --dart-define=SELFRTC_SERVER=https://192.168.x.x:7880
 
 The phone must trust the dev server's self-signed certificate (or use a real certificate).
 
+Simulator automation (no typing or tapping needed):
+
+```sh
+# sign in directly as fios and start a video call to bob once connected
+flutter run --dart-define=SELFRTC_ME=fios --dart-define=SELFRTC_CALL=bob
+```
+
+The iOS Simulator has no camera, so calls from it send audio only. The SDK falls back to the
+microphone when the camera fails.
+
 The native projects were already patched with `dart run selfrtc_flutter:setup`.
 
 ## End-to-end test

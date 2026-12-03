@@ -129,22 +129,31 @@ class CallManager extends ChangeNotifier implements CallActions {
   @override
   Future<void> reject(Call call) async {
     if (call.isEnded) return;
+    // Signal first: leaving the media room takes a moment, and the other side would otherwise
+    // see us leave and record the call as ended by them.
+    final sent = session.request('call.reject', {'callId': call.id, 'reason': 'declined'}).then((_) {}, onError: (_) {});
     await _finish(call, 'rejected');
-    await session.request('call.reject', {'callId': call.id, 'reason': 'declined'}).then((_) {}, onError: (_) {});
+    await sent;
   }
 
   @override
   Future<void> cancel(Call call) async {
     if (call.isEnded) return;
+    // Signal first: leaving the media room takes a moment, and the other side would otherwise
+    // see us leave and record the call as ended by them.
+    final sent = session.request('call.cancel', {'callId': call.id}).then((_) {}, onError: (_) {});
     await _finish(call, 'cancelled');
-    await session.request('call.cancel', {'callId': call.id}).then((_) {}, onError: (_) {});
+    await sent;
   }
 
   @override
   Future<void> hangup(Call call) async {
     if (call.isEnded) return;
+    // Signal first: leaving the media room takes a moment, and the other side would otherwise
+    // see us leave and record the call as ended by them.
+    final sent = session.request('call.hangup', {'callId': call.id}).then((_) {}, onError: (_) {});
     await _finish(call, 'hangup');
-    await session.request('call.hangup', {'callId': call.id}).then((_) {}, onError: (_) {});
+    await sent;
   }
 
   @override

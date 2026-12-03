@@ -286,7 +286,25 @@ String patchPbxproj(String s) {
   return out;
 }
 
-String patchPodfile(String s) {
+String patchPodfile(String s) => _patchPermissionMacros(_patchPodPlatform(s));
+
+/// permission_handler compiles out every iOS permission that isn't enabled with a preprocessor macro,
+/// and then always reports it as denied. Enable the ones the SDK asks for.
+String _patchPermissionMacros(String s) {
+  if (s.contains('PERMISSION_MICROPHONE')) return s;
+  final hook = RegExp(r'^([ \t]*)flutter_additional_ios_build_settings\(target\)[^\n]*\n', multiLine: true).firstMatch(s);
+  if (hook == null) return s;
+  final ind = hook.group(1)!;
+  final block = '$ind# selfrtc: enable the permissions the SDK requests (permission_handler)\n'
+      '${ind}target.build_configurations.each do |config|\n'
+      "$ind  config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= ['\$(inherited)']\n"
+      "$ind  config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] += "
+      "['PERMISSION_CAMERA=1', 'PERMISSION_MICROPHONE=1', 'PERMISSION_NOTIFICATIONS=1']\n"
+      '${ind}end\n';
+  return s.replaceRange(hook.end, hook.end, block);
+}
+
+String _patchPodPlatform(String s) {
   final active = RegExp(r'''^platform :ios, ['"]([0-9.]+)['"]''', multiLine: true).firstMatch(s);
   if (active != null) {
     if (!_versionLess(active.group(1)!, minIosVersion)) return s;

@@ -47,6 +47,41 @@ void main() {
     ));
     return;
   }
+  // Simulator automation: `--dart-define=SELFRTC_ME=alice` signs in directly, and
+  // `--dart-define=SELFRTC_CALL=bob` (comma-separated) starts a video call once connected.
+  const autoMe = String.fromEnvironment('SELFRTC_ME');
+  if (!kIsWeb && autoMe.isNotEmpty) {
+    final server = const String.fromEnvironment('SELFRTC_SERVER').isNotEmpty
+        ? const String.fromEnvironment('SELFRTC_SERVER')
+        : (defaultTargetPlatform == TargetPlatform.android ? 'http://10.0.2.2:7880' : 'http://localhost:7880');
+    const autoCall = String.fromEnvironment('SELFRTC_CALL');
+    runApp(SelfRTCCallOverlay(
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
+        home: FutureBuilder<void>(
+          future: SelfRTC.initialize(
+            serverUrl: server,
+            displayName: autoMe,
+            tokenProvider: () => fetchDevToken(server, autoMe, name: autoMe),
+          ).then((_) async {
+            if (autoCall.isEmpty) return;
+            await Future<void>.delayed(const Duration(seconds: 2));
+            try {
+              final call = await SelfRTC.calls.invite(to: autoCall.split(',').map((s) => s.trim()).toList(), video: true);
+              debugPrint('selfrtc auto-call started: ${call.id}');
+            } catch (e) {
+              debugPrint('selfrtc auto-call failed: $e');
+            }
+          }),
+          builder: (context, snap) => snap.connectionState == ConnectionState.done
+              ? HomeScreen(serverUrl: server, identity: autoMe)
+              : const Scaffold(body: Center(child: CircularProgressIndicator())),
+        ),
+      ),
+    ));
+    return;
+  }
   runApp(SelfRTCCallOverlay(
     child: MaterialApp(
       title: 'SelfRTC calls',

@@ -229,10 +229,10 @@ class UnifiedPlanHandler {
         await _setupTransport(_forcedLocalDtlsRole ?? 'client', localSdpObject);
       }
       await _pc.setLocalDescription(offer);
-      final localId = await _midOf(transceiver);
-      sending['mid'] = localId;
       localSdpObject = sdp_transform.parse((await _pc.getLocalDescription())!.sdp!);
       final offerMediaObject = (localSdpObject['media'] as List)[mediaSectionIdx.idx] as Map<String, dynamic>;
+      final localId = await _midOf(transceiver, sdpMid: offerMediaObject['mid']?.toString());
+      sending['mid'] = localId;
       (sending['rtcp'] as Map)['cname'] = common.getCname(offerMediaObject);
       sending['msid'] = '${stream.id} ${track.id}';
 
@@ -379,19 +379,25 @@ class UnifiedPlanHandler {
 
   /// flutter_webrtc's native transceiver objects keep the `mid` they had when created,
   /// so after negotiation we re-fetch the transceivers to learn the assigned MID.
-  Future<String> _midOf(RTCRtpTransceiver transceiver) async {
+  /// The MID of a transceiver we just added. `sdpMid` is the mid of the media section it was
+  /// assigned in the local SDP: used when the platform can't map the transceiver back (iOS
+  /// flutter_webrtc gives `addTransceiver` results ids that `getTransceivers` doesn't use).
+  Future<String> _midOf(RTCRtpTransceiver transceiver, {String? sdpMid}) async {
     if (kIsWeb) {
       final m = _safeMid(transceiver);
       if (m != null) return m;
     }
+    final trackId = transceiver.sender.track?.id;
     for (final t in await _pc.getTransceivers()) {
-      if (t.transceiverId == transceiver.transceiverId) {
+      final same = t.transceiverId == transceiver.transceiverId ||
+          (trackId != null && t.sender.track?.id == trackId);
+      if (same) {
         final m = _safeMid(t);
         if (m != null) return m;
       }
     }
-    final m = _safeMid(transceiver);
-    if (m != null) return m;
+    final m = _safeMid(transceiver) ?? sdpMid;
+    if (m != null && m.isNotEmpty) return m;
     throw StateError('could not determine transceiver MID');
   }
 

@@ -147,6 +147,8 @@ void main() {
       expect(p, contains("\nplatform :ios, '15.0'"));
       expect(patchPodfile(p), p);
       expect(patchPodfile("platform :ios, '16.0'\n"), "platform :ios, '16.0'\n");
+      expect(p, contains("'PERMISSION_MICROPHONE=1'"));
+      expect('PERMISSION_CAMERA=1'.allMatches(p).length, 1);
     });
 
     test('AppDelegate', () {

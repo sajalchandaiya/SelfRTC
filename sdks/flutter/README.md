@@ -27,6 +27,7 @@ The command changes these files:
 - **iOS `Info.plist`:** microphone and camera usage strings, and `UIBackgroundModes` audio, voip and remote-notification.
 - **iOS entitlements:** creates `Runner.entitlements` with `aps-environment` and sets `CODE_SIGN_ENTITLEMENTS`.
 - **iOS deployment target:** raised to 15.0 in the pbxproj and Podfile.
+- **iOS permissions (Podfile):** enables `PERMISSION_CAMERA`, `PERMISSION_MICROPHONE` and `PERMISSION_NOTIFICATIONS` for `permission_handler`. Without them iOS always reports these permissions as denied. If you set up an app with an older version, run `setup` again.
 - **iOS `AppDelegate.swift`:**
   - adds a PushKit and CallKit hook
   - VoIP push → CallKit

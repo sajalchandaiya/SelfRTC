@@ -3,6 +3,7 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'errors.dart';
+import 'simulator.dart';
 
 bool get _isMobile =>
     !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
@@ -39,6 +40,9 @@ abstract final class SelfRTCAudio {
   static Future<void> setSpeakerphone(bool on) async {
     _speakerOn = on;
     if (!_isMobile) return;
+    // Changing the audio route aborts the app inside Apple's audio stack on the iOS Simulator
+    // (flutter-webrtc issue #1770). The Simulator has no earpiece anyway.
+    if (isIosSimulator) return;
     try {
       await Helper.setSpeakerphoneOn(on);
     } catch (e) {
