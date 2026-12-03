@@ -1,0 +1,38 @@
+{
+  "name": "@openrtc/client",
+  "version": "0.1.0",
+  "description": "Web SDK for OpenRTC, the free self-hosted WebRTC platform: video calls, group calls, screen sharing and a drop-in call UI.",
+  "keywords": [
+    "webrtc",
+    "free-webrtc",
+    "self-hosted",
+    "video-call",
+    "voice-call",
+    "group-call",
+    "screen-sharing",
+    "sfu",
+    "mediasoup",
+    "agora-alternative",
+    "twilio-alternative",
+    "open-source"
+  ],
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./openrtc-sw.js": "./sw/openrtc-sw.js"
+  },
+  "files": [
+    "dist",
+    "sw"
+  ],
+  "dependencies": {
+    "@openrtc/protocol": "0.1.0",
+    "mediasoup-client": "^3.26.0"
+  },
+  "license": "Apache-2.0"
+}

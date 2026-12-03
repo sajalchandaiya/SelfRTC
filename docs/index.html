@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenRTC: Free, Self-Hosted WebRTC Platform, an Open-Source Agora Alternative</title>
+<meta name="description" content="OpenRTC is a free, self-hosted WebRTC platform. Add 1:1 and group video calls, screen sharing and push ringing to web and Flutter apps on your own server, with no per-minute fees. A lifetime-free, no-cost alternative to Agora.">
+<meta name="keywords" content="free webrtc platform, self hosted webrtc, free alternative to agora, agora alternative, twilio video alternative, no-cost calling engine, lifetime free video call api, deploy on your own server, open source video calling sdk, flutter video call sdk, webrtc sfu, mediasoup, group video call, screen sharing">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://sajalchandaiya.github.io/SelfRTC/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="OpenRTC: Free, self-hosted WebRTC (open-source Agora alternative)">
+<meta property="og:description" content="1:1 and group video calls, screen sharing and push ringing for web and Flutter, on your own server. Free forever, no per-minute fees.">
+<meta property="og:url" content="https://sajalchandaiya.github.io/SelfRTC/">
+<meta property="og:image" content="https://sajalchandaiya.github.io/SelfRTC/screenshots/web-screen-share-desktop.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="OpenRTC: Free, self-hosted WebRTC platform">
+<meta name="twitter:description" content="An open-source, no-cost alternative to Agora. Deploy on your own server.">
+<meta name="twitter:image" content="https://sajalchandaiya.github.io/SelfRTC/screenshots/web-screen-share-desktop.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "OpenRTC",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Linux, macOS, Windows, Android, iOS, Web",
+  "description": "Free, self-hosted WebRTC platform for 1:1 and group video calls, screen sharing and push ringing, with Web and Flutter SDKs. An open-source alternative to Agora.",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "url": "https://github.com/sajalchandaiya/SelfRTC",
+  "screenshot": "https://sajalchandaiya.github.io/SelfRTC/screenshots/web-group-call-desktop.png"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "Is OpenRTC really free?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. OpenRTC is open source under Apache-2.0, with no per-minute fees, no seat limits and no expiry. It is lifetime free, including for commercial use. You only pay for your own server." } },
+    { "@type": "Question", "name": "Is OpenRTC a free alternative to Agora?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. For in-app voice and video calls, group calls and screen sharing, OpenRTC is a self-hosted, no-cost alternative to Agora, Twilio Video and similar per-minute calling APIs." } },
+    { "@type": "Question", "name": "Can I deploy OpenRTC on my own server?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. It runs on any Linux server or cloud VM with Node.js 22 or Docker, so media and call history stay on your infrastructure." } },
+    { "@type": "Question", "name": "Does it work with my existing backend?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. Your backend only signs a short HS256 JWT for the logged-in user, which takes a few lines in any language." } }
+  ]
+}
+</script>
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2322c55e'/%3E%3Cpath d='M21 19.5v2.3a1.6 1.6 0 0 1-1.7 1.6 15.6 15.6 0 0 1-6.8-2.4 15.4 15.4 0 0 1-4.7-4.7A15.6 15.6 0 0 1 5.4 9.4 1.6 1.6 0 0 1 7 7.7h2.3a1.6 1.6 0 0 1 1.6 1.4c.1.8.3 1.5.5 2.2a1.6 1.6 0 0 1-.3 1.7l-1 1a12.5 12.5 0 0 0 4.7 4.7l1-1a1.6 1.6 0 0 1 1.7-.4c.7.3 1.4.5 2.2.6a1.6 1.6 0 0 1 1.3 1.6z' fill='white'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg:#070b18; --bg2:#0b1124; --card:#0f172a; --line:#1e293b; --line2:#263248;
+    --text:#e8ecf5; --muted:#94a0b8; --dim:#64708a;
+    --green:#22c55e; --indigo:#6366f1; --violet:#a78bfa; --red:#f43f5e;
+    --radius:18px; --max:1160px;
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  a { color:inherit; text-decoration:none; }
+  img { display:block; max-width:100%; height:auto; }
+  code, pre, kbd { font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  .wrap { max-width:var(--max); margin:0 auto; padding:0 24px; }
+  .grad { background:linear-gradient(100deg,var(--green) 0%,#38bdf8 45%,var(--violet) 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .eyebrow { display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--green); }
+  .sec-head { text-align:center; max-width:720px; margin:0 auto 48px; }
+  .sec-head h2 { font-size:clamp(28px,4vw,42px); line-height:1.15; letter-spacing:-.025em; margin:10px 0 12px; }
+  .sec-head p { color:var(--muted); font-size:18px; margin:0; }
+  section { padding:96px 0; position:relative; }
+  svg.i { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+
+  /* nav */
+  nav { position:sticky; top:0; z-index:50; backdrop-filter:saturate(1.4) blur(14px); background:#070b18cc; border-bottom:1px solid transparent; transition:border-color .2s; }
+  nav.scrolled { border-bottom-color:var(--line); }
+  nav .wrap { display:flex; align-items:center; gap:28px; height:64px; }
+  .logo { display:flex; align-items:center; gap:10px; font-weight:800; font-size:18px; letter-spacing:-.01em; }
+  .logo-mark { width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:linear-gradient(135deg,var(--green),#0ea5e9); color:#fff; box-shadow:0 6px 20px #22c55e40; }
+  .logo-mark svg { width:18px; height:18px; }
+  .nav-links { display:flex; gap:24px; margin-left:auto; font-size:15px; color:var(--muted); }
+  .nav-links a:hover { color:var(--text); }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:999px; font-weight:600; font-size:15px; transition:transform .15s, box-shadow .15s, background .15s; white-space:nowrap; }
+  .btn:hover { transform:translateY(-1px); }
+  .btn-primary { background:var(--green); color:#03140a; box-shadow:0 8px 30px #22c55e45; }
+  .btn-primary:hover { box-shadow:0 12px 40px #22c55e66; }
+  .btn-ghost { background:#ffffff0a; border:1px solid var(--line2); color:var(--text); }
+  .btn-ghost:hover { background:#ffffff14; }
+  .btn-sm { padding:8px 16px; font-size:14px; }
+
+  /* hero */
+  .hero { padding:80px 0 40px; text-align:center; overflow:hidden; }
+  .hero::before { content:""; position:absolute; inset:-200px 0 auto; height:900px; background:
+      radial-gradient(600px 340px at 30% 20%, #22c55e22, transparent 70%),
+      radial-gradient(700px 380px at 72% 10%, #6366f12e, transparent 70%); pointer-events:none; }
+  .hero::after { content:""; position:absolute; inset:0; background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px); background-size:56px 56px; mask-image:radial-gradient(ellipse 70% 60% at 50% 0%,#000 30%,transparent 75%); pointer-events:none; }
+  .hero > * { position:relative; z-index:1; }
+  .pill { display:inline-flex; align-items:center; gap:10px; padding:6px 14px 6px 6px; border-radius:999px; background:#ffffff0a; border:1px solid var(--line2); font-size:14px; color:var(--muted); margin-bottom:28px; }
+  .pill b { background:var(--green); color:#03140a; padding:2px 10px; border-radius:999px; font-size:12px; }
+  .hero h1 { font-size:clamp(40px,7vw,78px); line-height:1.02; letter-spacing:-.04em; margin:0 auto 22px; max-width:980px; font-weight:800; }
+  .hero .lead { font-size:clamp(17px,2.2vw,21px); color:var(--muted); max-width:720px; margin:0 auto 36px; }
+  .hero .lead b { color:var(--text); font-weight:600; }
+  .hero-ctas { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .hero-note { margin-top:18px; font-size:14px; color:var(--dim); display:flex; gap:18px; justify-content:center; flex-wrap:wrap; }
+  .hero-note span { display:inline-flex; align-items:center; gap:6px; }
+  .hero-note svg { width:16px; height:16px; color:var(--green); }
+
+  .showcase { position:relative; margin:72px auto 0; max-width:1060px; }
+  .browser { border-radius:16px; overflow:hidden; border:1px solid var(--line2); background:#0b1020; box-shadow:0 40px 120px #000a, 0 0 0 1px #ffffff08 inset; }
+  .browser-bar { display:flex; align-items:center; gap:8px; padding:12px 16px; background:#0d1428; border-bottom:1px solid var(--line); }
+  .browser-bar i { width:11px; height:11px; border-radius:50%; background:#334155; }
+  .browser-bar i:nth-child(1){background:#f43f5e}.browser-bar i:nth-child(2){background:#f59e0b}.browser-bar i:nth-child(3){background:#22c55e}
+  .browser-bar .url { margin:0 auto; font-size:13px; color:var(--dim); background:#070b18; padding:4px 16px; border-radius:8px; font-family:ui-monospace,monospace; }
+  .phone { position:absolute; right:-36px; bottom:-48px; width:210px; border-radius:34px; padding:9px; background:#111827; border:1px solid #334155; box-shadow:0 30px 80px #000c; }
+  .phone img { border-radius:26px; }
+  .glow { position:absolute; inset:10% 10% -10%; background:radial-gradient(closest-side,#6366f155,transparent); filter:blur(40px); z-index:-1; }
+
+  /* stats */
+  .stats { padding:64px 0 24px; }
+  .stats .wrap { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .stat { text-align:center; padding:22px 12px; border-radius:var(--radius); background:linear-gradient(180deg,#ffffff07,transparent); border:1px solid var(--line); }
+  .stat strong { display:block; font-size:34px; letter-spacing:-.03em; font-weight:800; }
+  .stat span { color:var(--muted); font-size:14px; }
+
+  /* features */
+  .features { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .feature { padding:26px; border-radius:var(--radius); background:var(--card); border:1px solid var(--line); transition:border-color .2s, transform .2s; position:relative; overflow:hidden; }
+  .feature:hover { border-color:#334155; transform:translateY(-2px); }
+  .feature .ic { width:46px; height:46px; border-radius:12px; display:grid; place-items:center; margin-bottom:18px; color:#fff; }
+  .feature h3 { margin:0 0 8px; font-size:18px; letter-spacing:-.01em; }
+  .feature p { margin:0; color:var(--muted); font-size:15px; }
+  .c1{background:linear-gradient(135deg,#22c55e,#15803d)} .c2{background:linear-gradient(135deg,#6366f1,#4338ca)} .c3{background:linear-gradient(135deg,#0ea5e9,#0369a1)}
+  .c4{background:linear-gradient(135deg,#f59e0b,#b45309)} .c5{background:linear-gradient(135deg,#ec4899,#be185d)} .c6{background:linear-gradient(135deg,#a78bfa,#6d28d9)}
+
+  /* how */
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; counter-reset:s; }
+  .step { padding:28px; border-radius:var(--radius); border:1px solid var(--line); background:linear-gradient(180deg,var(--card),var(--bg2)); }
+  .step::before { counter-increment:s; content:counter(s); display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:#22c55e1a; color:var(--green); font-weight:800; margin-bottom:16px; border:1px solid #22c55e44; }
+  .step h3 { margin:0 0 8px; font-size:19px; }
+  .step p { margin:0; color:var(--muted); font-size:15px; }
+
+  /* code tabs */
+  .code { max-width:900px; margin:44px auto 0; border-radius:var(--radius); border:1px solid var(--line2); background:#050816; overflow:hidden; box-shadow:0 30px 80px #0007; }
+  .tabs { display:flex; gap:4px; padding:10px 10px 0; background:#0b1124; border-bottom:1px solid var(--line); overflow-x:auto; }
+  .tab { appearance:none; border:0; background:none; color:var(--muted); font:600 14px inherit; font-family:inherit; padding:10px 16px; border-radius:10px 10px 0 0; cursor:pointer; white-space:nowrap; }
+  .tab[aria-selected="true"] { background:#050816; color:var(--text); box-shadow:inset 0 2px 0 var(--green); }
+  .panel { position:relative; display:none; }
+  .panel.on { display:block; }
+  .panel pre { margin:0; padding:22px 24px; overflow:auto; font-size:14px; line-height:1.7; color:#cbd5e1; }
+  .copy { position:absolute; top:12px; right:12px; border:1px solid var(--line2); background:#0f172a; color:var(--muted); border-radius:8px; padding:6px 10px; font:600 12px inherit; font-family:inherit; cursor:pointer; }
+  .copy:hover { color:var(--text); }
+  .k{color:#c084fc}.s{color:#86efac}.c{color:#64748b}.f{color:#7dd3fc}
+
+  /* compare */
+  .compare { max-width:900px; margin:0 auto; border-radius:var(--radius); border:1px solid var(--line); overflow:hidden; background:var(--card); }
+  .compare table { width:100%; border-collapse:collapse; }
+  .compare th, .compare td { padding:16px 20px; text-align:left; border-bottom:1px solid var(--line); font-size:15px; }
+  .compare tr:last-child td { border-bottom:0; }
+  .compare thead th { background:#0b1124; color:var(--muted); font-weight:600; font-size:14px; }
+  .compare thead th.us { color:var(--green); }
+  .compare td:first-child { color:var(--muted); width:24%; }
+  .compare td.us { background:#22c55e0a; font-weight:600; }
+  .yes, .no { display:inline-flex; align-items:center; gap:8px; }
+  .yes svg { color:var(--green); width:18px; height:18px; } .no svg { color:var(--red); width:18px; height:18px; }
+
+  /* gallery */
+  .gallery { display:flex; gap:20px; justify-content:center; align-items:flex-end; flex-wrap:wrap; }
+  .shot { text-align:center; margin:0; }
+  .shot .frame { width:clamp(150px,15vw,190px); border-radius:28px; padding:7px; background:#111827; border:1px solid #334155; box-shadow:0 24px 60px #0009; transition:transform .25s; }
+  .shot:nth-child(odd) .frame { transform:translateY(-18px); }
+  .shot .frame:hover { transform:translateY(-26px) scale(1.02); }
+  .shot img { border-radius:23px; }
+  .shot figcaption { margin-top:14px; font-size:14px; color:var(--muted); }
+  .wide-shots { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:56px; }
+  .wide-shots figure { margin:0; border-radius:14px; overflow:hidden; border:1px solid var(--line2); background:#0b1020; }
+  .wide-shots figcaption { padding:12px 16px; font-size:14px; color:var(--muted); border-top:1px solid var(--line); }
+
+  /* reqs */
+  .reqs { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; max-width:1000px; margin:0 auto; }
+  .req { padding:20px; border-radius:14px; border:1px solid var(--line); background:var(--card); }
+  .req small { display:block; color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.06em; font-weight:600; }
+  .req strong { display:block; font-size:17px; margin-top:4px; }
+
+  /* faq */
+  .faq { max-width:820px; margin:0 auto; }
+  .faq details { border-bottom:1px solid var(--line); }
+  .faq summary { list-style:none; cursor:pointer; padding:22px 4px; font-weight:600; font-size:17px; display:flex; justify-content:space-between; gap:16px; align-items:center; }
+  .faq summary::-webkit-details-marker { display:none; }
+  .faq summary::after { content:"+"; font-size:24px; font-weight:400; color:var(--muted); transition:transform .2s; }
+  .faq details[open] summary::after { transform:rotate(45deg); color:var(--green); }
+  .faq details p { margin:-6px 4px 22px; color:var(--muted); }
+
+  /* cta */
+  .cta { margin:0 auto; max-width:var(--max); padding:64px 32px; border-radius:28px; text-align:center; background:
+      radial-gradient(500px 200px at 20% 0%, #22c55e33, transparent), radial-gradient(500px 220px at 80% 100%, #6366f144, transparent), var(--card);
+      border:1px solid var(--line2); }
+  .cta h2 { font-size:clamp(28px,4vw,40px); letter-spacing:-.025em; margin:0 0 12px; }
+  .cta p { color:var(--muted); margin:0 0 28px; font-size:18px; }
+
+  footer { padding:56px 0 40px; color:var(--dim); font-size:14px; }
+  footer .wrap { display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap; border-top:1px solid var(--line); padding-top:32px; }
+  footer nav { position:static; background:none; backdrop-filter:none; display:flex; gap:20px; border:0; }
+  footer a:hover { color:var(--text); }
+  .kw { margin-top:18px; font-size:12px; color:#3c475e; width:100%; }
+
+  .reveal { opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity:1; transform:none; transition:none; } html { scroll-behavior:auto; } }
+
+  @media (max-width: 960px) {
+    .features, .steps { grid-template-columns:1fr 1fr; }
+    .reqs { grid-template-columns:1fr 1fr; }
+    .phone { right:-8px; width:150px; bottom:-30px; border-radius:26px; padding:6px; }
+    .phone img { border-radius:20px; }
+  }
+  @media (max-width: 720px) {
+    section { padding:72px 0; }
+    .nav-links { display:none; }
+    nav .btn { margin-left:auto; }
+    .features, .steps, .wide-shots { grid-template-columns:1fr; }
+    .stats .wrap { grid-template-columns:1fr 1fr; }
+    .phone { display:none; }
+    .shot .frame { width:150px; border-radius:24px; padding:6px; }
+    .shot img { border-radius:19px; }
+    .shot:nth-child(odd) .frame { transform:none; }
+    .compare th, .compare td { padding:12px; font-size:14px; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M9 10l3-3 3 3M12 7v6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4M9 18c-4.51 2-5-2-7-2"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+</svg>
+
+<nav id="nav">
+  <div class="wrap">
+    <a class="logo" href="#"><span class="logo-mark"><svg class="i" style="width:18px;height:18px"><use href="#i-phone"/></svg></span>OpenRTC</a>
+    <div class="nav-links">
+      <a href="#features">Features</a><a href="#how">How it works</a><a href="#compare">Compare</a><a href="#screens">Screenshots</a><a href="#faq">FAQ</a>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/sajalchandaiya/SelfRTC"><svg class="i" style="width:18px;height:18px"><use href="#i-github"/></svg>GitHub</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="pill" href="https://github.com/sajalchandaiya/SelfRTC"><b>FREE</b> Open source · Apache-2.0 · No per-minute fees</a>
+    <h1>The <span class="grad">free, self-hosted</span><br>WebRTC platform</h1>
+    <p class="lead">Add <b>1:1 calls, group video calls and screen sharing</b> to your web and Flutter apps, on <b>your own server</b>. A lifetime-free, open-source alternative to Agora.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-primary" href="https://github.com/sajalchandaiya/SelfRTC#-quick-start-5-minutes">Get started in 5 minutes <svg class="i" style="width:18px;height:18px"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-ghost" href="#how">See how it works</a>
+    </div>
+    <div class="hero-note">
+      <span><svg class="i"><use href="#i-check"/></svg>Web + Flutter SDKs</span>
+      <span><svg class="i"><use href="#i-check"/></svg>Works with any backend</span>
+      <span><svg class="i"><use href="#i-check"/></svg>Deploy anywhere</span>
+    </div>
+
+    <div class="showcase">
+      <div class="glow"></div>
+      <div class="browser">
+        <div class="browser-bar"><i></i><i></i><i></i><span class="url">https://rtc.your-domain.com</span></div>
+        <img src="screenshots/web-screen-share-desktop.png" alt="OpenRTC group video call with screen sharing: a free self-hosted WebRTC platform" width="2560" height="1600">
+      </div>
+      <div class="phone"><img src="screenshots/flutter-incoming-call.png" alt="Flutter incoming call screen" width="780" height="1688"></div>
+    </div>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="wrap">
+    <div class="stat reveal"><strong class="grad">$0</strong><span>per minute, forever</span></div>
+    <div class="stat reveal"><strong>100%</strong><span>on your own server</span></div>
+    <div class="stat reveal"><strong>17</strong><span>people per group call</span></div>
+    <div class="stat reveal"><strong>2</strong><span>SDKs: Web + Flutter</span></div>
+  </div>
+</div>
+
+<main>
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Everything included</span>
+      <h2>A complete calling engine,<br>not just a media server</h2>
+      <p>Ringing, push, UI and media routing, so you don't have to build a calling stack yourself.</p>
+    </div>
+    <div class="features">
+      <div class="feature reveal"><div class="ic c1"><svg class="i"><use href="#i-phone"/></svg></div><h3>1:1 voice and video</h3><p>Real ringing: accept, decline, busy, no-answer and hang-up, across several devices per user, with call history.</p></div>
+      <div class="feature reveal"><div class="ic c2"><svg class="i"><use href="#i-users"/></svg></div><h3>Group calls</h3><p>Ring several people at once, add people mid-call, and keep the call going while at least two people remain.</p></div>
+      <div class="feature reveal"><div class="ic c3"><svg class="i"><use href="#i-screen"/></svg></div><h3>Screen sharing</h3><p>From desktop browsers, Android, iOS (in-app) and desktop. Shared screens are shown large, with everyone else in a strip.</p></div>
+      <div class="feature reveal"><div class="ic c4"><svg class="i"><use href="#i-bell"/></svg></div><h3>Rings when the app is closed</h3><p>Web Push in browsers, FCM with a full-screen call UI on Android, and PushKit with CallKit on iOS.</p></div>
+      <div class="feature reveal"><div class="ic c5"><svg class="i"><use href="#i-layout"/></svg></div><h3>Drop-in call UI</h3><p>Incoming, outgoing, in-call, group grid and add-people screens for web and Flutter, in light and dark themes.</p></div>
+      <div class="feature reveal"><div class="ic c6"><svg class="i"><use href="#i-shield"/></svg></div><h3>Your server, your data</h3><p>Short-lived JWT auth, DTLS-SRTP encryption and TURN. Media never passes through a third party.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">How it works</span>
+      <h2>Self-hosted in three steps</h2>
+      <p>Your backend only vouches for who the user is. OpenRTC does the rest.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><h3>Run the server</h3><p>One command with Node.js 22 or Docker, on any Linux VPS, cloud VM or on-prem machine.</p></div>
+      <div class="step reveal"><h3>Sign a token</h3><p>Your backend (any language) signs a small HS256 JWT for the logged-in user. That's a few lines of code.</p></div>
+      <div class="step reveal"><h3>Drop in the SDK</h3><p>Mount the call UI and start calling. Ringing, push, media and reconnects are handled for you.</p></div>
+    </div>
+
+    <div class="code reveal">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" data-tab="t1">Server</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="t2">Backend (Node)</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="t3">Web app</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="t4">Flutter app</button>
+      </div>
+      <div class="panel on" id="t1"><button class="copy">Copy</button><pre><code><span class="c"># Node.js 22+ (or: cd deploy &amp;&amp; docker compose up -d)</span>
+git clone https://github.com/sajalchandaiya/SelfRTC.git &amp;&amp; cd SelfRTC
+npm install &amp;&amp; npm run dev
+<span class="c"># → demo on http://localhost:7880/call.html</span>
+
+<span class="c"># production: generate an API key + secret</span>
+node server/dist/cli.js create-app</code></pre></div>
+      <div class="panel" id="t2"><button class="copy">Copy</button><pre><code><span class="k">import</span> { createHmac } <span class="k">from</span> <span class="s">'node:crypto'</span>;
+<span class="k">const</span> b64 = (v) =&gt; Buffer.<span class="f">from</span>(<span class="k">typeof</span> v === <span class="s">'string'</span> ? v : JSON.<span class="f">stringify</span>(v)).<span class="f">toString</span>(<span class="s">'base64url'</span>);
+
+app.<span class="f">get</span>(<span class="s">'/api/openrtc-token'</span>, requireLogin, (req, res) =&gt; {
+  <span class="k">const</span> now = Math.<span class="f">floor</span>(Date.<span class="f">now</span>() / 1000);
+  <span class="k">const</span> body = { iss: API_KEY, sub: req.user.id, name: req.user.name, iat: now, exp: now + 21600 };
+  <span class="k">const</span> unsigned = <span class="s">`${b64({ alg: 'HS256', typ: 'JWT' })}.${b64(body)}`</span>;
+  res.<span class="f">json</span>({ token: <span class="s">`${unsigned}.${createHmac('sha256', API_SECRET).update(unsigned).digest('base64url')}`</span> });
+});</code></pre></div>
+      <div class="panel" id="t3"><button class="copy">Copy</button><pre><code><span class="k">import</span> { OpenRTC } <span class="k">from</span> <span class="s">'@openrtc/client'</span>;
+
+<span class="k">const</span> client = <span class="k">new</span> <span class="f">OpenRTC</span>({
+  serverUrl: <span class="s">'https://rtc.example.com'</span>,
+  tokenProvider: <span class="k">async</span> () =&gt; (<span class="k">await</span> (<span class="k">await</span> <span class="f">fetch</span>(<span class="s">'/api/openrtc-token'</span>)).<span class="f">json</span>()).token,
+});
+client.<span class="f">mountCallUI</span>();          <span class="c">// ringing, in-call, group + screen share UI</span>
+<span class="k">await</span> client.<span class="f">connect</span>();
+
+<span class="k">await</span> client.calls.<span class="f">invite</span>({ to: [<span class="s">'bob'</span>, <span class="s">'carol'</span>], video: <span class="k">true</span> });</code></pre></div>
+      <div class="panel" id="t4"><button class="copy">Copy</button><pre><code><span class="k">Future</span>&lt;<span class="k">void</span>&gt; <span class="f">main</span>() <span class="k">async</span> {
+  <span class="k">await</span> OpenRTC.<span class="f">initialize</span>(
+    serverUrl: <span class="s">'https://rtc.example.com'</span>,
+    tokenProvider: () =&gt; backend.<span class="f">fetchOpenRtcToken</span>(),
+  );
+  <span class="f">runApp</span>(<span class="k">const</span> <span class="f">OpenRTCCallOverlay</span>(child: <span class="f">MyApp</span>()));
+}
+
+<span class="k">await</span> OpenRTC.calls.<span class="f">invite</span>(to: [<span class="s">'bob'</span>], video: <span class="k">true</span>);</code></pre></div>
+    </div>
+  </div>
+</section>
+
+<section id="compare">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Compare</span>
+      <h2>Stop paying per minute</h2>
+      <p>Hosted calling APIs bill more as you grow. With OpenRTC, the software costs nothing. You only pay for your own server.</p>
+    </div>
+    <div class="compare reveal">
+      <table>
+        <thead><tr><th></th><th class="us">OpenRTC</th><th>Agora, Twilio and similar</th></tr></thead>
+        <tbody>
+          <tr><td>Price</td><td class="us"><span class="yes"><svg class="i"><use href="#i-check"/></svg>Free forever</span></td><td><span class="no"><svg class="i"><use href="#i-x"/></svg>Per-minute after a free tier</span></td></tr>
+          <tr><td>Hosting</td><td class="us"><span class="yes"><svg class="i"><use href="#i-check"/></svg>Your own server or cloud</span></td><td><span class="no"><svg class="i"><use href="#i-x"/></svg>Vendor cloud only</span></td></tr>
+          <tr><td>Your data</td><td class="us"><span class="yes"><svg class="i"><use href="#i-check"/></svg>Stays on your infrastructure</span></td><td><span class="no"><svg class="i"><use href="#i-x"/></svg>Passes through a third party</span></td></tr>
+          <tr><td>Limits</td><td class="us"><span class="yes"><svg class="i"><use href="#i-check"/></svg>Only your hardware</span></td><td><span class="no"><svg class="i"><use href="#i-x"/></svg>Plan quotas</span></td></tr>
+          <tr><td>Source code</td><td class="us"><span class="yes"><svg class="i"><use href="#i-check"/></svg>Open, fork it</span></td><td><span class="no"><svg class="i"><use href="#i-x"/></svg>Proprietary</span></td></tr>
+          <tr><td>Any backend</td><td class="us"><span class="yes"><svg class="i"><use href="#i-check"/></svg>Sign a JWT</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>Yes</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="screens">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Screenshots</span>
+      <h2>Polished UI out of the box</h2>
+      <p>The built-in call screens for web and Flutter. Use them as they are, or build your own on the SDK events.</p>
+    </div>
+    <div class="gallery">
+      <figure class="shot reveal"><div class="frame"><img src="screenshots/web-home.png" alt="WebRTC calling app home screen" width="780" height="1688"></div><figcaption>Home and dialer</figcaption></figure>
+      <figure class="shot reveal"><div class="frame"><img src="screenshots/web-incoming-call.png" alt="Incoming video call" width="780" height="1688"></div><figcaption>Incoming call</figcaption></figure>
+      <figure class="shot reveal"><div class="frame"><img src="screenshots/web-in-call-phone.png" alt="1:1 video call on a phone" width="780" height="1688"></div><figcaption>1:1 video</figcaption></figure>
+      <figure class="shot reveal"><div class="frame"><img src="screenshots/web-group-call-phone.png" alt="Group video call on a phone" width="780" height="1688"></div><figcaption>Group call</figcaption></figure>
+      <figure class="shot reveal"><div class="frame"><img src="screenshots/flutter-screen-share.png" alt="Flutter screen share viewer" width="780" height="1688"></div><figcaption>Flutter: screen share</figcaption></figure>
+    </div>
+    <div class="wide-shots">
+      <figure class="reveal"><img src="screenshots/web-group-call-desktop.png" alt="Group video call on desktop" width="2560" height="1600"><figcaption>Group video call (desktop)</figcaption></figure>
+      <figure class="reveal"><img src="screenshots/web-group-ringing-desktop.png" alt="Group call with people still ringing" width="2560" height="1600"><figcaption>Adding people: they ring in place</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="requirements">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Deploy on your own server</span>
+      <h2>Small server, no extra services</h2>
+      <p>No Redis, Postgres or Kafka. One Node.js process, a single SQLite file and an optional TURN server.</p>
+    </div>
+    <div class="reqs">
+      <div class="req reveal"><small>Minimum</small><strong>1 vCPU · 1 GB RAM</strong></div>
+      <div class="req reveal"><small>Runtime</small><strong>Node.js 22 or Docker</strong></div>
+      <div class="req reveal"><small>Network</small><strong>Public IP + HTTPS</strong></div>
+      <div class="req reveal"><small>Ports</small><strong>443 · UDP 40000–49999</strong></div>
+    </div>
+    <p style="text-align:center;margin-top:28px"><a class="btn btn-ghost" href="https://github.com/sajalchandaiya/SelfRTC#-deploy-on-your-own-server">Full deployment guide <svg class="i" style="width:18px;height:18px"><use href="#i-arrow"/></svg></a></p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">FAQ</span>
+      <h2>Questions, answered</h2>
+    </div>
+    <div class="faq reveal">
+      <details open><summary>Is OpenRTC really free, for life?</summary><p>Yes. It's Apache-2.0 open source, with no per-minute fees, no seat limits and no expiry, and it's free for commercial use. You only pay for your own server.</p></details>
+      <details><summary>Is it a free alternative to Agora or Twilio Video?</summary><p>Yes, for in-app voice and video calls, group calls and screen sharing. You host the server yourself instead of paying per minute.</p></details>
+      <details><summary>Can I deploy it on my own server?</summary><p>Yes, on any Linux VPS, cloud VM or on-prem machine, with Node.js 22 or Docker. The minimum is 1 vCPU, 1 GB RAM, a public IP and HTTPS.</p></details>
+      <details><summary>Does it work with my backend?</summary><p>Yes. Laravel, Django, Rails, Spring, Express, Go and others all work: your backend signs a small HS256 JWT.</p></details>
+      <details><summary>Can an AI coding agent set it up for me?</summary><p>Yes. The README has a copy-paste prompt for Claude Code, Cursor, Copilot and others that adds the token endpoint and wires calling into your app.</p></details>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:24px">
+  <div class="wrap">
+    <div class="cta reveal">
+      <h2>Own your calling stack.</h2>
+      <p>Free forever. Deploy on your own server in minutes.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="https://github.com/sajalchandaiya/SelfRTC#-quick-start-5-minutes">Get started <svg class="i" style="width:18px;height:18px"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost" href="https://github.com/sajalchandaiya/SelfRTC"><svg class="i" style="width:18px;height:18px"><use href="#i-github"/></svg>Star on GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="logo"><span class="logo-mark"><svg class="i" style="width:18px;height:18px"><use href="#i-phone"/></svg></span>OpenRTC</div>
+    <nav aria-label="Footer"><a href="https://github.com/sajalchandaiya/SelfRTC">GitHub</a><a href="https://github.com/sajalchandaiya/SelfRTC#-connect-your-backend">Docs</a><a href="https://github.com/sajalchandaiya/SelfRTC/blob/main/LICENSE">Apache-2.0</a></nav>
+    <p class="kw">Free WebRTC platform · self-hosted WebRTC server · free alternative to Agora · no-cost calling engine · lifetime free video call API · deploy on your own server · Flutter and JavaScript video call SDK</p>
+  </div>
+</footer>
+
+<script>
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
+  document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+    document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('on', p.id === t.dataset.tab));
+  }));
+  document.querySelectorAll('.copy').forEach((b) => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.nextElementSibling.innerText); b.textContent = 'Copied ✓'; }
+    catch { b.textContent = 'Select & copy'; }
+    setTimeout(() => (b.textContent = 'Copy'), 1600);
+  }));
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))), { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+</script>
+</body>
+</html>

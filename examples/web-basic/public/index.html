@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenRTC — basic call</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 0; padding: 16px; }
+    form, .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    input, button { font: inherit; padding: 6px 10px; }
+    #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+    .tile { position: relative; background: #111; border-radius: 8px; overflow: hidden; aspect-ratio: 16/9; outline: 3px solid transparent; }
+    .tile.speaking { outline-color: #2ecc71; }
+    .tile.screen { grid-column: 1 / -1; aspect-ratio: auto; height: 60vh; }
+    .tile.screen video { object-fit: contain; background: #000; }
+    .tile video { width: 100%; height: 100%; object-fit: cover; }
+    .tile .label { position: absolute; left: 8px; bottom: 8px; color: #fff; background: #0008; padding: 2px 8px; border-radius: 4px; font-size: 14px; }
+    #status { opacity: .8; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <h2>OpenRTC — room demo</h2>
+  <p style="opacity:.8">Everyone who enters the <b>same room name</b> joins the same meeting.
+     Use a <b>different name</b> per device. To ring a specific person instead, use the
+     <a href="/call.html">calling demo</a>.</p>
+  <form id="join-form">
+    <input id="room" placeholder="Room" value="demo" required />
+    <input id="name" placeholder="Your name" required />
+    <label><input type="checkbox" id="video" checked /> Camera</label>
+    <button type="submit">Join</button>
+  </form>
+  <div class="controls" id="controls" hidden>
+    <button id="mic">Mute mic</button>
+    <button id="cam">Turn camera off</button>
+    <button id="screen">Share screen</button>
+    <button id="leave">Leave</button>
+  </div>
+  <p id="status">Not connected.</p>
+  <div id="grid"></div>
+  <script type="module" src="./bundle.js"></script>
+</body>
+</html>

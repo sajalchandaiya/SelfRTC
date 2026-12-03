@@ -1,0 +1,49 @@
+{
+  "name": "openrtc",
+  "description": "Free, self-hosted WebRTC platform: 1:1 and group video calls, screen sharing and push ringing. An open-source, no-cost alternative to Agora.",
+  "keywords": [
+    "webrtc",
+    "free-webrtc",
+    "self-hosted",
+    "video-call",
+    "voice-call",
+    "group-call",
+    "screen-sharing",
+    "sfu",
+    "mediasoup",
+    "agora-alternative",
+    "twilio-alternative",
+    "open-source"
+  ],
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "protocol",
+    "sdks/web",
+    "server",
+    "examples/web-basic"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -b protocol sdks/web server && npm run build -w examples/web-basic",
+    "typecheck": "tsc -b protocol sdks/web server",
+    "dev": "npm run build && OPENRTC_DEV_MODE=true node --disable-warning=ExperimentalWarning server/dist/index.js",
+    "start": "node --disable-warning=ExperimentalWarning server/dist/index.js",
+    "test": "npm run build && node --disable-warning=ExperimentalWarning --test tests/*.test.mjs",
+    "clean": "rm -rf protocol/dist sdks/web/dist server/dist examples/web-basic/public/bundle.js* **/*.tsbuildinfo",
+    "test:e2e": "npm run build && node --disable-warning=ExperimentalWarning --test --test-concurrency=1 tests/e2e/*.test.mjs",
+    "test:all": "npm run build && node --disable-warning=ExperimentalWarning --test --test-concurrency=1 tests/*.test.mjs tests/e2e/*.test.mjs",
+    "dev:lan": "npm run build && node scripts/dev-lan.mjs"
+  },
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2",
+    "fake-mediastreamtrack": "^2.2.1",
+    "playwright-core": "^1.65.2",
+    "typescript": "^5.9.3"
+  }
+}

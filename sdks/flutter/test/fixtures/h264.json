@@ -1,0 +1,194 @@
+{
+  "parse": [
+    {
+      "id": "42e01f",
+      "result": {
+        "profile": 1,
+        "level": 31,
+        "str": "42e01f"
+      }
+    },
+    {
+      "id": "42001f",
+      "result": {
+        "profile": 2,
+        "level": 31,
+        "str": "42001f"
+      }
+    },
+    {
+      "id": "4d001f",
+      "result": {
+        "profile": 3,
+        "level": 31,
+        "str": "4d001f"
+      }
+    },
+    {
+      "id": "640c1f",
+      "result": {
+        "profile": 4,
+        "level": 31,
+        "str": "640c1f"
+      }
+    },
+    {
+      "id": "64001f",
+      "result": {
+        "profile": 5,
+        "level": 31,
+        "str": "64001f"
+      }
+    },
+    {
+      "id": "f4001f",
+      "result": {
+        "profile": 6,
+        "level": 31,
+        "str": "f4001f"
+      }
+    },
+    {
+      "id": "42f00b",
+      "result": {
+        "profile": 1,
+        "level": 0,
+        "str": "42f00b"
+      }
+    },
+    {
+      "id": "42100b",
+      "result": {
+        "profile": 2,
+        "level": 0,
+        "str": "42100b"
+      }
+    },
+    {
+      "id": "4d100b",
+      "result": {
+        "profile": 3,
+        "level": 0,
+        "str": "4d100b"
+      }
+    },
+    {
+      "id": "42e00b",
+      "result": {
+        "profile": 1,
+        "level": 11,
+        "str": "42e00b"
+      }
+    },
+    {
+      "id": "000000",
+      "result": null
+    },
+    {
+      "id": "zzzzzz",
+      "result": null
+    },
+    {
+      "id": "42e0ff",
+      "result": null
+    },
+    {
+      "id": "58f01f",
+      "result": {
+        "profile": 1,
+        "level": 31,
+        "str": "42e01f"
+      }
+    },
+    {
+      "id": "58a01f",
+      "result": {
+        "profile": 2,
+        "level": 31,
+        "str": "42001f"
+      }
+    }
+  ],
+  "answer": [
+    {
+      "local": {
+        "profile-level-id": "42e01f",
+        "level-asymmetry-allowed": 1
+      },
+      "remote": {
+        "profile-level-id": "42e034",
+        "level-asymmetry-allowed": 1
+      },
+      "sameProfile": true,
+      "result": {
+        "ok": "42e01f"
+      }
+    },
+    {
+      "local": {
+        "profile-level-id": "42e01f"
+      },
+      "remote": {
+        "profile-level-id": "42e034"
+      },
+      "sameProfile": true,
+      "result": {
+        "ok": "42e01f"
+      }
+    },
+    {
+      "local": {
+        "profile-level-id": "42e034"
+      },
+      "remote": {
+        "profile-level-id": "42e01f"
+      },
+      "sameProfile": true,
+      "result": {
+        "ok": "42e01f"
+      }
+    },
+    {
+      "local": {},
+      "remote": {},
+      "sameProfile": true,
+      "result": {
+        "ok": null
+      }
+    },
+    {
+      "local": {
+        "profile-level-id": "42e01f"
+      },
+      "remote": {},
+      "sameProfile": true,
+      "result": {
+        "ok": "42e01f"
+      }
+    },
+    {
+      "local": {
+        "profile-level-id": "640c1f"
+      },
+      "remote": {
+        "profile-level-id": "42e01f"
+      },
+      "sameProfile": false,
+      "result": {
+        "error": true
+      }
+    },
+    {
+      "local": {
+        "profile-level-id": "42f00b"
+      },
+      "remote": {
+        "profile-level-id": "42e01f"
+      },
+      "sameProfile": true,
+      "result": {
+        "ok": "42f00b"
+      }
+    }
+  ]
+}

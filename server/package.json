@@ -1,0 +1,39 @@
+{
+  "name": "@openrtc/server",
+  "version": "0.1.0",
+  "description": "Self-hosted WebRTC server (signaling + mediasoup SFU): a free, open-source alternative to Agora for 1:1 and group calls.",
+  "keywords": [
+    "webrtc",
+    "free-webrtc",
+    "self-hosted",
+    "video-call",
+    "voice-call",
+    "group-call",
+    "screen-sharing",
+    "sfu",
+    "mediasoup",
+    "agora-alternative",
+    "twilio-alternative",
+    "open-source"
+  ],
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "openrtc-server": "dist/index.js",
+    "openrtc": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@openrtc/protocol": "0.1.0",
+    "jose": "^6.2.19",
+    "mediasoup": "^3.32.2",
+    "web-push": "^4.0.0",
+    "ws": "^8.23.1"
+  },
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "@types/web-push": "^3.6.4"
+  }
+}

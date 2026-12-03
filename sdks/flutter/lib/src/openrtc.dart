@@ -1,0 +1,212 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:http/http.dart' as http;
+
+import 'calls/call_manager.dart';
+import 'calls/session_client.dart';
+import 'core/errors.dart';
+import 'core/protocol.dart';
+import 'core/signaling_client.dart';
+import 'push/config_store.dart';
+import 'push/native_call_ui.dart';
+import 'push/push_manager.dart';
+import 'room/room.dart';
+
+String _platformName() {
+  if (kIsWeb) return 'web';
+  return switch (defaultTargetPlatform) {
+    TargetPlatform.android => 'android',
+    TargetPlatform.iOS => 'ios',
+    TargetPlatform.macOS => 'macos',
+    TargetPlatform.windows => 'windows',
+    _ => 'linux',
+  };
+}
+
+/// Entry point of the OpenRTC Flutter SDK.
+///
+/// ```dart
+/// await OpenRTC.initialize(serverUrl: 'https://rtc.acme.com', tokenProvider: backend.fetchToken);
+/// runApp(OpenRTCCallOverlay(child: MyApp()));
+/// final call = await OpenRTC.calls.invite(to: ['bob'], video: true);
+/// ```
+abstract final class OpenRTC {
+  static _Client? _client;
+  static final ValueNotifier<CallManager?> _callManager = ValueNotifier(null);
+
+  /// The current [CallManager] (null until [initialize]); used by `OpenRTCCallOverlay`.
+  static ValueListenable<CallManager?> get callManager => _callManager;
+
+  static bool get isInitialized => _client != null;
+
+  /// Server base URL given to [initialize].
+  static String? get serverUrl => _client?.serverUrl;
+
+  /// Calling API (invite / incoming / accept / …). Requires [initialize].
+  static CallManager get calls {
+    final c = _client;
+    if (c == null) throw OpenRTCException('not_initialized', 'call OpenRTC.initialize() first');
+    return c.calls;
+  }
+
+  /// Session socket state (connecting / connected / disconnected).
+  static ValueListenable<SessionState> get sessionState =>
+      _client?.session.state ?? ValueNotifier(SessionState.disconnected);
+
+  /// Last client config fetched from `GET /v1/client-config` (cached across launches).
+  static ClientConfig? get clientConfig => _client?.config;
+
+  /// Starts the calling layer: session socket (auto-reconnect), device + push registration,
+  /// native incoming-call UI. Safe to call before `runApp`.
+  ///
+  /// [tokenProvider] returns a fresh *session* access token (no `room` claim) from your backend.
+  static Future<void> initialize({
+    required String serverUrl,
+    required TokenProvider tokenProvider,
+    String? displayName,
+    bool registerFirebaseBackgroundHandler = true,
+    bool autoRejectWhenBusy = true,
+  }) async {
+    WidgetsFlutterBinding.ensureInitialized();
+    if (_client != null) await logout(unregisterDevice: false);
+    final client = _Client(serverUrl, tokenProvider, displayName, autoRejectWhenBusy, registerFirebaseBackgroundHandler);
+    _client = client;
+    _callManager.value = client.calls;
+    await client.start();
+  }
+
+  /// Joins a room directly (no calling layer needed). [serverUrl] defaults to the initialized one.
+  static Future<Room> joinRoom({
+    required String token,
+    String? serverUrl,
+    String? displayName,
+    bool audio = true,
+    bool video = true,
+    bool autoSubscribe = true,
+    bool forceRelay = false,
+    bool simulcast = true,
+  }) {
+    final url = serverUrl ?? _client?.serverUrl;
+    if (url == null) throw OpenRTCException('not_initialized', 'pass serverUrl or call OpenRTC.initialize() first');
+    return Room.join(JoinRoomOptions(
+      serverUrl: url,
+      token: token,
+      displayName: displayName ?? _client?.displayName,
+      audio: audio,
+      video: video,
+      autoSubscribe: autoSubscribe,
+      forceRelay: forceRelay,
+      simulcast: simulcast,
+    ));
+  }
+
+  /// Stops the session; by default also unregisters this device from push (call on user logout).
+  static Future<void> logout({bool unregisterDevice = true}) async {
+    final c = _client;
+    _client = null;
+    _callManager.value = null;
+    if (c == null) return;
+    if (unregisterDevice && c.session.isConnected) {
+      await c.session.request('device.unregister').then((_) {}, onError: (_) {});
+    }
+    await c.stop();
+  }
+
+  /// For apps that register their own FCM background handler: forward messages here.
+  /// Returns true if it was an OpenRTC call push (and was handled).
+  @pragma('vm:entry-point')
+  static Future<bool> handleFirebaseMessage(RemoteMessage message) async {
+    await ensureFirebase(await OpenRTCStore.clientConfig());
+    return handleCallPushData(message.data);
+  }
+}
+
+class _Client with WidgetsBindingObserver {
+  _Client(this.serverUrl, this.tokenProvider, this.displayName, bool autoRejectWhenBusy, bool registerBg) {
+    nativeUi = nativeCallUiSupported ? CallkitNativeCallUi() : null;
+    session = SessionClient(serverUrl: serverUrl, tokenProvider: tokenProvider, helloData: _hello);
+    calls = CallManager.internal(
+      session: session,
+      serverUrl: serverUrl,
+      nativeUi: nativeUi ?? const NoopNativeCallUi(),
+      autoRejectWhenBusy: autoRejectWhenBusy,
+    );
+    push = PushManager(session: session, nativeUi: nativeUi, registerBackgroundHandler: registerBg);
+  }
+
+  final String serverUrl;
+  final TokenProvider tokenProvider;
+  final String? displayName;
+  late final SessionClient session;
+  late final CallManager calls;
+  late final PushManager push;
+  CallkitNativeCallUi? nativeUi;
+  ClientConfig? config;
+  String? _deviceId;
+  StreamSubscription<SessionHello>? _helloSub;
+  bool _configFetched = false;
+
+  Future<Map<String, dynamic>> _hello() async => {
+        'protocolVersion': protocolVersion,
+        'deviceId': _deviceId ??= await OpenRTCStore.deviceId(),
+        'platform': _platformName(),
+        if (displayName != null) 'displayName': displayName,
+        if (push.pushToken != null) 'pushToken': push.pushToken,
+        if (push.voipToken != null) 'voipToken': push.voipToken,
+      };
+
+  Future<void> start() async {
+    await OpenRTCStore.saveServerUrl(serverUrl);
+    _deviceId = await OpenRTCStore.deviceId();
+    config = await OpenRTCStore.clientConfig();
+    nativeUi?.attach(calls);
+    try {
+      await push.init(config);
+    } catch (e) {
+      debugPrint('[openrtc] push init failed: $e');
+    }
+    WidgetsBinding.instance.addObserver(this);
+    _helloSub = session.onHello.listen((_) {
+      if (!_configFetched) unawaited(_fetchClientConfig());
+    });
+    session.start();
+  }
+
+  Future<void> _fetchClientConfig() async {
+    final token = session.currentToken;
+    if (token == null) return;
+    try {
+      final res = await http.get(
+        Uri.parse('${httpBaseUrl(serverUrl)}/v1/client-config'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 10));
+      if (res.statusCode != 200) {
+        debugPrint('[openrtc] client-config HTTP ${res.statusCode}');
+        return;
+      }
+      final cfg = ClientConfig.fromJson((jsonDecode(res.body) as Map).cast<String, dynamic>());
+      _configFetched = true;
+      config = cfg;
+      await OpenRTCStore.saveClientConfig(cfg);
+      await push.onClientConfig(cfg);
+    } catch (e) {
+      debugPrint('[openrtc] client-config fetch failed: $e');
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) session.reconnectNow();
+  }
+
+  Future<void> stop() async {
+    WidgetsBinding.instance.removeObserver(this);
+    await _helloSub?.cancel();
+    await push.dispose();
+    await session.stop();
+  }
+}

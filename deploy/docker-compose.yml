@@ -1,0 +1,30 @@
+# One-command deploy (Linux host):  cd deploy && cp .env.example .env && docker compose up -d
+# Host networking is used because WebRTC needs thousands of UDP ports and the real public IP.
+# Put a TLS reverse proxy (e.g. Caddy) in front of port 7880 — browsers require HTTPS for camera/mic.
+services:
+  openrtc:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: openrtc/server:latest
+    network_mode: host
+    env_file: .env
+    volumes:
+      - openrtc-data:/data   # devices, push credentials, call history (SQLite)
+    restart: unless-stopped
+
+  coturn:
+    image: coturn/coturn:4.6
+    network_mode: host
+    command:
+      - -c
+      - /etc/coturn/turnserver.conf
+      - --static-auth-secret=${OPENRTC_TURN_SECRET}
+      - --external-ip=${OPENRTC_ANNOUNCED_ADDRESS}
+      - --realm=${TURN_REALM:-openrtc}
+    volumes:
+      - ./turnserver.conf:/etc/coturn/turnserver.conf:ro
+    restart: unless-stopped
+
+volumes:
+  openrtc-data:

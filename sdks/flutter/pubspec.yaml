@@ -1,0 +1,44 @@
+name: openrtc_flutter
+description: Free, self-hosted WebRTC calling for Flutter. 1:1 and group video calls, screen sharing, push and CallKit ringing, and a prebuilt call UI.
+version: 0.1.0
+publish_to: none
+homepage: https://github.com/sajalchandaiya/SelfRTC
+topics:
+  - webrtc
+  - video-call
+  - calling
+  - screen-sharing
+  - self-hosted
+
+environment:
+  sdk: ^3.6.0
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_webrtc: ^1.2.0
+  sdp_transform: ^0.4.0
+  web_socket_channel: ^3.0.0
+  http: ^1.2.0
+  crypto: ^3.0.3
+  shared_preferences: ^2.3.0
+  firebase_core: ">=4.0.0 <5.2.0"
+  firebase_messaging: ">=16.0.0 <17.1.0"
+  flutter_callkit_incoming: ^3.0.0
+  permission_handler: ">=11.3.0 <13.0.0" # 13.x pulls permission_handler_android 14 (needs AGP 9)
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+executables:
+  setup:
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: dev.openrtc.flutter
+        pluginClass: OpenRTCPlugin

@@ -1,0 +1,23 @@
+name: flutter_call_app
+description: Example app for the OpenRTC Flutter SDK (1:1/group calls + rooms).
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  openrtc_flutter:
+    path: ../../sdks/flutter
+  http: ^1.2.0
+  web: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

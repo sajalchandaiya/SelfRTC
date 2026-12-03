@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.DS_Store
+examples/*/public/*bundle.js*
+test-results/
+data/
+examples/*/public/openrtc-sw.js
+examples/*/public/*.apk
+**/android/build/
+**/android/.gradle/

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>OpenRTC — calling demo</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="icon" href="/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b1120" />
+  <style>
+    :root {
+      --bg: #f4f6fb; --card: #fff; --text: #0f172a; --muted: #64748b; --line: #e2e8f0;
+      --brand: #4f46e5; --brand-2: #6366f1; --green: #16a34a; --red: #dc2626; --amber: #b45309;
+      --radius: 18px; --shadow: 0 1px 2px #0f172a0d, 0 8px 24px #0f172a0f;
+      color-scheme: light dark;
+      font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0b1120; --card: #111a2e; --text: #e2e8f0; --muted: #94a3b8; --line: #1e293b; --shadow: 0 1px 2px #0006, 0 8px 24px #0005; --amber: #fbbf24; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100dvh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    [hidden] { display: none !important; }
+    svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 10px; padding: 14px 20px;
+      background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(12px); }
+    .logo { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, var(--brand), #22c55e);
+      display: grid; place-items: center; color: #fff; }
+    .logo svg { width: 16px; height: 16px; }
+    header h1 { font-size: 17px; margin: 0; font-weight: 650; letter-spacing: -.2px; }
+    .pill { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500;
+      padding: 4px 10px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); color: var(--muted); }
+    .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+    .pill.connected { color: var(--green); } .pill.connected::before { background: #22c55e; box-shadow: 0 0 0 3px #22c55e33; }
+    .pill.reconnecting, .pill.connecting { color: var(--amber); } .pill.reconnecting::before, .pill.connecting::before { background: #f59e0b; }
+
+    main { max-width: 560px; margin: 0 auto; padding: 8px 16px 40px; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
+    .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 12px; font-weight: 600; }
+    .hero { text-align: center; padding: 32px 22px; }
+    .hero h2 { font-size: 24px; text-transform: none; letter-spacing: -.3px; color: var(--text); margin-bottom: 6px; }
+    .hero p { color: var(--muted); margin: 0 0 20px; }
+
+    input { width: 100%; font: inherit; color: inherit; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line);
+      background: var(--bg); outline: none; transition: border-color .15s, box-shadow .15s; }
+    input:focus { border-color: var(--brand-2); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-2) 20%, transparent); }
+    button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; padding: 11px 16px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform .1s, filter .15s, background .15s; }
+    button:active { transform: scale(.97); }
+    button:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand-2) 50%, transparent); outline-offset: 2px; }
+    .primary { background: var(--brand); color: #fff; } .primary:hover { filter: brightness(1.08); }
+    .call-video { background: var(--green); color: #fff; } .call-video:hover { filter: brightness(1.08); }
+    .call-voice { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
+    .ghost { background: transparent; color: var(--muted); padding: 8px 10px; }
+    .ghost:hover { background: color-mix(in srgb, var(--muted) 12%, transparent); color: var(--text); }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 650; flex-shrink: 0; }
+    .me .who { font-weight: 650; font-size: 17px; } .me .hint { color: var(--muted); font-size: 13px; }
+    .me .grow { flex: 1; min-width: 0; }
+
+    .notify { display: flex; gap: 12px; align-items: flex-start; }
+    .notify .ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0;
+      background: color-mix(in srgb, var(--amber) 15%, transparent); color: var(--amber); }
+    .notify.ok .ic { background: color-mix(in srgb, var(--green) 15%, transparent); color: var(--green); }
+    .notify p { margin: 0 0 10px; } .notify.ok p { margin: 0; }
+    #notify-text { color: var(--text); }
+
+    #dial .hint { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .recents { list-style: none; margin: 0; padding: 0; }
+    .recents li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+    .recents li:first-child { border-top: 0; }
+    .recents .info { flex: 1; min-width: 0; }
+    .recents .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .recents .meta { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 13px; }
+    .recents .meta svg { width: 14px; height: 14px; }
+    .recents .missed .name, .recents .missed .meta { color: var(--red); }
+    .recents .icon-btn { width: 40px; height: 40px; padding: 0; border-radius: 50%; background: color-mix(in srgb, var(--green) 12%, transparent); color: var(--green); }
+    .empty { color: var(--muted); text-align: center; padding: 12px 0 4px; }
+
+    .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); opacity: 0;
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 12px; box-shadow: 0 10px 30px #0004; transition: .25s; z-index: 20; max-width: 90vw; }
+    .toast.show { opacity: 1; transform: translateX(-50%); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo" id="logo"></div>
+    <h1>OpenRTC</h1>
+    <span class="pill" id="status">Offline</span>
+  </header>
+
+  <main>
+    <!-- Sign in -->
+    <section class="card hero" id="signin">
+      <h2>Make a test call</h2>
+      <p>Pick any user ID. Use a different one on each device, then call each other.</p>
+      <form id="login" class="stack">
+        <input id="me" placeholder="Your user ID, e.g. alice" autocomplete="username" autocapitalize="none" required />
+        <button type="submit" class="primary">Continue</button>
+      </form>
+    </section>
+
+    <div id="app" class="stack" hidden>
+      <!-- Me -->
+      <section class="card me row">
+        <div class="avatar" id="my-avatar"></div>
+        <div class="grow">
+          <div class="who" id="who"></div>
+          <div class="hint">Others can call you with this ID</div>
+        </div>
+        <button class="ghost" id="copy" title="Copy your ID" aria-label="Copy your ID"></button>
+        <button class="ghost" id="signout" title="Sign out" aria-label="Sign out"></button>
+      </section>
+
+      <!-- Dial -->
+      <section class="card">
+        <h2>Start a call</h2>
+        <form id="dial" class="stack">
+          <input id="to" placeholder="User ID, e.g. bob — or several: bob, carol" autocapitalize="none" autocomplete="off" required />
+          <p class="hint">Enter several IDs separated by commas for a group call. In a call you can also tap <b>Add</b> to ring more people, or <b>Share</b> to share your screen (desktop browsers).</p>
+          <div class="buttons">
+            <button type="submit" class="call-video" data-kind="video"></button>
+            <button type="submit" class="call-voice" data-kind="voice"></button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Notifications -->
+      <section class="card notify" id="notify-box">
+        <div class="ic" id="notify-icon"></div>
+        <div>
+          <p id="notify-text"></p>
+          <button id="notify-btn" class="primary" hidden>Enable call notifications</button>
+        </div>
+      </section>
+
+      <!-- Recent calls -->
+      <section class="card">
+        <h2>Recent calls</h2>
+        <ul class="recents" id="recents"></ul>
+      </section>
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./call-bundle.js"></script>
+</body>
+</html>

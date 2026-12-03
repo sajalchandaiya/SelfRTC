@@ -1,0 +1,11 @@
+{
+  "name": "@openrtc/example-web-basic",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --format=esm --target=es2020 --sourcemap --outfile=public/bundle.js && esbuild src/call.ts --bundle --format=esm --target=es2020 --sourcemap --outfile=public/call-bundle.js && cp ../../sdks/web/sw/openrtc-sw.js public/openrtc-sw.js"
+  },
+  "dependencies": {
+    "@openrtc/client": "0.1.0"
+  }
+}
