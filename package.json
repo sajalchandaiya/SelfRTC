@@ -1,5 +1,5 @@
 {
-  "name": "openrtc",
+  "name": "selfrtc",
   "description": "Free, self-hosted WebRTC platform: 1:1 and group video calls, screen sharing and push ringing. An open-source, no-cost alternative to Agora.",
   "keywords": [
     "webrtc",
@@ -28,9 +28,9 @@
   },
   "scripts": {
     "build": "tsc -b protocol sdks/web server && npm run build:sdk-browser && npm run build -w examples/web-basic",
-    "build:sdk-browser": "esbuild sdks/web/dist/index.js --bundle --format=esm --target=es2020 --minify --sourcemap --legal-comments=eof --outfile=sdks/web/browser/openrtc.js",
+    "build:sdk-browser": "esbuild sdks/web/dist/index.js --bundle --format=esm --target=es2020 --minify --sourcemap --legal-comments=eof --outfile=sdks/web/browser/selfrtc.js",
     "typecheck": "tsc -b protocol sdks/web server",
-    "dev": "npm run build && OPENRTC_DEV_MODE=true node --disable-warning=ExperimentalWarning server/dist/index.js",
+    "dev": "npm run build && SELFRTC_DEV_MODE=true node --disable-warning=ExperimentalWarning server/dist/index.js",
     "start": "node --disable-warning=ExperimentalWarning server/dist/index.js",
     "test": "npm run build && node --disable-warning=ExperimentalWarning --test tests/*.test.mjs",
     "clean": "rm -rf protocol/dist sdks/web/dist server/dist examples/web-basic/public/bundle.js* **/*.tsbuildinfo",

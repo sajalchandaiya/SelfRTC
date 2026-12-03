@@ -8,8 +8,8 @@ bool get _isMobile =>
     !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
 
 /// Runtime permissions, asked at the moment they are needed.
-abstract final class OpenRTCPermissions {
-  /// Microphone (+ camera for video). Throws `OpenRTCException('permission_denied')` if refused.
+abstract final class SelfRTCPermissions {
+  /// Microphone (+ camera for video). Throws `SelfRTCException('permission_denied')` if refused.
   /// On web the browser prompts during getUserMedia instead.
   static Future<void> ensureMedia({required bool video}) async {
     if (!_isMobile) return;
@@ -17,7 +17,7 @@ abstract final class OpenRTCPermissions {
     final result = await perms.request();
     final mic = result[Permission.microphone];
     if (mic != null && !mic.isGranted && !mic.isLimited) {
-      throw OpenRTCException('permission_denied', 'microphone permission denied');
+      throw SelfRTCException('permission_denied', 'microphone permission denied');
     }
     // Camera refusal is tolerated: the call continues audio-only.
   }
@@ -31,7 +31,7 @@ abstract final class OpenRTCPermissions {
 }
 
 /// Audio routing helpers.
-abstract final class OpenRTCAudio {
+abstract final class SelfRTCAudio {
   static bool _speakerOn = false;
   static bool get speakerOn => _speakerOn;
 
@@ -42,7 +42,7 @@ abstract final class OpenRTCAudio {
     try {
       await Helper.setSpeakerphoneOn(on);
     } catch (e) {
-      debugPrint('[openrtc] setSpeakerphone failed: $e');
+      debugPrint('[selfrtc] setSpeakerphone failed: $e');
     }
   }
 }

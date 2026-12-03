@@ -1,9 +1,9 @@
-export { OpenRTC, type OpenRTCOptions } from './OpenRTC.js';
+export { SelfRTC, type SelfRTCOptions } from './SelfRTC.js';
 export { Room, type RoomEvents, type RoomState, type JoinRoomOptions, type DisconnectReason } from './Room.js';
 export { LocalParticipant, RemoteParticipant } from './Participant.js';
 export { LocalTrack, RemoteTrack, createLocalTracks, createScreenTracks, type CreateLocalTracksOptions } from './tracks.js';
-export { OpenRTCError } from './errors.js';
-export { PROTOCOL_VERSION } from '@openrtc/protocol';
+export { SelfRTCError } from './errors.js';
+export { PROTOCOL_VERSION } from '@selfrtc/protocol';
 export { Call, type CallDirection, type CallStatus, type CallEndedReason, type CallEvents } from './calls/Call.js';
 export { CallClient, type CallClientEvents, type InviteOptions, type SessionState } from './calls/CallClient.js';
 export { mountCallUI, type CallUIOptions } from './ui/CallOverlay.js';

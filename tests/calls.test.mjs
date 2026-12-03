@@ -12,9 +12,9 @@ let ctx; // default server (30s ring timeout)
 before(async () => {
   fcm = await startFakeFcm();
   apns = await startFakeApns();
-  process.env.OPENRTC_FCM_ENDPOINT = fcm.url;
-  process.env.OPENRTC_APNS_ENDPOINT = apns.url;
-  ctx = await startTestServer({ OPENRTC_DB_PATH: ':memory:', OPENRTC_PUBLIC_URL: 'https://rtc.example.com' });
+  process.env.SELFRTC_FCM_ENDPOINT = fcm.url;
+  process.env.SELFRTC_APNS_ENDPOINT = apns.url;
+  ctx = await startTestServer({ SELFRTC_DB_PATH: ':memory:', SELFRTC_PUBLIC_URL: 'https://rtc.example.com' });
   configurePush(ctx);
 });
 
@@ -254,7 +254,7 @@ test('invalid FCM tokens are dropped', async () => {
 });
 
 test('ring timeout → no_answer for caller, missed push for callee', async () => {
-  const quick = await startTestServer({ OPENRTC_DB_PATH: ':memory:', OPENRTC_RING_TIMEOUT_SECONDS: '1' });
+  const quick = await startTestServer({ SELFRTC_DB_PATH: ':memory:', SELFRTC_RING_TIMEOUT_SECONDS: '1' });
   configurePush(quick);
   try {
     await registerOfflineDevice(quick, 'quinn', 'quinn-phone', 'android', { pushToken: 'fcm-quinn' });

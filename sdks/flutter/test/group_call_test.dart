@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openrtc_flutter/openrtc_flutter.dart';
+import 'package:selfrtc_flutter/selfrtc_flutter.dart';
 // ignore: implementation_imports
-import 'package:openrtc_flutter/src/calls/call.dart' show CallActions;
+import 'package:selfrtc_flutter/src/calls/call.dart' show CallActions;
 
 class _Actions implements CallActions {
   final added = <List<String>>[];
@@ -72,11 +72,11 @@ void main() {
         ),
       ),
     ));
-    await tester.tap(find.byKey(const Key('openrtc-add-submit')));
+    await tester.tap(find.byKey(const Key('selfrtc-add-submit')));
     await tester.pump();
     expect(find.text('Enter at least one user ID.'), findsOneWidget);
-    await tester.enterText(find.byKey(const Key('openrtc-add-input')), 'carol, dave  eve');
-    await tester.tap(find.byKey(const Key('openrtc-add-submit')));
+    await tester.enterText(find.byKey(const Key('selfrtc-add-input')), 'carol, dave  eve');
+    await tester.tap(find.byKey(const Key('selfrtc-add-submit')));
     await tester.pump();
     expect(submitted, ['carol', 'dave', 'eve']);
   });

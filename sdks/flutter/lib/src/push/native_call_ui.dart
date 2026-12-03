@@ -16,7 +16,7 @@ bool get nativeCallUiSupported =>
     !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
 
 /// Builds flutter_callkit_incoming params for an incoming call push.
-CallKitParams callkitParamsFor(CallPushPayload p, {String appName = 'OpenRTC'}) {
+CallKitParams callkitParamsFor(CallPushPayload p, {String appName = 'SelfRTC'}) {
   final remaining = p.ringUntil > 0 ? p.ringUntil - DateTime.now().millisecondsSinceEpoch : 30000;
   return CallKitParams(
     id: callkitUuid(p.callId),
@@ -63,8 +63,8 @@ CallKitParams callkitParamsFor(CallPushPayload p, {String appName = 'OpenRTC'}) 
   );
 }
 
-/// Handles an OpenRTC push payload (any isolate): shows / ends the native ringing UI.
-/// Returns true if the payload was an OpenRTC call push.
+/// Handles an SelfRTC push payload (any isolate): shows / ends the native ringing UI.
+/// Returns true if the payload was an SelfRTC call push.
 Future<bool> handleCallPushData(Map<String, dynamic> data) async {
   final p = CallPushPayload.tryParse(data);
   if (p == null) return false;
@@ -95,7 +95,7 @@ Future<void> rejectWithTicket({required String serverUrl, required String callId
         )
         .timeout(const Duration(seconds: 10));
   } catch (e) {
-    debugPrint('[openrtc] REST reject failed: $e');
+    debugPrint('[selfrtc] REST reject failed: $e');
   }
 }
 
@@ -107,7 +107,7 @@ String? callIdFromCallkit(CallKitParams params) {
 
 /// Background handler for native call-UI actions (Android: app killed / background isolate).
 @pragma('vm:entry-point')
-Future<void> openRtcCallkitBackgroundHandler(CallEvent event) async {
+Future<void> selfRtcCallkitBackgroundHandler(CallEvent event) async {
   if (event is CallEventActionCallDecline) {
     final extra = event.callKitParams.extra ?? const {};
     await rejectWithTicket(
@@ -133,8 +133,8 @@ class CallkitNativeCallUi implements NativeCallUi {
     _manager = manager;
     _sub ??= FlutterCallkitIncoming.onEvent.listen(_onEvent);
     if (defaultTargetPlatform == TargetPlatform.android) {
-      unawaited(FlutterCallkitIncoming.onBackgroundMessage(openRtcCallkitBackgroundHandler).catchError((Object e) {
-        debugPrint('[openrtc] callkit background handler not registered: $e');
+      unawaited(FlutterCallkitIncoming.onBackgroundMessage(selfRtcCallkitBackgroundHandler).catchError((Object e) {
+        debugPrint('[selfrtc] callkit background handler not registered: $e');
       }));
     }
   }

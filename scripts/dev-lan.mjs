@@ -9,9 +9,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const port = process.env.OPENRTC_PORT ?? '7880';
+const port = process.env.SELFRTC_PORT ?? '7880';
 const lanIp =
-  process.env.OPENRTC_ANNOUNCED_ADDRESS ??
+  process.env.SELFRTC_ANNOUNCED_ADDRESS ??
   Object.values(os.networkInterfaces()).flat().find((a) => a && a.family === 'IPv4' && !a.internal)?.address;
 if (!lanIp) {
   console.error('No LAN IPv4 address found. Are you connected to a network?');
@@ -27,7 +27,7 @@ if (!existsSync(cert) || !existsSync(ipFile) || readFileSync(ipFile, 'utf8') !==
   execFileSync('openssl', [
     'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '825',
     '-keyout', key, '-out', cert,
-    '-subj', `/CN=OpenRTC dev ${lanIp}`,
+    '-subj', `/CN=SelfRTC dev ${lanIp}`,
     '-addext', `subjectAltName=IP:${lanIp},IP:127.0.0.1,DNS:localhost`,
     '-addext', 'extendedKeyUsage=serverAuth',
   ], { stdio: 'ignore' });
@@ -37,7 +37,7 @@ if (!existsSync(cert) || !existsSync(ipFile) || readFileSync(ipFile, 'utf8') !==
 
 const base = `https://${lanIp}:${port}`;
 console.log(`
-OpenRTC dev server on your network
+SelfRTC dev server on your network
   Calling demo : ${base}/call.html
   Room demo    : ${base}/
   This machine : https://localhost:${port}/call.html
@@ -51,12 +51,12 @@ const child = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', 
   stdio: 'inherit',
   env: {
     ...process.env,
-    OPENRTC_DEV_MODE: 'true',
-    OPENRTC_PORT: port,
-    OPENRTC_ANNOUNCED_ADDRESS: lanIp,
-    OPENRTC_TLS_CERT: cert,
-    OPENRTC_TLS_KEY: key,
-    OPENRTC_PUBLIC_URL: process.env.OPENRTC_PUBLIC_URL ?? base,
+    SELFRTC_DEV_MODE: 'true',
+    SELFRTC_PORT: port,
+    SELFRTC_ANNOUNCED_ADDRESS: lanIp,
+    SELFRTC_TLS_CERT: cert,
+    SELFRTC_TLS_KEY: key,
+    SELFRTC_PUBLIC_URL: process.env.SELFRTC_PUBLIC_URL ?? base,
   },
 });
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => child.kill(sig));

@@ -328,13 +328,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "9.5.0"
-  openrtc_flutter:
-    dependency: "direct main"
-    description:
-      path: "../../sdks/flutter"
-      relative: true
-    source: path
-    version: "0.1.0"
   package_config:
     dependency: transitive
     description:
@@ -487,6 +480,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.4.0"
+  selfrtc_flutter:
+    dependency: "direct main"
+    description:
+      path: "../../sdks/flutter"
+      relative: true
+    source: path
+    version: "0.1.0"
   shared_preferences:
     dependency: transitive
     description:

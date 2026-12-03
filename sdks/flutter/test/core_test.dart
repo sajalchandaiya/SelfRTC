@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openrtc_flutter/openrtc_flutter.dart';
-import 'package:openrtc_flutter/src/calls/session_client.dart';
-import 'package:openrtc_flutter/src/core/signaling_client.dart';
-import 'package:openrtc_flutter/src/setup/patches.dart';
+import 'package:selfrtc_flutter/selfrtc_flutter.dart';
+import 'package:selfrtc_flutter/src/calls/session_client.dart';
+import 'package:selfrtc_flutter/src/core/signaling_client.dart';
+import 'package:selfrtc_flutter/src/setup/patches.dart';
 
 void main() {
   group('callkitUuid', () {
@@ -14,8 +14,8 @@ void main() {
       expect(callkitUuid('3F2504E0-4F89-11D3-9A0C-0305E82C3301'), '3f2504e0-4f89-11d3-9a0c-0305e82c3301');
     });
     test('other ids get a stable name-based UUID (same as the generated Swift)', () {
-      // Reference: python uuid from sha1("openrtc-call:abc")[:16] with v5/RFC bits.
-      expect(callkitUuid('abc'), '785f2b1b-d1bd-532d-96e6-bbdb340a3e30');
+      // Reference: python uuid from sha1("selfrtc-call:abc")[:16] with v5/RFC bits.
+      expect(callkitUuid('abc'), 'b92c8d58-d200-58e7-836e-4daa796653a0');
       expect(callkitUuid('abc'), callkitUuid('abc'));
     });
   });
@@ -152,7 +152,7 @@ void main() {
     test('AppDelegate', () {
       final p = patchAppDelegate(fx('AppDelegate.swift'));
       expect(p, contains('import PushKit\n'));
-      expect(p, contains('openRtcRegisterPushKit()\n    return super.application'));
+      expect(p, contains('selfRtcRegisterPushKit()\n    return super.application'));
       expect(p, contains('extension AppDelegate: PKPushRegistryDelegate, CallkitIncomingAppDelegate'));
       expect(patchAppDelegate(p), p);
       expect(() => patchAppDelegate('class AppDelegate: PKPushRegistryDelegate {}'), throwsA(isA<SetupConflict>()));
@@ -170,7 +170,7 @@ void main() {
     });
 
     test('runSetup on a temp project: dry run writes nothing, second run is a no-op', () {
-      final dir = Directory.systemTemp.createTempSync('openrtc_setup');
+      final dir = Directory.systemTemp.createTempSync('selfrtc_setup');
       addTearDown(() => dir.deleteSync(recursive: true));
       final root = dir.path;
       File('$root/pubspec.yaml').writeAsStringSync('name: x\n');
@@ -193,7 +193,7 @@ void main() {
       final real = runSetup(SetupOptions(projectDir: root));
       expect(real.errors, isEmpty);
       expect(real.changedFiles.length, 6);
-      expect(File('$root/ios/Podfile.openrtc.bak').readAsStringSync(), fx('Podfile'));
+      expect(File('$root/ios/Podfile.selfrtc.bak').readAsStringSync(), fx('Podfile'));
 
       final again = runSetup(SetupOptions(projectDir: root));
       expect(again.changedFiles, isEmpty);

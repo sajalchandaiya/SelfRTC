@@ -19,8 +19,8 @@ enum TrackSource {
       TrackSource.values.firstWhere((s) => s.wire == v, orElse: () => TrackSource.unknown);
 }
 
-abstract class OpenRTCTrack {
-  OpenRTCTrack(this.kind, this.source, this.mediaStreamTrack, this.mediaStream);
+abstract class SelfRTCTrack {
+  SelfRTCTrack(this.kind, this.source, this.mediaStreamTrack, this.mediaStream);
 
   /// `audio` or `video`.
   final String kind;
@@ -37,7 +37,7 @@ abstract class OpenRTCTrack {
 }
 
 /// A camera/microphone track captured on this device.
-class LocalTrack extends OpenRTCTrack {
+class LocalTrack extends SelfRTCTrack {
   LocalTrack(super.kind, super.source, super.mediaStreamTrack, super.mediaStream);
 
   /// Set while published.
@@ -55,7 +55,7 @@ class LocalTrack extends OpenRTCTrack {
 }
 
 /// A track received from another participant.
-class RemoteTrack extends OpenRTCTrack {
+class RemoteTrack extends SelfRTCTrack {
   RemoteTrack(super.kind, super.source, super.mediaStreamTrack, super.mediaStream,
       {required this.producerId, required this.consumerId, required this.muted});
   final String producerId;
@@ -89,12 +89,12 @@ Future<List<LocalTrack>> createLocalTracks([CreateLocalTracksOptions opts = cons
       'video': opts.video ? videoConstraints(front: opts.frontCamera) : false,
     });
   } catch (e) {
-    throw OpenRTCException('permission_denied', 'getUserMedia failed: $e');
+    throw SelfRTCException('permission_denied', 'getUserMedia failed: $e');
   }
   final tracks = <LocalTrack>[];
   for (final t in stream.getTracks()) {
     // One stream per track so audio/video can be (un)published independently.
-    final own = await createLocalMediaStream('openrtc-${t.kind}-${t.id}');
+    final own = await createLocalMediaStream('selfrtc-${t.kind}-${t.id}');
     await own.addTrack(t);
     tracks.add(LocalTrack(t.kind!, t.kind == 'audio' ? TrackSource.microphone : TrackSource.camera, t, own)
       ..isFrontCamera = opts.frontCamera);
@@ -121,16 +121,16 @@ Future<LocalTrack> createScreenTrack() async {
   final android = !kIsWeb && platform == TargetPlatform.android;
   final desktop = !kIsWeb &&
       (platform == TargetPlatform.macOS || platform == TargetPlatform.windows || platform == TargetPlatform.linux);
-  if (!canShareScreen) throw OpenRTCException('not_supported', 'screen sharing is not supported here');
+  if (!canShareScreen) throw SelfRTCException('not_supported', 'screen sharing is not supported here');
 
   Object video = true;
   if (android) {
     final granted = await Helper.requestCapturePermission();
-    if (!granted) throw OpenRTCException('permission_denied', 'screen capture was not allowed');
-    await OpenRTCNative.startScreenShareService();
+    if (!granted) throw SelfRTCException('permission_denied', 'screen capture was not allowed');
+    await SelfRTCNative.startScreenShareService();
   } else if (desktop) {
     final sources = await desktopCapturer.getSources(types: [SourceType.Screen]);
-    if (sources.isEmpty) throw OpenRTCException('not_supported', 'no screen to capture');
+    if (sources.isEmpty) throw SelfRTCException('not_supported', 'no screen to capture');
     video = {
       'deviceId': {'exact': sources.first.id},
       'mandatory': {'frameRate': 15.0},
@@ -141,13 +141,13 @@ Future<LocalTrack> createScreenTrack() async {
   try {
     stream = await navigator.mediaDevices.getDisplayMedia({'video': video, 'audio': false});
   } catch (e) {
-    if (android) await OpenRTCNative.stopScreenShareService();
-    throw OpenRTCException('permission_denied', 'screen capture failed or was cancelled: $e');
+    if (android) await SelfRTCNative.stopScreenShareService();
+    throw SelfRTCException('permission_denied', 'screen capture failed or was cancelled: $e');
   }
   final tracks = stream.getVideoTracks();
   if (tracks.isEmpty) {
-    if (android) await OpenRTCNative.stopScreenShareService();
-    throw OpenRTCException('not_supported', 'screen capture returned no video');
+    if (android) await SelfRTCNative.stopScreenShareService();
+    throw SelfRTCException('not_supported', 'screen capture returned no video');
   }
   return LocalTrack('video', TrackSource.screen, tracks.first, stream);
 }

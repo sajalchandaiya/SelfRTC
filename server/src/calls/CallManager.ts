@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { CallEndReason, CallInfo, CallPushPayload, CallUser, RejectReason } from '@openrtc/protocol';
+import type { CallEndReason, CallInfo, CallPushPayload, CallUser, RejectReason } from '@selfrtc/protocol';
 import { createAccessToken, createCallTicket } from '../auth/tokens.js';
 import { createLogger } from '../logger.js';
 import type { PushService } from '../push/PushService.js';

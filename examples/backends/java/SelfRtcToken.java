@@ -1,10 +1,10 @@
-// Java 11+ — JDK only.  Usage: java OpenRtcToken.java <identity> [name] [room]
+// Java 11+ — JDK only.  Usage: java SelfRtcToken.java <identity> [name] [room]
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
-public class OpenRtcToken {
+public class SelfRtcToken {
     /** Signs an access token. Pass room = null for calling (session) tokens. */
     public static String create(String apiKey, String apiSecret, String identity, String name, String room, long ttlSeconds) throws Exception {
         long now = System.currentTimeMillis() / 1000;
@@ -40,6 +40,6 @@ public class OpenRtcToken {
         String identity = args.length > 0 ? args[0] : "alice";
         String name = args.length > 1 ? args[1] : null;
         String room = args.length > 2 ? args[2] : null;
-        System.out.println(create(System.getenv("OPENRTC_API_KEY"), System.getenv("OPENRTC_API_SECRET"), identity, name, room, 6 * 3600));
+        System.out.println(create(System.getenv("SELFRTC_API_KEY"), System.getenv("SELFRTC_API_SECRET"), identity, name, room, 6 * 3600));
     }
 }

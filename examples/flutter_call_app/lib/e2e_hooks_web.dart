@@ -3,23 +3,23 @@ import 'dart:convert';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
-import 'package:openrtc_flutter/openrtc_flutter.dart';
+import 'package:selfrtc_flutter/selfrtc_flutter.dart';
 import 'package:web/web.dart' as web;
 
 void installE2eError(String error) {
-  web.window.setProperty('openrtcFlutterError'.toJS, error.toJS);
+  web.window.setProperty('selfrtcFlutterError'.toJS, error.toJS);
 }
 
 /// Hooks for the calling layer (`?calls=1` mode).
 void installCallHooks() {
   final w = web.window;
-  Call? current() => OpenRTC.calls.current;
+  Call? current() => SelfRTC.calls.current;
   w.setProperty(
-    'openrtcFlutterCalls'.toJS,
+    'selfrtcFlutterCalls'.toJS,
     (() => jsonEncode({
-          'session': OpenRTC.sessionState.value.name,
+          'session': SelfRTC.sessionState.value.name,
           'calls': [
-            for (final c in OpenRTC.calls.calls)
+            for (final c in SelfRTC.calls.calls)
               {
                 'id': c.id,
                 'status': c.status.name,
@@ -34,26 +34,26 @@ void installCallHooks() {
         }).toJS).toJS,
   );
   final ended = <Map<String, dynamic>>[];
-  OpenRTC.calls.onEnded.listen((c) => ended.add({'id': c.id, 'endReason': c.endReason, 'direction': c.direction.name}));
-  w.setProperty('openrtcFlutterEndedCalls'.toJS, (() => jsonEncode(ended).toJS).toJS);
+  SelfRTC.calls.onEnded.listen((c) => ended.add({'id': c.id, 'endReason': c.endReason, 'direction': c.direction.name}));
+  w.setProperty('selfrtcFlutterEndedCalls'.toJS, (() => jsonEncode(ended).toJS).toJS);
   w.setProperty(
-    'openrtcFlutterInvite'.toJS,
+    'selfrtcFlutterInvite'.toJS,
     ((JSString to, JSBoolean video) =>
-        OpenRTC.calls.invite(to: [to.toDart], video: video.toDart).then((c) => c.id.toJS).toJS).toJS,
+        SelfRTC.calls.invite(to: [to.toDart], video: video.toDart).then((c) => c.id.toJS).toJS).toJS,
   );
-  w.setProperty('openrtcFlutterAccept'.toJS, (() => current()!.accept().then((_) => true.toJS).toJS).toJS);
-  w.setProperty('openrtcFlutterReject'.toJS, (() => current()!.reject().then((_) => true.toJS).toJS).toJS);
+  w.setProperty('selfrtcFlutterAccept'.toJS, (() => current()!.accept().then((_) => true.toJS).toJS).toJS);
+  w.setProperty('selfrtcFlutterReject'.toJS, (() => current()!.reject().then((_) => true.toJS).toJS).toJS);
   w.setProperty(
-    'openrtcFlutterAdd'.toJS,
+    'selfrtcFlutterAdd'.toJS,
     ((JSString ids) => current()!.addParticipants(ids.toDart.split(',')).then((_) => true.toJS).toJS).toJS,
   );
   w.setProperty(
-    'openrtcFlutterShareScreen'.toJS,
+    'selfrtcFlutterShareScreen'.toJS,
     ((JSBoolean on) => current()!.room!.localParticipant.setScreenShareEnabled(on.toDart).then((_) => true.toJS).toJS).toJS,
   );
-  w.setProperty('openrtcFlutterHangup'.toJS, (() => current()!.end().then((_) => true.toJS).toJS).toJS);
+  w.setProperty('selfrtcFlutterHangup'.toJS, (() => current()!.end().then((_) => true.toJS).toJS).toJS);
   w.setProperty(
-    'openrtcFlutterCallStats'.toJS,
+    'selfrtcFlutterCallStats'.toJS,
     (() => _stats(current()!.room!).then((s) => s.toJS).toJS).toJS,
   );
 }
@@ -61,21 +61,21 @@ void installCallHooks() {
 void installE2eHooks(Room room) {
   final w = web.window;
   // Room state as JSON.
-  w.setProperty('openrtcFlutterState'.toJS, (() => jsonEncode(room.describe()).toJS).toJS);
+  w.setProperty('selfrtcFlutterState'.toJS, (() => jsonEncode(room.describe()).toJS).toJS);
   // Inbound media stats (receive transport) as JSON, async.
   w.setProperty(
-    'openrtcFlutterStats'.toJS,
+    'selfrtcFlutterStats'.toJS,
     (() => _stats(room).then((s) => s.toJS).toJS).toJS,
   );
   w.setProperty(
-    'openrtcFlutterSetMic'.toJS,
+    'selfrtcFlutterSetMic'.toJS,
     ((JSBoolean on) => room.localParticipant.setMicrophoneEnabled(on.toDart).then((_) => true.toJS).toJS).toJS,
   );
   w.setProperty(
-    'openrtcFlutterSetCamera'.toJS,
+    'selfrtcFlutterSetCamera'.toJS,
     ((JSBoolean on) => room.localParticipant.setCameraEnabled(on.toDart).then((_) => true.toJS).toJS).toJS,
   );
-  w.setProperty('openrtcFlutterLeave'.toJS, (() => room.leave().then((_) => true.toJS).toJS).toJS);
+  w.setProperty('selfrtcFlutterLeave'.toJS, (() => room.leave().then((_) => true.toJS).toJS).toJS);
 }
 
 Future<String> _stats(Room room) async {

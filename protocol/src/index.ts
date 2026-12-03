@@ -1,5 +1,5 @@
 /**
- * OpenRTC signaling protocol v1.
+ * SelfRTC signaling protocol v1.
  *
  * Transport: WebSocket at `wss://<host>/ws?token=<JWT>`.
  * Frames are JSON:
@@ -274,7 +274,7 @@ export const CloseCode = {
   ServerShutdown: 4004,
 } as const;
 
-/** Claims inside an OpenRTC access token (JWT, HS256, signed with the app's API secret). */
+/** Claims inside an SelfRTC access token (JWT, HS256, signed with the app's API secret). */
 export interface AccessTokenClaims {
   /** API key of the app (issuer). */
   iss: string;

@@ -1,4 +1,4 @@
-package dev.openrtc.flutter_call_app
+package dev.selfrtc.flutter_call_app
 
 import io.flutter.embedding.android.FlutterActivity
 

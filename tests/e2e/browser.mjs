@@ -3,9 +3,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
 
-/** $OPENRTC_CHROMIUM_PATH, Playwright's installed Chromium, or any cached Playwright Chromium. */
+/** $SELFRTC_CHROMIUM_PATH, Playwright's installed Chromium, or any cached Playwright Chromium. */
 export function findChromium() {
-  if (process.env.OPENRTC_CHROMIUM_PATH) return process.env.OPENRTC_CHROMIUM_PATH;
+  if (process.env.SELFRTC_CHROMIUM_PATH) return process.env.SELFRTC_CHROMIUM_PATH;
   try {
     const p = chromium.executablePath();
     if (existsSync(p)) return p;

@@ -51,7 +51,7 @@ class SignalingClient {
     try {
       await channel.ready;
     } catch (e) {
-      throw OpenRTCException('connection_failed', 'cannot connect to $serverUrl ($e)');
+      throw SelfRTCException('connection_failed', 'cannot connect to $serverUrl ($e)');
     }
     _open = true;
     _sub = channel.stream.listen(
@@ -65,12 +65,12 @@ class SignalingClient {
   Future<Map<String, dynamic>> request(String method, [Map<String, dynamic> data = const {}]) {
     final channel = _channel;
     if (channel == null || !_open) {
-      return Future.error(OpenRTCException('connection_closed', 'not connected'));
+      return Future.error(SelfRTCException('connection_closed', 'not connected'));
     }
     final id = _nextId++;
     final completer = Completer<Map<String, dynamic>>();
     final timer = Timer(_requestTimeout, () {
-      if (_pending.remove(id) != null) completer.completeError(OpenRTCException('timeout', '$method timed out'));
+      if (_pending.remove(id) != null) completer.completeError(SelfRTCException('timeout', '$method timed out'));
     });
     _pending[id] = (completer, timer);
     channel.sink.add(jsonEncode({'id': id, 'method': method, 'data': data}));
@@ -78,7 +78,7 @@ class SignalingClient {
   }
 
   Future<void> close([int code = 1000]) async {
-    _failAll(OpenRTCException('connection_closed', 'closed by client'));
+    _failAll(SelfRTCException('connection_closed', 'closed by client'));
     final ch = _channel;
     _channel = null;
     if (ch != null) {
@@ -112,13 +112,13 @@ class SignalingClient {
       p.$1.complete(((frame['data'] as Map?) ?? const {}).cast<String, dynamic>());
     } else {
       final err = (frame['error'] as Map?) ?? const {};
-      p.$1.completeError(OpenRTCException((err['code'] ?? 'internal').toString(), (err['message'] ?? '').toString()));
+      p.$1.completeError(SelfRTCException((err['code'] ?? 'internal').toString(), (err['message'] ?? '').toString()));
     }
   }
 
   void _onDone(int? code, String? reason) {
     _open = false;
-    _failAll(OpenRTCException('connection_closed', reason ?? 'connection closed ($code)'));
+    _failAll(SelfRTCException('connection_closed', reason ?? 'connection closed ($code)'));
     _sub?.cancel();
     _sub = null;
     if (!_closed.isCompleted) _closed.complete(code);

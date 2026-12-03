@@ -27,7 +27,7 @@ export class Emitter<Events extends Record<string, (...args: any[]) => void>> {
       try {
         (l as Events[E])(...args);
       } catch (err) {
-        console.error(`[openrtc] error in "${String(event)}" listener`, err);
+        console.error(`[selfrtc] error in "${String(event)}" listener`, err);
       }
     }
   }

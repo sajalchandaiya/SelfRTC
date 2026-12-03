@@ -14,7 +14,7 @@ let browser;
 
 before(async () => {
   if (!executablePath) return;
-  ctx = await startTestServer({ OPENRTC_DEV_MODE: 'true' });
+  ctx = await startTestServer({ SELFRTC_DEV_MODE: 'true' });
   browser = await launchBrowser(executablePath);
 });
 
@@ -48,7 +48,7 @@ async function signIn(me) {
   const page = await context.newPage();
   page.on('pageerror', (err) => console.error(`[${me}] page error:`, err.message));
   await page.goto(`${ctx.baseUrl}/call.html?me=${me}`);
-  await page.waitForFunction(() => window.openrtcClient?.calls.state === 'connected', null, { timeout: 15000 });
+  await page.waitForFunction(() => window.selfrtcClient?.calls.state === 'connected', null, { timeout: 15000 });
   return page;
 }
 
@@ -152,7 +152,7 @@ test('room demo: screen share shows as a wide tile for others and disappears whe
     await context.addInitScript(fakeDisplayMedia);
     const page = await context.newPage();
     await page.goto(`${ctx.baseUrl}/?room=screen-demo&name=${name}&autojoin=1`);
-    await page.waitForFunction(() => window.openrtcRoom?.state === 'connected', null, { timeout: 15000 });
+    await page.waitForFunction(() => window.selfrtcRoom?.state === 'connected', null, { timeout: 15000 });
     return page;
   };
   const ada = await open('ada');
@@ -183,7 +183,7 @@ test('call UI: browser-ended screen share is explained; phones get a "leaving st
     await context.addInitScript(fakeDisplayMedia);
     const page = await context.newPage();
     await page.goto(`${ctx.baseUrl}/call.html?me=${me}`);
-    await page.waitForFunction(() => window.openrtcClient?.calls.state === 'connected', null, { timeout: 15000 });
+    await page.waitForFunction(() => window.selfrtcClient?.calls.state === 'connected', null, { timeout: 15000 });
     return page;
   };
   const androidUA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
@@ -192,7 +192,7 @@ test('call UI: browser-ended screen share is explained; phones get a "leaving st
   await desk.fill('#to', 'sh-phone');
   await desk.click('#dial button[data-kind="video"]');
   await phone.click('.ortc-overlay [data-action="accept"]');
-  await phone.waitForFunction(() => window.openrtcClient.calls.active[0]?.room?.participants.size === 1, null, { timeout: 15000 });
+  await phone.waitForFunction(() => window.selfrtcClient.calls.active[0]?.room?.participants.size === 1, null, { timeout: 15000 });
 
   // Phone shares: banner warns that leaving the browser stops sharing.
   await phone.click('.ortc-overlay [data-action="screen"]');
@@ -202,7 +202,7 @@ test('call UI: browser-ended screen share is explained; phones get a "leaving st
 
   // The browser ends the capture (what Android Chrome does when you press Home).
   await phone.evaluate(() => {
-    const room = window.openrtcClient.calls.active[0].room;
+    const room = window.selfrtcClient.calls.active[0].room;
     room.localParticipant.findTrack('screen').mediaStreamTrack.dispatchEvent(new Event('ended'));
   });
   await phone.waitForSelector('.ortc-notice', { timeout: 5000 });

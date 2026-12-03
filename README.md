@@ -1,11 +1,12 @@
 <div align="center">
 
-# OpenRTC
+# SelfRTC
 
 ### Free, self-hosted WebRTC platform: a no-cost, open-source alternative to Agora
 
 **Add 1:1 calls, group video calls and screen sharing to your web or Flutter app, on your own server. No per-minute fees, no usage limits, no vendor lock-in.**
 
+[![CI](https://github.com/sajalchandaiya/SelfRTC/actions/workflows/ci.yml/badge.svg)](https://github.com/sajalchandaiya/SelfRTC/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Self-hosted](https://img.shields.io/badge/self--hosted-yes-2ea44f.svg)](#-deploy-on-your-own-server)
 [![Price](https://img.shields.io/badge/price-free%20forever-2ea44f.svg)](#-faq)
@@ -16,17 +17,17 @@
 
 [Screenshots](#-screenshots) · [Quick start](#-quick-start-5-minutes) · [Deploy](#-deploy-on-your-own-server) · [Guides](#-integration-guides-pick-your-stack) · [Backend](#-connect-your-backend) · [Web SDK](#-web-sdk-browser) · [Flutter SDK](#-flutter-sdk-android-ios-web-desktop) · [AI agent prompt](#-let-your-ai-agent-do-the-integration) · [FAQ](#-faq)
 
-<img src="docs/screenshots/web-screen-share-desktop.png" alt="OpenRTC group video call with screen sharing in the browser: a self-hosted, free WebRTC alternative to Agora" width="860">
+<img src="docs/screenshots/web-screen-share-desktop.png" alt="SelfRTC group video call with screen sharing in the browser: a self-hosted, free WebRTC alternative to Agora" width="860">
 
 </div>
 
 ---
 
-## Why OpenRTC?
+## Why SelfRTC?
 
-Hosted calling APIs such as Agora, Twilio Video or Vonage bill **per participant-minute** once you pass their free tier. Your calling bill grows with your success. OpenRTC is a **self-hosted WebRTC calling engine** that you run on your own server, so the software is **free for life** and you only pay for the server you already rent.
+Hosted calling APIs such as Agora, Twilio Video or Vonage bill **per participant-minute** once you pass their free tier. Your calling bill grows with your success. SelfRTC is a **self-hosted WebRTC calling engine** that you run on your own server, so the software is **free for life** and you only pay for the server you already rent.
 
-| | **OpenRTC** | Hosted calling APIs (Agora, Twilio, …) |
+| | **SelfRTC** | Hosted calling APIs (Agora, Twilio, …) |
 |---|---|---|
 | Price | **Free** (Apache-2.0); you pay only for your server | Per-minute pricing after a free tier |
 | Where calls run | **Your own server**, in any cloud or on-prem | The vendor's cloud |
@@ -124,7 +125,7 @@ npm run dev:lan      # HTTPS on https://<your-LAN-IP>:7880 with a self-signed ce
 Open the printed URL on each device and accept the certificate warning, because browsers only allow camera and microphone over HTTPS.
 
 > [!NOTE]
-> With a self-signed certificate, calls work while the page is open. Browsers won't register the service worker though, so "ring with the tab closed" needs a trusted certificate (`mkcert`, a real domain, or a tunnel). You can set `OPENRTC_TLS_CERT` and `OPENRTC_TLS_KEY` to serve HTTPS with your own certificate.
+> With a self-signed certificate, calls work while the page is open. Browsers won't register the service worker though, so "ring with the tab closed" needs a trusted certificate (`mkcert`, a real domain, or a tunnel). You can set `SELFRTC_TLS_CERT` and `SELFRTC_TLS_KEY` to serve HTTPS with your own certificate.
 
 > [!IMPORTANT]
 > `npm run dev` turns on **dev mode**. Dev mode serves the demo apps and an open `/dev/token` endpoint, so anyone can get a token. **Never enable dev mode on a public server.**
@@ -141,7 +142,7 @@ Open the printed URL on each device and accept the certificate warning, because 
         │ 3. WSS /ws?token=…  (signaling: rings, accept, join)
         ▼
  ┌──────────────────────────────────────────┐
- │  OpenRTC server (this repo)              │  Node.js + mediasoup SFU + SQLite
+ │  SelfRTC server (this repo)              │  Node.js + mediasoup SFU + SQLite
  │  calls · rooms · push · TURN credentials │
  └──────────────────────────────────────────┘
         ▲  4. encrypted audio/video (UDP 40000-49999, TCP fallback, or TURN)
@@ -149,7 +150,7 @@ Open the printed URL on each device and accept the certificate warning, because 
    every participant
 ```
 
-Your backend **never handles media**. Its only job is to say "this user is `alice`" by signing a short token with the API secret. Everything else (signaling, ringing, push, media routing) is handled by the OpenRTC server.
+Your backend **never handles media**. Its only job is to say "this user is `alice`" by signing a short token with the API secret. Everything else (signaling, ringing, push, media routing) is handled by the SelfRTC server.
 
 There are two kinds of token:
 
@@ -168,7 +169,7 @@ There are two kinds of token:
 |---|---|---|
 | CPU / RAM | 1 vCPU, 1 GB RAM | 2 or more vCPU, 2 GB or more RAM (mediasoup uses one worker per core) |
 | OS | Linux x64 or arm64 (macOS works for development) | Ubuntu 22.04/24.04 or Debian 12 |
-| Runtime | Node.js 22+, **or** Docker | Docker Compose (OpenRTC and coturn) |
+| Runtime | Node.js 22+, **or** Docker | Docker Compose (SelfRTC and coturn) |
 | Network | A **public IPv4 address** (or a 1:1 NAT with a known public IP) | The same, plus a domain name |
 | TLS | Needed for browsers: camera and mic only work over HTTPS | Caddy or nginx with Let's Encrypt in front of port 7880 |
 | Disk | About 300 MB, plus a small SQLite database | Same |
@@ -185,7 +186,7 @@ There are two kinds of token:
 | Port | Protocol | Why |
 |---|---|---|
 | 443 (or 7880) | TCP | HTTPS and WebSocket signaling (behind your TLS proxy) |
-| 40000–49999 | **UDP** and TCP | Media (WebRTC). You can narrow the range with `OPENRTC_RTC_MIN_PORT` and `OPENRTC_RTC_MAX_PORT`. |
+| 40000–49999 | **UDP** and TCP | Media (WebRTC). You can narrow the range with `SELFRTC_RTC_MIN_PORT` and `SELFRTC_RTC_MAX_PORT`. |
 | 3478 | UDP and TCP | TURN/STUN (coturn), for users behind strict firewalls or NAT |
 | 5349 | TCP | TURN over TLS (optional) |
 | 50000–59999 | UDP | TURN relay ports (coturn) |
@@ -198,7 +199,7 @@ sudo ufw allow 40000:49999/udp && sudo ufw allow 40000:49999/tcp && sudo ufw all
 
 ### Minimum configuration
 
-This is all that's needed to use OpenRTC next to any existing backend:
+This is all that's needed to use SelfRTC next to any existing backend:
 
 ```bash
 # 1. Generate an API key + secret (your backend signs tokens with the secret)
@@ -207,20 +208,20 @@ node server/dist/cli.js create-app
 
 ```ini
 # 2. .env — the minimum for production
-OPENRTC_API_KEYS=APIxxxxxxxx:the-32+-character-secret-from-create-app
-OPENRTC_ANNOUNCED_ADDRESS=203.0.113.10        # your server's PUBLIC IP (media goes here)
-OPENRTC_PUBLIC_URL=https://rtc.example.com     # the HTTPS URL your apps use
+SELFRTC_API_KEYS=APIxxxxxxxx:the-32+-character-secret-from-create-app
+SELFRTC_ANNOUNCED_ADDRESS=203.0.113.10        # your server's PUBLIC IP (media goes here)
+SELFRTC_PUBLIC_URL=https://rtc.example.com     # the HTTPS URL your apps use
 
 # 3. Strongly recommended: TURN, so calls connect through strict firewalls and mobile networks
-OPENRTC_TURN_SECRET=a-long-random-secret
-OPENRTC_TURN_URLS=turn:203.0.113.10:3478?transport=udp,turn:203.0.113.10:3478?transport=tcp
-OPENRTC_STUN_URLS=stun:203.0.113.10:3478
+SELFRTC_TURN_SECRET=a-long-random-secret
+SELFRTC_TURN_URLS=turn:203.0.113.10:3478?transport=udp,turn:203.0.113.10:3478?transport=tcp
+SELFRTC_STUN_URLS=stun:203.0.113.10:3478
 ```
 
 > [!TIP]
-> If calls connect on Wi-Fi but **not on mobile data or office networks**, check two things: is `OPENRTC_ANNOUNCED_ADDRESS` your *public* IP, and are TURN and the UDP ports open?
+> If calls connect on Wi-Fi but **not on mobile data or office networks**, check two things: is `SELFRTC_ANNOUNCED_ADDRESS` your *public* IP, and are TURN and the UDP ports open?
 
-### Option A: Docker Compose (OpenRTC and coturn)
+### Option A: Docker Compose (SelfRTC and coturn)
 
 ```bash
 git clone https://github.com/sajalchandaiya/SelfRTC.git && cd SelfRTC/deploy
@@ -236,19 +237,19 @@ Docker uses host networking because WebRTC needs the real public IP and thousand
 ### Option B: plain Node.js with systemd
 
 ```bash
-git clone https://github.com/sajalchandaiya/SelfRTC.git /opt/openrtc && cd /opt/openrtc
+git clone https://github.com/sajalchandaiya/SelfRTC.git /opt/selfrtc && cd /opt/selfrtc
 npm ci && npm run build
 ```
 
 ```ini
-# /etc/systemd/system/openrtc.service
+# /etc/systemd/system/selfrtc.service
 [Unit]
-Description=OpenRTC
+Description=SelfRTC
 After=network.target
 
 [Service]
-WorkingDirectory=/opt/openrtc
-EnvironmentFile=/opt/openrtc/.env
+WorkingDirectory=/opt/selfrtc
+EnvironmentFile=/opt/selfrtc/.env
 ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning server/dist/index.js
 Restart=always
 User=www-data
@@ -258,7 +259,7 @@ WantedBy=multi-user.target
 ```
 
 ```bash
-sudo systemctl enable --now openrtc
+sudo systemctl enable --now selfrtc
 curl http://127.0.0.1:7880/healthz      # {"status":"ok",...}
 ```
 
@@ -297,7 +298,7 @@ SelfRTC works **next to any backend and any frontend**. Your backend only signs 
 
 ## 🔌 Connect your backend
 
-Your backend needs **one endpoint**: it checks that the user is logged in and returns an OpenRTC token for them. Tokens are standard **HS256 JWTs**, so any JWT library works. The examples below have **no dependencies**.
+Your backend needs **one endpoint**: it checks that the user is logged in and returns an SelfRTC token for them. Tokens are standard **HS256 JWTs**, so any JWT library works. The examples below have **no dependencies**.
 
 Claims:
 
@@ -317,7 +318,7 @@ Claims:
 import { createHmac } from 'node:crypto';
 const b64url = (v) => Buffer.from(typeof v === 'string' ? v : JSON.stringify(v)).toString('base64url');
 
-export function openrtcToken({ apiKey, apiSecret, identity, name, room, ttlSeconds = 6 * 3600 }) {
+export function selfrtcToken({ apiKey, apiSecret, identity, name, room, ttlSeconds = 6 * 3600 }) {
   const now = Math.floor(Date.now() / 1000);
   const payload = { iss: apiKey, sub: identity, iat: now, exp: now + ttlSeconds, grants: { publish: true, subscribe: true } };
   if (name) payload.name = name;
@@ -326,9 +327,9 @@ export function openrtcToken({ apiKey, apiSecret, identity, name, room, ttlSecon
   return `${unsigned}.${createHmac('sha256', apiSecret).update(unsigned).digest('base64url')}`;
 }
 
-// Express example: GET /api/openrtc-token → { token }
-app.get('/api/openrtc-token', requireLogin, (req, res) => {
-  res.json({ token: openrtcToken({ apiKey: process.env.OPENRTC_API_KEY, apiSecret: process.env.OPENRTC_API_SECRET,
+// Express example: GET /api/selfrtc-token → { token }
+app.get('/api/selfrtc-token', requireLogin, (req, res) => {
+  res.json({ token: selfrtcToken({ apiKey: process.env.SELFRTC_API_KEY, apiSecret: process.env.SELFRTC_API_SECRET,
                                    identity: String(req.user.id), name: req.user.name }) });
 });
 ```
@@ -343,7 +344,7 @@ import base64, hashlib, hmac, json, time
 def _b64url(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
 
-def openrtc_token(api_key, api_secret, identity, name=None, room=None, ttl_seconds=6 * 3600):
+def selfrtc_token(api_key, api_secret, identity, name=None, room=None, ttl_seconds=6 * 3600):
     now = int(time.time())
     payload = {"iss": api_key, "sub": identity, "iat": now, "exp": now + ttl_seconds,
                "grants": {"publish": True, "subscribe": True}}
@@ -354,7 +355,7 @@ def openrtc_token(api_key, api_secret, identity, name=None, room=None, ttl_secon
     sig = hmac.new(api_secret.encode(), f"{header}.{body}".encode(), hashlib.sha256).digest()
     return f"{header}.{body}.{_b64url(sig)}"
 
-# Flask / FastAPI / Django: return {"token": openrtc_token(KEY, SECRET, str(user.id), user.name)}
+# Flask / FastAPI / Django: return {"token": selfrtc_token(KEY, SECRET, str(user.id), user.name)}
 ```
 </details>
 
@@ -396,7 +397,7 @@ The real-time signaling protocol (WebSocket JSON) is documented in [protocol/REA
 
 ```html
 <script type="module">
-  import { OpenRTC } from 'https://rtc.example.com/sdk/openrtc.js';
+  import { SelfRTC } from 'https://rtc.example.com/sdk/selfrtc.js';
 </script>
 ```
 
@@ -405,11 +406,11 @@ The real-time signaling protocol (WebSocket JSON) is documented in [protocol/REA
 ```bash
 # in the SelfRTC repo
 npm ci && npm run build
-npm pack -w protocol -w sdks/web          # → openrtc-protocol-0.1.0.tgz, openrtc-client-0.1.0.tgz
+npm pack -w protocol -w sdks/web          # → selfrtc-protocol-0.1.0.tgz, selfrtc-client-0.1.0.tgz
 
 # in your web app
-npm install /path/to/openrtc-protocol-0.1.0.tgz /path/to/openrtc-client-0.1.0.tgz
-cp node_modules/@openrtc/client/sw/openrtc-sw.js public/      # service worker: rings when no tab is open
+npm install /path/to/selfrtc-protocol-0.1.0.tgz /path/to/selfrtc-client-0.1.0.tgz
+cp node_modules/@selfrtc/client/sw/selfrtc-sw.js public/      # service worker: rings when no tab is open
 ```
 
 ### Calling with the built-in UI
@@ -417,12 +418,12 @@ cp node_modules/@openrtc/client/sw/openrtc-sw.js public/      # service worker: 
 This is the fastest way to integrate:
 
 ```ts
-import { OpenRTC } from '@openrtc/client';
+import { SelfRTC } from '@selfrtc/client';
 
-const client = new OpenRTC({
+const client = new SelfRTC({
   serverUrl: 'https://rtc.example.com',
   displayName: currentUser.name,
-  tokenProvider: async () => (await (await fetch('/api/openrtc-token')).json()).token, // session token (no room)
+  tokenProvider: async () => (await (await fetch('/api/selfrtc-token')).json()).token, // session token (no room)
 });
 client.mountCallUI();      // incoming / outgoing / in-call / group / screen share screens, done
 await client.connect();    // goes online; also subscribes this browser to push (asks for notification permission)
@@ -451,7 +452,7 @@ await call.hangup();
 const room = await client.joinRoom({ token: roomToken, displayName: 'Alice' });
 room.on('trackSubscribed', (track, participant) => document.body.append(track.attach())); // <video>/<audio>
 room.on('participantLeft', (p) => { /* remove their tiles */ });
-await room.publish(await OpenRTC.createLocalTracks({ audio: true, video: true }));
+await room.publish(await SelfRTC.createLocalTracks({ audio: true, video: true }));
 await room.localParticipant.setMicrophoneEnabled(false);
 await room.leave();
 ```
@@ -467,7 +468,7 @@ The full working example is in [`examples/web-basic`](examples/web-basic) (`call
 ```yaml
 # pubspec.yaml
 dependencies:
-  openrtc_flutter:
+  selfrtc_flutter:
     git:
       url: https://github.com/sajalchandaiya/SelfRTC.git
       path: sdks/flutter
@@ -475,8 +476,8 @@ dependencies:
 
 ```bash
 flutter pub get
-dart run openrtc_flutter:setup --dry-run     # shows what it will change
-dart run openrtc_flutter:setup               # patches iOS + Android (idempotent, makes *.openrtc.bak backups)
+dart run selfrtc_flutter:setup --dry-run     # shows what it will change
+dart run selfrtc_flutter:setup               # patches iOS + Android (idempotent, makes *.selfrtc.bak backups)
 ```
 
 The setup command adds:
@@ -490,16 +491,16 @@ The setup command adds:
 
 ```dart
 Future<void> main() async {
-  await OpenRTC.initialize(
+  await SelfRTC.initialize(
     serverUrl: 'https://rtc.example.com',
-    tokenProvider: () => myBackend.fetchOpenRtcToken(), // session token (no room)
+    tokenProvider: () => myBackend.fetchSelfRtcToken(), // session token (no room)
     displayName: 'Alice',
   );
-  runApp(const OpenRTCCallOverlay(child: MyApp()));      // ringing + in-call UI on top of your app
+  runApp(const SelfRTCCallOverlay(child: MyApp()));      // ringing + in-call UI on top of your app
 }
 
-final call = await OpenRTC.calls.invite(to: ['bob'], video: true);          // 1:1
-final group = await OpenRTC.calls.invite(to: ['bob', 'carol'], video: true); // group
+final call = await SelfRTC.calls.invite(to: ['bob'], video: true);          // 1:1
+final group = await SelfRTC.calls.invite(to: ['bob', 'carol'], video: true); // group
 await group.addParticipants(['dave']);
 await call.room!.localParticipant.setScreenShareEnabled(true);              // screen share
 ```
@@ -550,47 +551,47 @@ Copy the prompt below into **Claude Code, Cursor, GitHub Copilot, Windsurf** or 
 - wire calling into your web and/or Flutter app.
 
 ````text
-You are integrating OpenRTC (free, self-hosted WebRTC calling: 1:1 + group calls, screen sharing, push ringing)
+You are integrating SelfRTC (free, self-hosted WebRTC calling: 1:1 + group calls, screen sharing, push ringing)
 into THIS repository. Source + docs: https://github.com/sajalchandaiya/SelfRTC. Read its README.md, then the guide for
 this repo's stack: docs/guides/web.md (HTML/JS, React, Next.js, Vue, Angular, Svelte) and docs/guides/backend.md
 (Python, Ruby, PHP, Go, Java, C#, Node). Copy the token function for this backend's language from examples/backends/.
 
 MY SETUP (edit these):
-- OpenRTC server URL: https://rtc.example.com   (or "not deployed yet — give me the deploy steps")
+- SelfRTC server URL: https://rtc.example.com   (or "not deployed yet — give me the deploy steps")
 - Clients to integrate: web | flutter | both
 - How my app identifies the logged-in user: <e.g. req.user.id from session middleware>
 
-FACTS ABOUT OPENRTC (do not invent other APIs):
-1. Auth: my backend signs an HS256 JWT with the OpenRTC API secret. Claims: iss=<API key>, sub=<user id>,
+FACTS ABOUT SELFRTC (do not invent other APIs):
+1. Auth: my backend signs an HS256 JWT with the SelfRTC API secret. Claims: iss=<API key>, sub=<user id>,
    name=<display name>, iat, exp (≤ 24h), grants={publish:true,subscribe:true}. NO "room" claim = session token
    for calling. With "room": "<name>" = room token for joining that room. API key/secret come from
-   `node server/dist/cli.js create-app` and are configured on the server as OPENRTC_API_KEYS=key:secret.
-2. Web SDK: package @openrtc/client (not on npm yet: build the repo, `npm pack -w protocol -w sdks/web`, install
-   both .tgz files). Sites without a bundler can instead `import { OpenRTC } from '<serverUrl>/sdk/openrtc.js'`.
+   `node server/dist/cli.js create-app` and are configured on the server as SELFRTC_API_KEYS=key:secret.
+2. Web SDK: package @selfrtc/client (not on npm yet: build the repo, `npm pack -w protocol -w sdks/web`, install
+   both .tgz files). Sites without a bundler can instead `import { SelfRTC } from '<serverUrl>/sdk/selfrtc.js'`.
    Create ONE client per logged-in user (React/Vue: in a provider/composable; Next.js: dynamic import in a
    'use client' component), and disconnect() it on logout/unmount. Usage:
-     const client = new OpenRTC({ serverUrl, displayName, tokenProvider: async () => '<fetch token from backend>' });
+     const client = new SelfRTC({ serverUrl, displayName, tokenProvider: async () => '<fetch token from backend>' });
      client.mountCallUI(); await client.connect();
      await client.calls.invite({ to: 'bob' | ['bob','carol'], video: true });
-   Copy node_modules/@openrtc/client/sw/openrtc-sw.js to the site's public root (rings when no tab is open).
-3. Flutter SDK: package openrtc_flutter (git dependency, path: sdks/flutter). Run `dart run openrtc_flutter:setup`.
-     await OpenRTC.initialize(serverUrl: ..., tokenProvider: () => <fetch token>, displayName: ...);
-     runApp(const OpenRTCCallOverlay(child: MyApp()));
-     await OpenRTC.calls.invite(to: ['bob'], video: true);
+   Copy node_modules/@selfrtc/client/sw/selfrtc-sw.js to the site's public root (rings when no tab is open).
+3. Flutter SDK: package selfrtc_flutter (git dependency, path: sdks/flutter). Run `dart run selfrtc_flutter:setup`.
+     await SelfRTC.initialize(serverUrl: ..., tokenProvider: () => <fetch token>, displayName: ...);
+     runApp(const SelfRTCCallOverlay(child: MyApp()));
+     await SelfRTC.calls.invite(to: ['bob'], video: true);
 4. Call history: GET {serverUrl}/v1/calls with Authorization: Bearer <session token>.
-5. Server needs: Node 22+ or Docker, a public IP in OPENRTC_ANNOUNCED_ADDRESS, OPENRTC_PUBLIC_URL, HTTPS in front
+5. Server needs: Node 22+ or Docker, a public IP in SELFRTC_ANNOUNCED_ADDRESS, SELFRTC_PUBLIC_URL, HTTPS in front
    (e.g. Caddy reverse_proxy to :7880), open UDP+TCP 40000-49999, and ideally coturn (TURN) on 3478.
-   Never set OPENRTC_DEV_MODE=true in production.
+   Never set SELFRTC_DEV_MODE=true in production.
 
 TASKS:
-a) Backend: add an authenticated endpoint (e.g. GET /api/openrtc-token → {"token": "..."}) in this repo's backend
-   language/framework, reading OPENRTC_API_KEY and OPENRTC_API_SECRET from env. Never ship the secret to clients.
+a) Backend: add an authenticated endpoint (e.g. GET /api/selfrtc-token → {"token": "..."}) in this repo's backend
+   language/framework, reading SELFRTC_API_KEY and SELFRTC_API_SECRET from env. Never ship the secret to clients.
    Add the env vars to the example env file.
 b) Web (if selected): install the SDK, create the client once after login, mount the call UI, call connect(),
    add "Video call" / "Voice call" buttons where users can reach other users (use their user id as `to`),
    copy the service worker, and disconnect on logout.
 c) Flutter (if selected): add the dependency, run the setup command, initialize after login, wrap the app in
-   OpenRTCCallOverlay, add call buttons.
+   SelfRTCCallOverlay, add call buttons.
 d) If the server isn't deployed: write the exact deploy steps for my hosting (Docker Compose in deploy/ or Node +
    systemd + Caddy), including the firewall ports.
 e) Verify: build/type-check the project, and give me a short manual test plan (two browsers/devices, call each other).
@@ -605,21 +606,21 @@ All settings are environment variables:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `OPENRTC_API_KEYS` | — (required unless dev mode) | `key:secret[,key2:secret2]`. Each secret must be at least 32 characters. |
-| `OPENRTC_ANNOUNCED_ADDRESS` | first LAN IPv4 | **Public** IP or hostname that clients send media to |
-| `OPENRTC_PUBLIC_URL` | `http://<announced>:<port>` | Public HTTPS URL of this server (included in pushes) |
-| `OPENRTC_PORT` / `OPENRTC_HOST` | `7880` / `0.0.0.0` | HTTP and WebSocket port and bind address |
-| `OPENRTC_RTC_MIN_PORT` / `OPENRTC_RTC_MAX_PORT` | `40000` / `49999` | Media ports. Open UDP and TCP in the firewall. |
-| `OPENRTC_RTC_UDP` / `OPENRTC_RTC_TCP` | `true` / `true` | Media transports |
-| `OPENRTC_NUM_WORKERS` | CPU cores | mediasoup workers |
-| `OPENRTC_STUN_URLS` | — | Comma-separated STUN URLs |
-| `OPENRTC_TURN_URLS` / `OPENRTC_TURN_SECRET` | — | coturn URLs and its `static-auth-secret` |
-| `OPENRTC_MAX_PEERS_PER_ROOM` | `50` | Maximum participants in one room |
-| `OPENRTC_RING_TIMEOUT_SECONDS` | `30` | How long calls ring |
-| `OPENRTC_DB_PATH` | `./data/openrtc.db` | SQLite database: devices, push credentials, call history |
-| `OPENRTC_TLS_CERT` / `OPENRTC_TLS_KEY` | — | Serve HTTPS/WSS directly from PEM files, without a proxy |
-| `OPENRTC_LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
-| `OPENRTC_DEV_MODE` | `false` | Serves the demo apps and `/dev/token`. **Never use in production.** |
+| `SELFRTC_API_KEYS` | — (required unless dev mode) | `key:secret[,key2:secret2]`. Each secret must be at least 32 characters. |
+| `SELFRTC_ANNOUNCED_ADDRESS` | first LAN IPv4 | **Public** IP or hostname that clients send media to |
+| `SELFRTC_PUBLIC_URL` | `http://<announced>:<port>` | Public HTTPS URL of this server (included in pushes) |
+| `SELFRTC_PORT` / `SELFRTC_HOST` | `7880` / `0.0.0.0` | HTTP and WebSocket port and bind address |
+| `SELFRTC_RTC_MIN_PORT` / `SELFRTC_RTC_MAX_PORT` | `40000` / `49999` | Media ports. Open UDP and TCP in the firewall. |
+| `SELFRTC_RTC_UDP` / `SELFRTC_RTC_TCP` | `true` / `true` | Media transports |
+| `SELFRTC_NUM_WORKERS` | CPU cores | mediasoup workers |
+| `SELFRTC_STUN_URLS` | — | Comma-separated STUN URLs |
+| `SELFRTC_TURN_URLS` / `SELFRTC_TURN_SECRET` | — | coturn URLs and its `static-auth-secret` |
+| `SELFRTC_MAX_PEERS_PER_ROOM` | `50` | Maximum participants in one room |
+| `SELFRTC_RING_TIMEOUT_SECONDS` | `30` | How long calls ring |
+| `SELFRTC_DB_PATH` | `./data/selfrtc.db` | SQLite database: devices, push credentials, call history |
+| `SELFRTC_TLS_CERT` / `SELFRTC_TLS_KEY` | — | Serve HTTPS/WSS directly from PEM files, without a proxy |
+| `SELFRTC_LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
+| `SELFRTC_DEV_MODE` | `false` | Serves the demo apps and `/dev/token`. **Never use in production.** |
 
 ---
 
@@ -633,12 +634,12 @@ All settings are environment variables:
 | Group calls: ring several people, add people mid-call, the call continues while at least 2 people remain | ✅ server, web, Flutter |
 | Screen sharing | ✅ web and Flutter web tested in Chromium. Android and iOS capture not yet tried on a real device. |
 | Push: FCM HTTP v1, APNs VoIP (CallKit) and Web Push, call tickets, invalid-token cleanup | ✅ tested against fake FCM/APNs servers. Not yet tested against real Google and Apple services. |
-| Web SDK `@openrtc/client`: rooms, calls, auto-reconnect, background notifications, drop-in UI | ✅ |
-| Flutter SDK `openrtc_flutter`: Dart mediasoup-client port, rooms, calls, group calls, screen share, FCM/CallKit ringing, call UI, `setup` tool | ✅ unit tests, plus Flutter-web ↔ JS end-to-end tests in Chromium |
+| Web SDK `@selfrtc/client`: rooms, calls, auto-reconnect, background notifications, drop-in UI | ✅ |
+| Flutter SDK `selfrtc_flutter`: Dart mediasoup-client port, rooms, calls, group calls, screen share, FCM/CallKit ringing, call UI, `setup` tool | ✅ unit tests, plus Flutter-web ↔ JS end-to-end tests in Chromium |
 | Web: ring when no tab is open (Web Push, service worker with Accept and Decline, deep-link auto-answer) | ✅ tested in Chromium |
 | `deploy/`: Dockerfile, Docker Compose with coturn | ⚠️ written, not yet tested |
 | Integration guides: plain HTML/JS, React, Next.js, Vue (run in Chromium), Angular and Svelte (not build-tested); backends in 7 languages | ✅ |
-| Packages on npm and pub.dev | 🔜 for now install from this repo (see above), or load `/sdk/openrtc.js` from your server |
+| Packages on npm and pub.dev | 🔜 for now install from this repo (see above), or load `/sdk/selfrtc.js` from your server |
 
 **Tests:**
 - 14 calling and 8 signaling tests
@@ -651,20 +652,20 @@ All settings are environment variables:
 npm test             # signaling + calling tests (fake FCM/APNs; no browser needed)
 npm run test:e2e     # real Chromium with fake camera/mic: rooms, calling UI, group calls + screen share, web push
 npm run test:all     # both (browser tests run one file at a time to keep timing stable)
-OPENRTC_E2E_GROUP_SIZE=6 npm run test:e2e
+SELFRTC_E2E_GROUP_SIZE=6 npm run test:e2e
 cd sdks/flutter && flutter test
 ```
 
-The end-to-end tests need Chromium: run `npx playwright-core install chromium`, or set `OPENRTC_CHROMIUM_PATH`.
+The end-to-end tests need Chromium: run `npx playwright-core install chromium`, or set `SELFRTC_CHROMIUM_PATH`.
 
 ---
 
 ## ❓ FAQ
 
 <details>
-<summary><b>Is OpenRTC really free? Is it lifetime free?</b></summary>
+<summary><b>Is SelfRTC really free? Is it lifetime free?</b></summary>
 
-Yes. OpenRTC is open source under the Apache-2.0 license. There are no per-minute fees, no seat limits and no license keys, and nothing expires. You run it on your own server, so the only cost is the server and its bandwidth. It's free for commercial use too.
+Yes. SelfRTC is open source under the Apache-2.0 license. There are no per-minute fees, no seat limits and no license keys, and nothing expires. You run it on your own server, so the only cost is the server and its bandwidth. It's free for commercial use too.
 </details>
 
 <details>
@@ -688,13 +689,13 @@ Yes. Your backend only signs a small HS256 JWT ([examples above](#-connect-your-
 <details>
 <summary><b>How many people can be in a call?</b></summary>
 
-A group *call* can include up to 16 invited people plus the caller, invited at the start or added during the call. A *room* allows 50 people by default (`OPENRTC_MAX_PEERS_PER_ROOM`). Real capacity depends on your CPU and bandwidth, because OpenRTC uses an SFU (mediasoup) that forwards streams and doesn't mix them.
+A group *call* can include up to 16 invited people plus the caller, invited at the start or added during the call. A *room* allows 50 people by default (`SELFRTC_MAX_PEERS_PER_ROOM`). Real capacity depends on your CPU and bandwidth, because SelfRTC uses an SFU (mediasoup) that forwards streams and doesn't mix them.
 </details>
 
 <details>
 <summary><b>Why can't users on mobile data connect, when Wi-Fi works?</b></summary>
 
-Media goes to `OPENRTC_ANNOUNCED_ADDRESS`. That must be your server's public IP. Also open the UDP ports and run TURN (coturn, included in Docker Compose) for networks that block UDP.
+Media goes to `SELFRTC_ANNOUNCED_ADDRESS`. That must be your server's public IP. Also open the UDP ports and run TURN (coturn, included in Docker Compose) for networks that block UDP.
 </details>
 
 <details>
@@ -716,8 +717,8 @@ Yes. All WebRTC media uses DTLS-SRTP between each device and your server, and si
 ```
 protocol/                 signaling protocol v1 (source of truth): protocol/README.md
 server/                   Node.js/TypeScript server: signaling, calls, rooms, mediasoup, push, auth, CLI
-sdks/web/                 @openrtc/client: Web SDK + drop-in call UI + service worker
-sdks/flutter/             openrtc_flutter: Flutter SDK (Android, iOS, web, desktop)
+sdks/web/                 @selfrtc/client: Web SDK + drop-in call UI + service worker
+sdks/flutter/             selfrtc_flutter: Flutter SDK (Android, iOS, web, desktop)
 examples/web-basic/       browser demos: call.html (calling) and index.html (rooms)
 examples/plain-html/      single-file HTML page (SDK loaded from the server, no build step)
 examples/backends/        token code for Python, Ruby, PHP, Go, Java, C#, Node (tested in CI) + Python demo app
@@ -731,9 +732,9 @@ See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for the roadmap.
 
 ## 🤝 Contributing
 
-Issues and pull requests are welcome. Before you open a PR, run `npm run test:all`, and also `flutter test` in `sdks/flutter` if you changed the Flutter SDK. The protocol in `protocol/` is the source of truth, so update `protocol/README.md` whenever you change messages.
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Before you open a PR, run `npm run test:all`, and also `flutter test` in `sdks/flutter` if you changed the Flutter SDK. The protocol in `protocol/` is the source of truth, so update `protocol/README.md` whenever you change messages.
 
-If OpenRTC saves you money, ⭐ **star the repo** so others can find a free, self-hosted WebRTC platform too.
+If SelfRTC saves you money, ⭐ **star the repo** so others can find a free, self-hosted WebRTC platform too.
 
 ## 📄 License
 

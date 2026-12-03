@@ -81,10 +81,10 @@ class SessionClient {
   /// Waits for the session to be connected (up to [timeout]).
   Future<void> whenConnected([Duration timeout = const Duration(seconds: 15)]) async {
     if (isConnected) return;
-    if (!_running) throw OpenRTCException('not_initialized', 'session not started');
+    if (!_running) throw SelfRTCException('not_initialized', 'session not started');
     _connectedCompleter ??= Completer<void>();
     await _connectedCompleter!.future.timeout(timeout,
-        onTimeout: () => throw OpenRTCException('connection_failed', 'session not connected'));
+        onTimeout: () => throw SelfRTCException('connection_failed', 'session not connected'));
   }
 
   Future<Map<String, dynamic>> request(String method, [Map<String, dynamic> data = const {}]) async {
@@ -116,7 +116,7 @@ class SessionClient {
       _connectedCompleter = null;
       _hellos.add(SessionHello(identity ?? '', calls));
     } catch (e) {
-      debugPrint('[openrtc] session connect failed: $e');
+      debugPrint('[selfrtc] session connect failed: $e');
       await socket.close();
       if (_socket == socket) _socket = null;
       state.value = SessionState.disconnected;
@@ -128,7 +128,7 @@ class SessionClient {
     if (_socket != socket) return;
     _socket = null;
     state.value = SessionState.disconnected;
-    if (code == CloseCode.kicked) debugPrint('[openrtc] session replaced/kicked');
+    if (code == CloseCode.kicked) debugPrint('[selfrtc] session replaced/kicked');
     _scheduleRetry();
   }
 

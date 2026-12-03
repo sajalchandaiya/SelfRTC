@@ -10,13 +10,13 @@ export const API_SECRET = 'test-secret-test-secret-test-secret-0123';
 export async function startTestServer(extraEnv = {}) {
   setLogLevel('error');
   const config = loadConfig({
-    OPENRTC_PORT: '0',
-    OPENRTC_HOST: '127.0.0.1',
-    OPENRTC_NUM_WORKERS: '1',
-    OPENRTC_ANNOUNCED_ADDRESS: '127.0.0.1',
-    OPENRTC_RTC_LISTEN_IP: '127.0.0.1',
-    OPENRTC_API_KEYS: `${API_KEY}:${API_SECRET}`,
-    OPENRTC_DB_PATH: ':memory:',
+    SELFRTC_PORT: '0',
+    SELFRTC_HOST: '127.0.0.1',
+    SELFRTC_NUM_WORKERS: '1',
+    SELFRTC_ANNOUNCED_ADDRESS: '127.0.0.1',
+    SELFRTC_RTC_LISTEN_IP: '127.0.0.1',
+    SELFRTC_API_KEYS: `${API_KEY}:${API_SECRET}`,
+    SELFRTC_DB_PATH: ':memory:',
     ...extraEnv,
   });
   const server = await startServer(config);

@@ -1,4 +1,4 @@
-name: openrtc_flutter
+name: selfrtc_flutter
 description: Free, self-hosted WebRTC calling for Flutter. 1:1 and group video calls, screen sharing, push and CallKit ringing, and a prebuilt call UI.
 version: 0.1.0
 publish_to: none
@@ -40,5 +40,5 @@ flutter:
   plugin:
     platforms:
       android:
-        package: dev.openrtc.flutter
-        pluginClass: OpenRTCPlugin
+        package: dev.selfrtc.flutter
+        pluginClass: SelfRTCPlugin

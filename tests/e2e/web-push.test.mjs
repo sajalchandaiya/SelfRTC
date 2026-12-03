@@ -23,7 +23,7 @@ const pushRequests = [];
 
 before(async () => {
   if (!executablePath) return;
-  ctx = await startTestServer({ OPENRTC_DEV_MODE: 'true' });
+  ctx = await startTestServer({ SELFRTC_DEV_MODE: 'true' });
   browser = await launchBrowser(executablePath);
   pushService = http.createServer((req, res) => {
     const chunks = [];
@@ -102,8 +102,8 @@ test('web push: register → ring while tab closed → notification → missed �
   const vicCtx = await browser.newContext({ permissions: ['camera', 'microphone'] });
   const vic = await vicCtx.newPage();
   await vic.goto(`${ctx.baseUrl}/call.html?me=vic`);
-  await vic.waitForFunction(() => window.openrtcClient?.calls.state === 'connected');
-  const first = await vic.evaluate(async () => (await window.openrtcClient.calls.invite({ to: 'wendy', video: true })).info);
+  await vic.waitForFunction(() => window.selfrtcClient?.calls.state === 'connected');
+  const first = await vic.evaluate(async () => (await window.selfrtcClient.calls.invite({ to: 'wendy', video: true })).info);
   const req = await waitFor(() => pushRequests.find((r) => r.url === '/push/wendy'), 'push to wendy');
   assert.equal(req.headers['content-encoding'], 'aes128gcm');
 
@@ -119,27 +119,27 @@ test('web push: register → ring while tab closed → notification → missed �
     wendy.evaluate(async () => (await (await navigator.serviceWorker.getRegistration()).getNotifications()).map((n) => ({ title: n.title, body: n.body, tag: n.tag, actions: n.actions.map((a) => a.action) })));
 
   await deliver(await payloadFor(first, 'wendy', 'call.incoming'));
-  const ringing = await waitFor(async () => (await notifications()).find((n) => n.tag === `openrtc-call-${first.callId}`), 'ringing notification');
+  const ringing = await waitFor(async () => (await notifications()).find((n) => n.tag === `selfrtc-call-${first.callId}`), 'ringing notification');
   assert.equal(ringing.title, 'Incoming video call');
   assert.equal(ringing.body, 'vic is calling');
   assert.deepEqual(ringing.actions, ['accept', 'decline']);
 
   // 5. Vic gives up → cancel push → ringing notification replaced by "Missed call".
-  await vic.evaluate(() => window.openrtcClient.calls.active[0].cancel());
+  await vic.evaluate(() => window.selfrtcClient.calls.active[0].cancel());
   await waitFor(() => pushRequests.filter((r) => r.url === '/push/wendy').length >= 2, 'cancel push');
   await deliver(await payloadFor(first, 'wendy', 'call.cancelled'));
   await waitFor(async () => {
     const ns = await notifications();
     // The ringing notification is replaced in place (same tag) by "Missed call", without actions.
-    const n = ns.find((x) => x.tag === `openrtc-call-${first.callId}`);
+    const n = ns.find((x) => x.tag === `selfrtc-call-${first.callId}`);
     return ns.length === 1 && n?.title === 'Missed call' && n.actions.length === 0;
   }, 'missed-call notification');
 
   // 6. Second call; Wendy taps "Accept" → the worker opens the app with this deep link → SDK auto-answers.
-  await vic.waitForFunction(() => window.openrtcClient.calls.active.length === 0);
-  const second = await vic.evaluate(async () => (await window.openrtcClient.calls.invite({ to: 'wendy', video: true })).info);
-  await wendy.goto(`${ctx.baseUrl}/call.html?openrtcCall=${second.callId}&openrtcAction=accept`);
-  await vic.waitForFunction(() => window.openrtcClient.calls.active[0]?.status === 'active', null, { timeout: 15000 });
+  await vic.waitForFunction(() => window.selfrtcClient.calls.active.length === 0);
+  const second = await vic.evaluate(async () => (await window.selfrtcClient.calls.invite({ to: 'wendy', video: true })).info);
+  await wendy.goto(`${ctx.baseUrl}/call.html?selfrtcCall=${second.callId}&selfrtcAction=accept`);
+  await vic.waitForFunction(() => window.selfrtcClient.calls.active[0]?.status === 'active', null, { timeout: 15000 });
   await wendy.waitForFunction(() => location.search === '', null, { timeout: 5000 }); // deep-link params cleaned up
   await vic.waitForFunction(
     () => {
@@ -149,7 +149,7 @@ test('web push: register → ring while tab closed → notification → missed �
     null,
     { timeout: 20000 },
   );
-  await vic.evaluate(() => window.openrtcClient.calls.active[0].hangup());
+  await vic.evaluate(() => window.selfrtcClient.calls.active[0].hangup());
   await wendyCtx.close();
   await vicCtx.close();
 });

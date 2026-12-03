@@ -1,4 +1,4 @@
-import type { CallEndReason, CallInfo, RejectReason } from '@openrtc/protocol';
+import type { CallEndReason, CallInfo, RejectReason } from '@selfrtc/protocol';
 import { Emitter } from '../Emitter.js';
 import type { Room } from '../Room.js';
 

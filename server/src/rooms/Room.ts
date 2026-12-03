@@ -1,5 +1,5 @@
 import type { types } from 'mediasoup';
-import type { EventMap, EventName } from '@openrtc/protocol';
+import type { EventMap, EventName } from '@selfrtc/protocol';
 import { mediaCodecs } from '../media/codecs.js';
 import { createLogger } from '../logger.js';
 import type { Peer, ProducerAppData } from './Peer.js';

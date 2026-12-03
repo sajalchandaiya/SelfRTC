@@ -1,7 +1,7 @@
 {
-  "name": "@openrtc/client",
+  "name": "@selfrtc/client",
   "version": "0.1.0",
-  "description": "Web SDK for OpenRTC, the free self-hosted WebRTC platform: video calls, group calls, screen sharing and a drop-in call UI.",
+  "description": "Web SDK for SelfRTC, the free self-hosted WebRTC platform: video calls, group calls, screen sharing and a drop-in call UI.",
   "keywords": [
     "webrtc",
     "free-webrtc",
@@ -24,8 +24,8 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./openrtc-sw.js": "./sw/openrtc-sw.js",
-    "./browser": "./browser/openrtc.js"
+    "./selfrtc-sw.js": "./sw/selfrtc-sw.js",
+    "./browser": "./browser/selfrtc.js"
   },
   "files": [
     "dist",
@@ -33,7 +33,7 @@
     "browser"
   ],
   "dependencies": {
-    "@openrtc/protocol": "0.1.0",
+    "@selfrtc/protocol": "0.1.0",
     "mediasoup-client": "^3.26.0"
   },
   "license": "Apache-2.0"

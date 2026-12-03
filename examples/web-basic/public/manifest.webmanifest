@@ -1,6 +1,6 @@
 {
-  "name": "OpenRTC Calling Demo",
-  "short_name": "OpenRTC",
+  "name": "SelfRTC Calling Demo",
+  "short_name": "SelfRTC",
   "start_url": "/call.html",
   "scope": "/",
   "display": "standalone",

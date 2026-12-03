@@ -1,5 +1,5 @@
 import { SignJWT, decodeJwt, jwtVerify, errors as joseErrors } from 'jose';
-import type { AccessTokenClaims } from '@openrtc/protocol';
+import type { AccessTokenClaims } from '@selfrtc/protocol';
 
 export class AuthError extends Error {}
 

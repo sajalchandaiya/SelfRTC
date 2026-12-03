@@ -3,8 +3,8 @@
 **Your backend stays exactly as it is.** SelfRTC runs next to it as a separate service, like a database or Redis. Your backend gets **one new endpoint** that answers "who is this user?" with a signed token. The token is a standard HS256 JWT, so there's no SDK to install on the server and no database to share.
 
 ```
- Browser / mobile app ──(1) GET /api/openrtc-token (your login cookie/session)──▶ YOUR backend (Django, Rails, Laravel, …)
-                      ◀──(2) { "token": "eyJ…" }  signed with OPENRTC_API_SECRET ───
+ Browser / mobile app ──(1) GET /api/selfrtc-token (your login cookie/session)──▶ YOUR backend (Django, Rails, Laravel, …)
+                      ◀──(2) { "token": "eyJ…" }  signed with SELFRTC_API_SECRET ───
  Browser / mobile app ──(3) connects with the token ──────────────────────────────▶ SelfRTC server (calls, media)
 ```
 
@@ -12,8 +12,8 @@
 
 1. A SelfRTC server, set up as in the [deploy guide](../../README.md#-deploy-on-your-own-server).
 2. An API key and secret from `node server/dist/cli.js create-app` (or any random string of 32+ characters). Set them:
-   - on the **SelfRTC server**: `OPENRTC_API_KEYS=<key>:<secret>`
-   - on **your backend**: `OPENRTC_API_KEY=<key>` and `OPENRTC_API_SECRET=<secret>`
+   - on the **SelfRTC server**: `SELFRTC_API_KEYS=<key>:<secret>`
+   - on **your backend**: `SELFRTC_API_KEY=<key>` and `SELFRTC_API_SECRET=<secret>`
 3. The endpoint below, in your language.
 
 **Token claims:**
@@ -44,16 +44,16 @@ Every token function is a real file in [`examples/backends/`](../../examples/bac
 
 The framework endpoints below are thin wrappers around those functions. Swap the user lookup for your own auth.
 
-> ⚠️ **Never** let the browser choose its own `sub`. Always take the user ID from your server-side session or auth. Never send `OPENRTC_API_SECRET` to the browser or mobile app.
+> ⚠️ **Never** let the browser choose its own `sub`. Always take the user ID from your server-side session or auth. Never send `SELFRTC_API_SECRET` to the browser or mobile app.
 
 ---
 
 ## Python (Django, Flask, FastAPI)
 
-[`examples/backends/python/openrtc_token.py`](../../examples/backends/python/openrtc_token.py):
+[`examples/backends/python/selfrtc_token.py`](../../examples/backends/python/selfrtc_token.py):
 
 ```python
-"""Python 3.7+ — standard library only.  Usage: python3 openrtc_token.py <identity> [name] [room]"""
+"""Python 3.7+ — standard library only.  Usage: python3 selfrtc_token.py <identity> [name] [room]"""
 import base64, hashlib, hmac, json, os, sys, time
 
 
@@ -61,7 +61,7 @@ def _b64url(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
 
 
-def openrtc_token(api_key, api_secret, identity, name=None, room=None, ttl_seconds=6 * 3600):
+def selfrtc_token(api_key, api_secret, identity, name=None, room=None, ttl_seconds=6 * 3600):
     """Signs an access token. Omit `room` for calling (session) tokens."""
     now = int(time.time())
     payload = {"iss": api_key, "sub": str(identity), "iat": now, "exp": now + ttl_seconds,
@@ -82,16 +82,16 @@ def openrtc_token(api_key, api_secret, identity, name=None, room=None, ttl_secon
 import os
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
-from .openrtc_token import openrtc_token
+from .selfrtc_token import selfrtc_token
 
 @login_required
-def openrtc_token_view(request):
+def selfrtc_token_view(request):
     user = request.user
-    token = openrtc_token(os.environ["OPENRTC_API_KEY"], os.environ["OPENRTC_API_SECRET"],
+    token = selfrtc_token(os.environ["SELFRTC_API_KEY"], os.environ["SELFRTC_API_SECRET"],
                           str(user.pk), name=user.get_full_name() or user.username)
     return JsonResponse({"token": token})
 
-# urls.py:  path("api/openrtc-token", views.openrtc_token_view)
+# urls.py:  path("api/selfrtc-token", views.selfrtc_token_view)
 ```
 
 **Flask**
@@ -99,12 +99,12 @@ def openrtc_token_view(request):
 import os
 from flask import Flask, jsonify
 from flask_login import login_required, current_user
-from openrtc_token import openrtc_token
+from selfrtc_token import selfrtc_token
 
-@app.get("/api/openrtc-token")
+@app.get("/api/selfrtc-token")
 @login_required
-def openrtc_token_route():
-    return jsonify(token=openrtc_token(os.environ["OPENRTC_API_KEY"], os.environ["OPENRTC_API_SECRET"],
+def selfrtc_token_route():
+    return jsonify(token=selfrtc_token(os.environ["SELFRTC_API_KEY"], os.environ["SELFRTC_API_SECRET"],
                                        str(current_user.id), name=current_user.name))
 ```
 
@@ -112,14 +112,14 @@ def openrtc_token_route():
 ```python
 import os
 from fastapi import Depends, FastAPI
-from openrtc_token import openrtc_token
+from selfrtc_token import selfrtc_token
 from .auth import get_current_user   # your existing auth dependency
 
 app = FastAPI()
 
-@app.get("/api/openrtc-token")
-def openrtc_token_route(user=Depends(get_current_user)):
-    return {"token": openrtc_token(os.environ["OPENRTC_API_KEY"], os.environ["OPENRTC_API_SECRET"],
+@app.get("/api/selfrtc-token")
+def selfrtc_token_route(user=Depends(get_current_user)):
+    return {"token": selfrtc_token(os.environ["SELFRTC_API_KEY"], os.environ["SELFRTC_API_SECRET"],
                                    str(user.id), name=user.name)}
 ```
 
@@ -129,15 +129,15 @@ def openrtc_token_route(user=Depends(get_current_user)):
 
 ## Ruby (Rails, Sinatra)
 
-[`examples/backends/ruby/openrtc_token.rb`](../../examples/backends/ruby/openrtc_token.rb):
+[`examples/backends/ruby/selfrtc_token.rb`](../../examples/backends/ruby/selfrtc_token.rb):
 
 ```ruby
-# Ruby 2.6+ — standard library only.  Usage: ruby openrtc_token.rb <identity> [name] [room]
+# Ruby 2.6+ — standard library only.  Usage: ruby selfrtc_token.rb <identity> [name] [room]
 require 'openssl'
 require 'base64'
 require 'json'
 
-module OpenRTC
+module SelfRTC
   # Signs an access token. Omit `room` for calling (session) tokens.
   def self.token(api_key:, api_secret:, identity:, name: nil, room: nil, ttl_seconds: 6 * 3600)
     now = Time.now.to_i
@@ -154,25 +154,25 @@ end
 
 **Rails**
 ```ruby
-# config/routes.rb:   get "api/openrtc-token", to: "openrtc#token"
-# app/controllers/openrtc_controller.rb
-class OpenrtcController < ApplicationController
+# config/routes.rb:   get "api/selfrtc-token", to: "selfrtc#token"
+# app/controllers/selfrtc_controller.rb
+class SelfrtcController < ApplicationController
   before_action :authenticate_user!   # Devise, or your own auth
 
   def token
-    render json: { token: OpenRTC.token(api_key: ENV.fetch("OPENRTC_API_KEY"), api_secret: ENV.fetch("OPENRTC_API_SECRET"),
+    render json: { token: SelfRTC.token(api_key: ENV.fetch("SELFRTC_API_KEY"), api_secret: ENV.fetch("SELFRTC_API_SECRET"),
                                         identity: current_user.id, name: current_user.name) }
   end
 end
-# put openrtc_token.rb in lib/ (or config/initializers/) and require it
+# put selfrtc_token.rb in lib/ (or config/initializers/) and require it
 ```
 
 **Sinatra**
 ```ruby
-get "/api/openrtc-token" do
+get "/api/selfrtc-token" do
   halt 401 unless current_user
   content_type :json
-  { token: OpenRTC.token(api_key: ENV.fetch("OPENRTC_API_KEY"), api_secret: ENV.fetch("OPENRTC_API_SECRET"),
+  { token: SelfRTC.token(api_key: ENV.fetch("SELFRTC_API_KEY"), api_secret: ENV.fetch("SELFRTC_API_SECRET"),
                          identity: current_user.id, name: current_user.name) }.to_json
 end
 ```
@@ -181,46 +181,46 @@ end
 
 ## PHP (Laravel, Symfony, plain PHP)
 
-[`examples/backends/php/openrtc_token.php`](../../examples/backends/php/openrtc_token.php):
+[`examples/backends/php/selfrtc_token.php`](../../examples/backends/php/selfrtc_token.php):
 
 ```php
 <?php
-// PHP 7.4+ — no dependencies.  Usage: php openrtc_token.php <identity> [name] [room]
+// PHP 7.4+ — no dependencies.  Usage: php selfrtc_token.php <identity> [name] [room]
 
-function openrtc_b64url(string $s): string {
+function selfrtc_b64url(string $s): string {
     return rtrim(strtr(base64_encode($s), '+/', '-_'), '=');
 }
 
 /** Signs an access token. Omit $room for calling (session) tokens. */
-function openrtc_token(string $apiKey, string $apiSecret, string $identity, ?string $name = null, ?string $room = null, int $ttlSeconds = 21600): string {
+function selfrtc_token(string $apiKey, string $apiSecret, string $identity, ?string $name = null, ?string $room = null, int $ttlSeconds = 21600): string {
     $now = time();
     $payload = ['iss' => $apiKey, 'sub' => $identity, 'iat' => $now, 'exp' => $now + $ttlSeconds,
                 'grants' => ['publish' => true, 'subscribe' => true]];
     if ($name) $payload['name'] = $name;
     if ($room) $payload['room'] = $room;
-    $unsigned = openrtc_b64url(json_encode(['alg' => 'HS256', 'typ' => 'JWT'])) . '.' . openrtc_b64url(json_encode($payload));
-    return $unsigned . '.' . openrtc_b64url(hash_hmac('sha256', $unsigned, $apiSecret, true));
+    $unsigned = selfrtc_b64url(json_encode(['alg' => 'HS256', 'typ' => 'JWT'])) . '.' . selfrtc_b64url(json_encode($payload));
+    return $unsigned . '.' . selfrtc_b64url(hash_hmac('sha256', $unsigned, $apiSecret, true));
 }
 ```
 
 **Laravel**
 ```php
 // routes/web.php (session auth) or routes/api.php (Sanctum)
-Route::middleware('auth')->get('/api/openrtc-token', function () {
+Route::middleware('auth')->get('/api/selfrtc-token', function () {
     $user = auth()->user();
-    return ['token' => openrtc_token(env('OPENRTC_API_KEY'), env('OPENRTC_API_SECRET'), (string) $user->id, $user->name)];
+    return ['token' => selfrtc_token(env('SELFRTC_API_KEY'), env('SELFRTC_API_SECRET'), (string) $user->id, $user->name)];
 });
-// add openrtc_token.php to "autoload": { "files": [...] } in composer.json
+// add selfrtc_token.php to "autoload": { "files": [...] } in composer.json
 ```
 
 **Plain PHP**
 ```php
-<?php // api/openrtc-token.php
+<?php // api/selfrtc-token.php
 session_start();
-require __DIR__ . '/../openrtc_token.php';
+require __DIR__ . '/../selfrtc_token.php';
 if (empty($_SESSION['user_id'])) { http_response_code(401); exit; }
 header('Content-Type: application/json');
-echo json_encode(['token' => openrtc_token(getenv('OPENRTC_API_KEY'), getenv('OPENRTC_API_SECRET'),
+echo json_encode(['token' => selfrtc_token(getenv('SELFRTC_API_KEY'), getenv('SELFRTC_API_SECRET'),
                                            (string) $_SESSION['user_id'], $_SESSION['user_name'] ?? null)]);
 ```
 
@@ -228,11 +228,11 @@ echo json_encode(['token' => openrtc_token(getenv('OPENRTC_API_KEY'), getenv('OP
 
 ## Go
 
-[`examples/backends/go/openrtc_token.go`](../../examples/backends/go/openrtc_token.go):
+[`examples/backends/go/selfrtc_token.go`](../../examples/backends/go/selfrtc_token.go):
 
 ```go
 // Go 1.18+ — standard library only.
-package openrtc // or your own package
+package selfrtc // or your own package
 
 import (
 	"crypto/hmac"
@@ -242,8 +242,8 @@ import (
 	"time"
 )
 
-// OpenRTCToken signs an access token. Pass room == "" for calling (session) tokens.
-func OpenRTCToken(apiKey, apiSecret, identity, name, room string, ttl time.Duration) (string, error) {
+// SelfRTCToken signs an access token. Pass room == "" for calling (session) tokens.
+func SelfRTCToken(apiKey, apiSecret, identity, name, room string, ttl time.Duration) (string, error) {
 	now := time.Now().Unix()
 	payload := map[string]any{
 		"iss": apiKey, "sub": identity, "iat": now, "exp": now + int64(ttl.Seconds()),
@@ -270,13 +270,13 @@ func OpenRTCToken(apiKey, apiSecret, identity, name, room string, ttl time.Durat
 
 **net/http** (works the same in Gin, Echo or Chi: just write the JSON):
 ```go
-http.HandleFunc("/api/openrtc-token", func(w http.ResponseWriter, r *http.Request) {
+http.HandleFunc("/api/selfrtc-token", func(w http.ResponseWriter, r *http.Request) {
 	user, ok := currentUser(r) // your auth
 	if !ok {
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
 	}
-	token, err := OpenRTCToken(os.Getenv("OPENRTC_API_KEY"), os.Getenv("OPENRTC_API_SECRET"), user.ID, user.Name, "", 6*time.Hour)
+	token, err := SelfRTCToken(os.Getenv("SELFRTC_API_KEY"), os.Getenv("SELFRTC_API_SECRET"), user.ID, user.Name, "", 6*time.Hour)
 	if err != nil {
 		http.Error(w, "error", http.StatusInternalServerError)
 		return
@@ -290,16 +290,16 @@ http.HandleFunc("/api/openrtc-token", func(w http.ResponseWriter, r *http.Reques
 
 ## Java / Kotlin (Spring Boot)
 
-[`examples/backends/java/OpenRtcToken.java`](../../examples/backends/java/OpenRtcToken.java):
+[`examples/backends/java/SelfRtcToken.java`](../../examples/backends/java/SelfRtcToken.java):
 
 ```java
-// Java 11+ — JDK only.  Usage: java OpenRtcToken.java <identity> [name] [room]
+// Java 11+ — JDK only.  Usage: java SelfRtcToken.java <identity> [name] [room]
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
-public class OpenRtcToken {
+public class SelfRtcToken {
     /** Signs an access token. Pass room = null for calling (session) tokens. */
     public static String create(String apiKey, String apiSecret, String identity, String name, String room, long ttlSeconds) throws Exception {
         long now = System.currentTimeMillis() / 1000;
@@ -336,24 +336,24 @@ public class OpenRtcToken {
 **Spring Boot**
 ```java
 @RestController
-public class OpenRtcController {
-    @Value("${openrtc.api-key}") String apiKey;        // application.yml / env OPENRTC_API_KEY
-    @Value("${openrtc.api-secret}") String apiSecret;
+public class SelfRtcController {
+    @Value("${selfrtc.api-key}") String apiKey;        // application.yml / env SELFRTC_API_KEY
+    @Value("${selfrtc.api-secret}") String apiSecret;
 
-    @GetMapping("/api/openrtc-token")
+    @GetMapping("/api/selfrtc-token")
     public Map<String, String> token(@AuthenticationPrincipal MyUser user) throws Exception {
-        return Map.of("token", OpenRtcToken.create(apiKey, apiSecret, user.getId(), user.getDisplayName(), null, 6 * 3600));
+        return Map.of("token", SelfRtcToken.create(apiKey, apiSecret, user.getId(), user.getDisplayName(), null, 6 * 3600));
     }
 }
 ```
 
-Kotlin can call `OpenRtcToken.create(...)` directly.
+Kotlin can call `SelfRtcToken.create(...)` directly.
 
 ---
 
 ## C# / .NET (ASP.NET Core)
 
-[`examples/backends/csharp/OpenRtcToken.cs`](../../examples/backends/csharp/OpenRtcToken.cs):
+[`examples/backends/csharp/SelfRtcToken.cs`](../../examples/backends/csharp/SelfRtcToken.cs):
 
 ```csharp
 // .NET 6+ — no NuGet packages.  Drop this class into your project.
@@ -363,7 +363,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
-public static class OpenRtcToken
+public static class SelfRtcToken
 {
     /// <summary>Signs an access token. Pass room = null for calling (session) tokens.</summary>
     public static string Create(string apiKey, string apiSecret, string identity, string? name = null, string? room = null, int ttlSeconds = 6 * 3600)
@@ -386,10 +386,10 @@ public static class OpenRtcToken
 
 **ASP.NET Core minimal API**
 ```csharp
-app.MapGet("/api/openrtc-token", (ClaimsPrincipal user, IConfiguration cfg) =>
+app.MapGet("/api/selfrtc-token", (ClaimsPrincipal user, IConfiguration cfg) =>
 {
     var id = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
-    return Results.Json(new { token = OpenRtcToken.Create(cfg["OPENRTC_API_KEY"]!, cfg["OPENRTC_API_SECRET"]!, id, user.Identity?.Name) });
+    return Results.Json(new { token = SelfRtcToken.Create(cfg["SELFRTC_API_KEY"]!, cfg["SELFRTC_API_SECRET"]!, id, user.Identity?.Name) });
 }).RequireAuthorization();
 ```
 
@@ -397,16 +397,16 @@ app.MapGet("/api/openrtc-token", (ClaimsPrincipal user, IConfiguration cfg) =>
 
 ## Node.js (Express, NestJS, Fastify)
 
-[`examples/backends/node/openrtc-token.mjs`](../../examples/backends/node/openrtc-token.mjs):
+[`examples/backends/node/selfrtc-token.mjs`](../../examples/backends/node/selfrtc-token.mjs):
 
 ```js
-// Node.js 18+ — no dependencies.  Usage: node openrtc-token.mjs <identity> [name] [room]
+// Node.js 18+ — no dependencies.  Usage: node selfrtc-token.mjs <identity> [name] [room]
 import { createHmac } from 'node:crypto';
 
 const b64url = (v) => Buffer.from(typeof v === 'string' ? v : JSON.stringify(v)).toString('base64url');
 
 /** Signs an access token. Omit `room` for calling (session) tokens. */
-export function openrtcToken({ apiKey, apiSecret, identity, name, room, ttlSeconds = 6 * 3600 }) {
+export function selfrtcToken({ apiKey, apiSecret, identity, name, room, ttlSeconds = 6 * 3600 }) {
   const now = Math.floor(Date.now() / 1000);
   const payload = { iss: apiKey, sub: String(identity), iat: now, exp: now + ttlSeconds, grants: { publish: true, subscribe: true } };
   if (name) payload.name = name;
@@ -418,8 +418,8 @@ export function openrtcToken({ apiKey, apiSecret, identity, name, room, ttlSecon
 
 **Express**
 ```js
-app.get('/api/openrtc-token', requireLogin, (req, res) => {
-  res.json({ token: openrtcToken({ apiKey: process.env.OPENRTC_API_KEY, apiSecret: process.env.OPENRTC_API_SECRET,
+app.get('/api/selfrtc-token', requireLogin, (req, res) => {
+  res.json({ token: selfrtcToken({ apiKey: process.env.SELFRTC_API_KEY, apiSecret: process.env.SELFRTC_API_SECRET,
                                    identity: req.user.id, name: req.user.name }) });
 });
 ```
@@ -427,11 +427,11 @@ app.get('/api/openrtc-token', requireLogin, (req, res) => {
 **NestJS**
 ```ts
 @Controller('api')
-export class OpenRtcController {
+export class SelfRtcController {
   @UseGuards(AuthGuard)
-  @Get('openrtc-token')
+  @Get('selfrtc-token')
   token(@Req() req) {
-    return { token: openrtcToken({ apiKey: process.env.OPENRTC_API_KEY, apiSecret: process.env.OPENRTC_API_SECRET,
+    return { token: selfrtcToken({ apiKey: process.env.SELFRTC_API_KEY, apiSecret: process.env.SELFRTC_API_SECRET,
                                    identity: req.user.id, name: req.user.name }) };
   }
 }
@@ -443,7 +443,7 @@ For **Next.js**, see the [web guide](web.md#nextjs-app-router).
 
 ## Any other language
 
-Any JWT library works: sign with **HS256** using `OPENRTC_API_SECRET`, with the claims from the table at the top. Examples are PyJWT, `jwt` (Ruby), `firebase/php-jwt`, `golang-jwt`, `jjwt` and `System.IdentityModel.Tokens.Jwt`. To check your token:
+Any JWT library works: sign with **HS256** using `SELFRTC_API_SECRET`, with the claims from the table at the top. Examples are PyJWT, `jwt` (Ruby), `firebase/php-jwt`, `golang-jwt`, `jjwt` and `System.IdentityModel.Tokens.Jwt`. To check your token:
 
 ```bash
 curl -i -H "Authorization: Bearer $TOKEN" https://rtc.example.com/v1/calls    # 200 = valid, 401 = wrong secret/expired
@@ -457,9 +457,9 @@ A backend can act **on behalf of a user** by minting that user's token, for exam
 
 ```python
 import os, json, urllib.request
-from openrtc_token import openrtc_token
+from selfrtc_token import selfrtc_token
 
-tok = openrtc_token(os.environ["OPENRTC_API_KEY"], os.environ["OPENRTC_API_SECRET"], "user-42")
+tok = selfrtc_token(os.environ["SELFRTC_API_KEY"], os.environ["SELFRTC_API_SECRET"], "user-42")
 req = urllib.request.Request("https://rtc.example.com/v1/calls?limit=20", headers={"Authorization": f"Bearer {tok}"})
 calls = json.load(urllib.request.urlopen(req))["calls"]   # caller, callees, video, state, createdAt, endReason, …
 ```
@@ -477,8 +477,8 @@ calls = json.load(urllib.request.urlopen(req))["calls"]   # caller, callees, vid
 
 ## Checklist
 
-- [ ] `OPENRTC_API_KEYS=key:secret` on the SelfRTC server, and the **same** key and secret on your backend
-- [ ] `GET /api/openrtc-token` requires login and uses the user ID from **your** session
+- [ ] `SELFRTC_API_KEYS=key:secret` on the SelfRTC server, and the **same** key and secret on your backend
+- [ ] `GET /api/selfrtc-token` requires login and uses the user ID from **your** session
 - [ ] The secret is only in server-side environment variables: not in the frontend bundle, not in git
 - [ ] Token lifetime is a few hours. The SDKs fetch a new one automatically through `tokenProvider`.
 - [ ] Web app: see the [web guide](web.md). Flutter app: see the [Flutter SDK README](../../sdks/flutter/README.md).

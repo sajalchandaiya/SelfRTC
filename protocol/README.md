@@ -1,4 +1,4 @@
-# OpenRTC signaling protocol v1
+# SelfRTC signaling protocol v1
 
 Source of truth: [`src/index.ts`](src/index.ts). This document explains the flow; any SDK (Web, Flutter, native) implements it.
 

@@ -22,7 +22,7 @@ export class FcmProvider {
 
   constructor(
     private readonly account: ServiceAccount,
-    private readonly endpoint = process.env.OPENRTC_FCM_ENDPOINT ?? 'https://fcm.googleapis.com',
+    private readonly endpoint = process.env.SELFRTC_FCM_ENDPOINT ?? 'https://fcm.googleapis.com',
   ) {}
 
   private async getAccessToken(): Promise<string> {

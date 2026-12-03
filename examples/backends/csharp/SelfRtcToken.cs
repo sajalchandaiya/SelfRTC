@@ -5,7 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
-public static class OpenRtcToken
+public static class SelfRtcToken
 {
     /// <summary>Signs an access token. Pass room = null for calling (session) tokens.</summary>
     public static string Create(string apiKey, string apiSecret, string identity, string? name = null, string? room = null, int ttlSeconds = 6 * 3600)

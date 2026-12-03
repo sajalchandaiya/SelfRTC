@@ -18,7 +18,7 @@ export class ApnsProvider {
 
   constructor(private readonly cfg: ApnsConfig) {
     this.origin =
-      process.env.OPENRTC_APNS_ENDPOINT ?? (cfg.production ? 'https://api.push.apple.com' : 'https://api.sandbox.push.apple.com');
+      process.env.SELFRTC_APNS_ENDPOINT ?? (cfg.production ? 'https://api.push.apple.com' : 'https://api.sandbox.push.apple.com');
   }
 
   private async providerToken(): Promise<string> {

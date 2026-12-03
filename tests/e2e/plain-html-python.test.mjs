@@ -1,7 +1,7 @@
 /**
  * "Python backend + plain HTML page" integration, as a customer would set it up:
  *   - examples/backends/python/app.py (stdlib) serves examples/plain-html/index.html and mints tokens
- *   - the page loads the SDK from the SelfRTC server (/sdk/openrtc.js) on a DIFFERENT origin
+ *   - the page loads the SDK from the SelfRTC server (/sdk/selfrtc.js) on a DIFFERENT origin
  *   - alice video-calls bob through the drop-in UI; both see each other's video.
  */
 import { test, before, after } from 'node:test';
@@ -27,12 +27,12 @@ before(async () => {
   const port = await freePort();
   py = spawn('python3', [path.join(root, 'examples/backends/python/app.py')], {
     cwd: path.join(root, 'examples/backends/python'),
-    env: { ...process.env, OPENRTC_URL: ctx.baseUrl, OPENRTC_API_KEY: API_KEY, OPENRTC_API_SECRET: API_SECRET, PORT: String(port) },
+    env: { ...process.env, SELFRTC_URL: ctx.baseUrl, SELFRTC_API_KEY: API_KEY, SELFRTC_API_SECRET: API_SECRET, PORT: String(port) },
     stdio: ['ignore', 'ignore', 'inherit'],
   });
   appUrl = `http://localhost:${port}`;
   for (let i = 0; i < 50; i++) {
-    try { if ((await fetch(`${appUrl}/api/openrtc-token?user=probe`)).ok) break; } catch {}
+    try { if ((await fetch(`${appUrl}/api/selfrtc-token?user=probe`)).ok) break; } catch {}
     await new Promise((r) => setTimeout(r, 100));
   }
   browser = await launchBrowser(executablePath);

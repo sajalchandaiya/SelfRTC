@@ -1,4 +1,4 @@
-group 'dev.openrtc.flutter'
+group 'dev.selfrtc.flutter'
 version '1.0'
 
 buildscript {
@@ -24,7 +24,7 @@ apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
 
 android {
-    namespace 'dev.openrtc.flutter'
+    namespace 'dev.selfrtc.flutter'
     compileSdk = flutter.compileSdkVersion
 
     compileOptions {

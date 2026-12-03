@@ -1,4 +1,4 @@
-// Go 1.18+ — standard library only.  Usage: go run openrtc_token.go <identity> [name] [room]
+// Go 1.18+ — standard library only.  Usage: go run selfrtc_token.go <identity> [name] [room]
 package main
 
 import (
@@ -11,8 +11,8 @@ import (
 	"time"
 )
 
-// OpenRTCToken signs an access token. Pass room == "" for calling (session) tokens.
-func OpenRTCToken(apiKey, apiSecret, identity, name, room string, ttl time.Duration) (string, error) {
+// SelfRTCToken signs an access token. Pass room == "" for calling (session) tokens.
+func SelfRTCToken(apiKey, apiSecret, identity, name, room string, ttl time.Duration) (string, error) {
 	now := time.Now().Unix()
 	payload := map[string]any{
 		"iss": apiKey, "sub": identity, "iat": now, "exp": now + int64(ttl.Seconds()),
@@ -42,7 +42,7 @@ func main() {
 	if identity == "" {
 		identity = "alice"
 	}
-	t, err := OpenRTCToken(os.Getenv("OPENRTC_API_KEY"), os.Getenv("OPENRTC_API_SECRET"), identity, args[1], args[2], 6*time.Hour)
+	t, err := SelfRTCToken(os.Getenv("SELFRTC_API_KEY"), os.Getenv("SELFRTC_API_SECRET"), identity, args[1], args[2], 6*time.Hour)
 	if err != nil {
 		panic(err)
 	}

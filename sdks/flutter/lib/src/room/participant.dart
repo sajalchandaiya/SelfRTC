@@ -12,11 +12,11 @@ abstract class Participant extends ChangeNotifier {
   String peerId = '';
   bool isSpeaking = false;
 
-  Iterable<OpenRTCTrack> get trackList;
+  Iterable<SelfRTCTrack> get trackList;
 
-  OpenRTCTrack? trackBySource(TrackSource source) => trackList.where((t) => t.source == source).firstOrNull;
-  OpenRTCTrack? get cameraTrack => trackBySource(TrackSource.camera);
-  OpenRTCTrack? get screenTrack => trackBySource(TrackSource.screen);
+  SelfRTCTrack? trackBySource(TrackSource source) => trackList.where((t) => t.source == source).firstOrNull;
+  SelfRTCTrack? get cameraTrack => trackBySource(TrackSource.camera);
+  SelfRTCTrack? get screenTrack => trackBySource(TrackSource.screen);
 
   bool get isCameraEnabled;
   bool get isMicrophoneEnabled;
@@ -35,7 +35,7 @@ class RemoteParticipant extends Participant {
   final Map<String, RemoteTrack> tracks = {};
 
   @override
-  Iterable<OpenRTCTrack> get trackList => tracks.values;
+  Iterable<SelfRTCTrack> get trackList => tracks.values;
 
   @override
   bool get isCameraEnabled => tracks.values.any((t) => t.source == TrackSource.camera && !t.muted);
@@ -59,7 +59,7 @@ class LocalParticipant extends Participant {
   final Map<String, LocalTrack> tracks = {};
 
   @override
-  Iterable<OpenRTCTrack> get trackList => tracks.values;
+  Iterable<SelfRTCTrack> get trackList => tracks.values;
 
   LocalTrack? findTrack(TrackSource source) => tracks.values.where((t) => t.source == source).firstOrNull;
 
@@ -82,12 +82,12 @@ class LocalParticipant extends Participant {
   bool get isScreenShareEnabled => findTrack(TrackSource.screen) != null;
 
   /// Start/stop sharing the screen. See [createScreenTrack] for what each platform captures.
-  /// Throws [OpenRTCException] (`permission_denied`) if the user cancels the system prompt.
+  /// Throws [SelfRTCException] (`permission_denied`) if the user cancels the system prompt.
   Future<void> setScreenShareEnabled(bool enabled) async {
     final existing = findTrack(TrackSource.screen);
     if (!enabled) {
       if (existing != null) await _room.unpublish(existing);
-      await OpenRTCNative.stopScreenShareService();
+      await SelfRTCNative.stopScreenShareService();
       changed();
       return;
     }
@@ -101,7 +101,7 @@ class LocalParticipant extends Participant {
       await _room.publish(track);
     } catch (e) {
       await track.stop();
-      await OpenRTCNative.stopScreenShareService();
+      await SelfRTCNative.stopScreenShareService();
       rethrow;
     }
     changed();

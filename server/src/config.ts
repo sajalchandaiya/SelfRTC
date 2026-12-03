@@ -76,65 +76,65 @@ export const DEV_API_KEY = 'devkey';
 export const DEV_API_SECRET = 'devsecret-change-me-devsecret-change-me';
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
-  const devMode = bool(env.OPENRTC_DEV_MODE, false);
+  const devMode = bool(env.SELFRTC_DEV_MODE, false);
 
-  // OPENRTC_API_KEYS="key1:secret1,key2:secret2"
+  // SELFRTC_API_KEYS="key1:secret1,key2:secret2"
   const apiKeys = new Map<string, string>();
-  for (const pair of list(env.OPENRTC_API_KEYS)) {
+  for (const pair of list(env.SELFRTC_API_KEYS)) {
     const idx = pair.indexOf(':');
-    if (idx <= 0) throw new Error(`Invalid OPENRTC_API_KEYS entry "${pair}" (expected key:secret)`);
+    if (idx <= 0) throw new Error(`Invalid SELFRTC_API_KEYS entry "${pair}" (expected key:secret)`);
     const key = pair.slice(0, idx);
     const secret = pair.slice(idx + 1);
     if (secret.length < 32) throw new Error(`API secret for "${key}" must be at least 32 characters`);
     apiKeys.set(key, secret);
   }
   if (apiKeys.size === 0) {
-    if (!devMode) throw new Error('OPENRTC_API_KEYS is required (format key:secret). Use `openrtc create-app` to generate one.');
+    if (!devMode) throw new Error('SELFRTC_API_KEYS is required (format key:secret). Use `selfrtc create-app` to generate one.');
     apiKeys.set(DEV_API_KEY, DEV_API_SECRET);
   }
 
-  const turnUrls = list(env.OPENRTC_TURN_URLS);
-  const turnSecret = env.OPENRTC_TURN_SECRET || undefined;
-  if (turnUrls.length > 0 && !turnSecret) throw new Error('OPENRTC_TURN_SECRET is required when OPENRTC_TURN_URLS is set');
+  const turnUrls = list(env.SELFRTC_TURN_URLS);
+  const turnSecret = env.SELFRTC_TURN_SECRET || undefined;
+  if (turnUrls.length > 0 && !turnSecret) throw new Error('SELFRTC_TURN_SECRET is required when SELFRTC_TURN_URLS is set');
 
-  const minPort = int(env.OPENRTC_RTC_MIN_PORT, 40000, 'OPENRTC_RTC_MIN_PORT');
-  const maxPort = int(env.OPENRTC_RTC_MAX_PORT, 49999, 'OPENRTC_RTC_MAX_PORT');
-  if (minPort > maxPort) throw new Error('OPENRTC_RTC_MIN_PORT must be <= OPENRTC_RTC_MAX_PORT');
+  const minPort = int(env.SELFRTC_RTC_MIN_PORT, 40000, 'SELFRTC_RTC_MIN_PORT');
+  const maxPort = int(env.SELFRTC_RTC_MAX_PORT, 49999, 'SELFRTC_RTC_MAX_PORT');
+  if (minPort > maxPort) throw new Error('SELFRTC_RTC_MIN_PORT must be <= SELFRTC_RTC_MAX_PORT');
 
   const here = path.dirname(fileURLToPath(import.meta.url));
-  const port = int(env.OPENRTC_PORT, 7880, 'OPENRTC_PORT');
-  const announcedAddress = env.OPENRTC_ANNOUNCED_ADDRESS ?? detectLocalIp();
+  const port = int(env.SELFRTC_PORT, 7880, 'SELFRTC_PORT');
+  const announcedAddress = env.SELFRTC_ANNOUNCED_ADDRESS ?? detectLocalIp();
 
   return {
-    host: env.OPENRTC_HOST ?? '0.0.0.0',
+    host: env.SELFRTC_HOST ?? '0.0.0.0',
     port,
     devMode,
     apiKeys,
-    numWorkers: int(env.OPENRTC_NUM_WORKERS, Math.max(1, os.availableParallelism()), 'OPENRTC_NUM_WORKERS'),
+    numWorkers: int(env.SELFRTC_NUM_WORKERS, Math.max(1, os.availableParallelism()), 'SELFRTC_NUM_WORKERS'),
     rtc: {
-      listenIp: env.OPENRTC_RTC_LISTEN_IP ?? '0.0.0.0',
+      listenIp: env.SELFRTC_RTC_LISTEN_IP ?? '0.0.0.0',
       announcedAddress,
       minPort,
       maxPort,
-      enableUdp: bool(env.OPENRTC_RTC_UDP, true),
-      enableTcp: bool(env.OPENRTC_RTC_TCP, true),
+      enableUdp: bool(env.SELFRTC_RTC_UDP, true),
+      enableTcp: bool(env.SELFRTC_RTC_TCP, true),
     },
     ice: {
-      stunUrls: list(env.OPENRTC_STUN_URLS),
+      stunUrls: list(env.SELFRTC_STUN_URLS),
       turnUrls,
       turnSecret,
-      turnCredentialTtlSeconds: int(env.OPENRTC_TURN_TTL_SECONDS, 24 * 3600, 'OPENRTC_TURN_TTL_SECONDS'),
+      turnCredentialTtlSeconds: int(env.SELFRTC_TURN_TTL_SECONDS, 24 * 3600, 'SELFRTC_TURN_TTL_SECONDS'),
     },
-    staticDir: env.OPENRTC_STATIC_DIR ?? path.resolve(here, '../../examples/web-basic/public'),
-    sdkDir: env.OPENRTC_SDK_DIR ?? path.resolve(here, '../../sdks/web'),
-    maxPeersPerRoom: int(env.OPENRTC_MAX_PEERS_PER_ROOM, 50, 'OPENRTC_MAX_PEERS_PER_ROOM'),
-    dbPath: env.OPENRTC_DB_PATH ?? path.resolve('data/openrtc.db'),
-    ringTimeoutSeconds: int(env.OPENRTC_RING_TIMEOUT_SECONDS, 30, 'OPENRTC_RING_TIMEOUT_SECONDS'),
-    publicUrl: (env.OPENRTC_PUBLIC_URL ?? `http://${announcedAddress}:${port}`).replace(/\/+$/, ''),
+    staticDir: env.SELFRTC_STATIC_DIR ?? path.resolve(here, '../../examples/web-basic/public'),
+    sdkDir: env.SELFRTC_SDK_DIR ?? path.resolve(here, '../../sdks/web'),
+    maxPeersPerRoom: int(env.SELFRTC_MAX_PEERS_PER_ROOM, 50, 'SELFRTC_MAX_PEERS_PER_ROOM'),
+    dbPath: env.SELFRTC_DB_PATH ?? path.resolve('data/selfrtc.db'),
+    ringTimeoutSeconds: int(env.SELFRTC_RING_TIMEOUT_SECONDS, 30, 'SELFRTC_RING_TIMEOUT_SECONDS'),
+    publicUrl: (env.SELFRTC_PUBLIC_URL ?? `http://${announcedAddress}:${port}`).replace(/\/+$/, ''),
     tls:
-      env.OPENRTC_TLS_CERT && env.OPENRTC_TLS_KEY ? { certFile: env.OPENRTC_TLS_CERT, keyFile: env.OPENRTC_TLS_KEY } : undefined,
+      env.SELFRTC_TLS_CERT && env.SELFRTC_TLS_KEY ? { certFile: env.SELFRTC_TLS_CERT, keyFile: env.SELFRTC_TLS_KEY } : undefined,
     vapidSubject:
-      env.OPENRTC_VAPID_SUBJECT ??
-      (env.OPENRTC_PUBLIC_URL?.startsWith('https://') ? env.OPENRTC_PUBLIC_URL : 'mailto:admin@openrtc.invalid'),
+      env.SELFRTC_VAPID_SUBJECT ??
+      (env.SELFRTC_PUBLIC_URL?.startsWith('https://') ? env.SELFRTC_PUBLIC_URL : 'mailto:admin@selfrtc.invalid'),
   };
 }

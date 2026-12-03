@@ -1,4 +1,4 @@
-// Dart mirror of the OpenRTC signaling protocol v1 (protocol/src/index.ts).
+// Dart mirror of the SelfRTC signaling protocol v1 (protocol/src/index.ts).
 
 const int protocolVersion = 1;
 
@@ -106,7 +106,7 @@ class CallPushPayload {
     required this.serverUrl,
   });
 
-  /// Returns null if [data] is not an OpenRTC call push.
+  /// Returns null if [data] is not an SelfRTC call push.
   static CallPushPayload? tryParse(Map<String, dynamic> data) {
     final type = data['type'];
     if (type is! String || !_types.contains(type) || data['callId'] is! String) return null;

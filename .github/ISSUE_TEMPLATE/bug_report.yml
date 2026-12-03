@@ -1,0 +1,29 @@
+name: Bug report
+description: Something doesn't work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Server / deployment, Web SDK, Flutter SDK (Android), Flutter SDK (iOS), Flutter SDK (web/desktop), Push notifications, Docs]
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: SelfRTC version/commit, how it's deployed (Docker / Node), OS, browser or device.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Server log / console output
+      description: Remove tokens and secrets before pasting.
+      render: text

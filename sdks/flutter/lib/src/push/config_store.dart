@@ -6,10 +6,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/protocol.dart';
 
 /// Persists what the SDK needs across launches and in background isolates.
-abstract final class OpenRTCStore {
-  static const _kServerUrl = 'openrtc.serverUrl';
-  static const _kClientConfig = 'openrtc.clientConfig';
-  static const _kDeviceId = 'openrtc.deviceId';
+abstract final class SelfRTCStore {
+  static const _kServerUrl = 'selfrtc.serverUrl';
+  static const _kClientConfig = 'selfrtc.clientConfig';
+  static const _kDeviceId = 'selfrtc.deviceId';
 
   static Future<String> deviceId() async {
     final prefs = await SharedPreferences.getInstance();

@@ -1,6 +1,6 @@
 /**
- * End-to-end: the Flutter example app compiled for the web (openrtc_flutter SDK, Dart
- * mediasoup-client port) calls the JS Web SDK demo through a real OpenRTC server.
+ * End-to-end: the Flutter example app compiled for the web (selfrtc_flutter SDK, Dart
+ * mediasoup-client port) calls the JS Web SDK demo through a real SelfRTC server.
  * Both run in headless Chromium with a fake camera + microphone; we check that each
  * side decodes the other's video and receives live audio, that mute propagates, and
  * that leaving is seen by the other side.
@@ -10,7 +10,7 @@
  *   (cd examples/flutter_call_app && flutter build web --no-web-resources-cdn)
  * Run:
  *   node --test examples/flutter_call_app/test_e2e/*.test.mjs
- * Env: OPENRTC_CHROMIUM_PATH (else Playwright's cached Chromium), FLUTTER_WEB_DIR.
+ * Env: SELFRTC_CHROMIUM_PATH (else Playwright's cached Chromium), FLUTTER_WEB_DIR.
  */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,7 +28,7 @@ const repoRoot = path.resolve(here, '../../..');
 const webDir = process.env.FLUTTER_WEB_DIR ?? path.resolve(here, '../build/web');
 
 function findChromium() {
-  if (process.env.OPENRTC_CHROMIUM_PATH) return process.env.OPENRTC_CHROMIUM_PATH;
+  if (process.env.SELFRTC_CHROMIUM_PATH) return process.env.SELFRTC_CHROMIUM_PATH;
   const cache = path.join(os.homedir(), process.platform === 'darwin' ? 'Library/Caches/ms-playwright' : '.cache/ms-playwright');
   if (!existsSync(cache)) return undefined;
   for (const dir of readdirSync(cache).filter((d) => /^chromium-\d+$/.test(d)).sort().reverse()) {
@@ -56,7 +56,7 @@ const freePort = () =>
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.otf': 'font/otf', '.ttf': 'font/ttf', '.css': 'text/css' };
 
 /**
- * Serves the Flutter web build and reverse-proxies /ws, /dev and /v1 to the OpenRTC server,
+ * Serves the Flutter web build and reverse-proxies /ws, /dev and /v1 to the SelfRTC server,
  * so the Flutter app can use its own origin as serverUrl (the server sends no CORS headers).
  */
 function serveStatic(root, port, upstreamPort) {
@@ -120,12 +120,12 @@ before(async () => {
     cwd: repoRoot,
     env: {
       ...process.env,
-      OPENRTC_DEV_MODE: 'true',
-      OPENRTC_PORT: String(port),
-      OPENRTC_HOST: '127.0.0.1',
-      OPENRTC_ANNOUNCED_ADDRESS: '127.0.0.1',
-      OPENRTC_NUM_WORKERS: '1',
-      OPENRTC_LOG_LEVEL: 'warn',
+      SELFRTC_DEV_MODE: 'true',
+      SELFRTC_PORT: String(port),
+      SELFRTC_HOST: '127.0.0.1',
+      SELFRTC_ANNOUNCED_ADDRESS: '127.0.0.1',
+      SELFRTC_NUM_WORKERS: '1',
+      SELFRTC_LOG_LEVEL: 'warn',
     },
     stdio: ['ignore', 'inherit', 'inherit'],
   });
@@ -158,7 +158,7 @@ async function newPage(label) {
   const page = await context.newPage();
   page.on('pageerror', (err) => console.error(`[${label}] page error:`, err.message));
   page.on('console', (msg) => {
-    if (msg.type() === 'error' || /openrtc|exception/i.test(msg.text())) console.log(`[${label}] ${msg.type()}: ${msg.text()}`);
+    if (msg.type() === 'error' || /selfrtc|exception/i.test(msg.text())) console.log(`[${label}] ${msg.type()}: ${msg.text()}`);
   });
   return page;
 }
@@ -169,11 +169,11 @@ async function openFlutter(room, identity) {
   const q = new URLSearchParams({ server: serverUrl, token, name: identity, autojoin: '1' });
   await page.goto(`${appUrl}/?${q}`);
   await page.waitForFunction(
-    () => window.openrtcFlutterError || (window.openrtcFlutterState && JSON.parse(window.openrtcFlutterState()).state === 'connected'),
+    () => window.selfrtcFlutterError || (window.selfrtcFlutterState && JSON.parse(window.selfrtcFlutterState()).state === 'connected'),
     null,
     { timeout: 30000 },
   );
-  const err = await page.evaluate(() => window.openrtcFlutterError);
+  const err = await page.evaluate(() => window.selfrtcFlutterError);
   assert.ok(!err, `Flutter join failed: ${err}`);
   return page;
 }
@@ -181,12 +181,12 @@ async function openFlutter(room, identity) {
 async function openJs(room, name) {
   const page = await newPage(`js:${name}`);
   await page.goto(`${serverUrl}/?room=${room}&name=${name}&autojoin=1`);
-  await page.waitForFunction(() => window.openrtcRoom?.state === 'connected', null, { timeout: 15000 });
+  await page.waitForFunction(() => window.selfrtcRoom?.state === 'connected', null, { timeout: 15000 });
   return page;
 }
 
-const flutterState = (page) => page.evaluate(() => JSON.parse(window.openrtcFlutterState()));
-const flutterStats = (page) => page.evaluate(async () => JSON.parse(await window.openrtcFlutterStats()));
+const flutterState = (page) => page.evaluate(() => JSON.parse(window.selfrtcFlutterState()));
+const flutterStats = (page) => page.evaluate(async () => JSON.parse(await window.selfrtcFlutterStats()));
 
 /** Media received by the Flutter app: inbound RTP stats + the DOM elements flutter_webrtc renders into. */
 async function flutterMediaReport(page) {
@@ -234,7 +234,7 @@ function collectMediaElements() {
 /** Media received by the JS demo (same check as tests/e2e/browser-call.test.mjs). */
 async function jsMediaReport(page) {
   return page.evaluate(async () => {
-    const room = window.openrtcRoom;
+    const room = window.selfrtcRoom;
     const remote = [...room.participants.values()];
     const videos = remote.map((p) => document.querySelector(`#tile-${p.peerId} video`)).filter(Boolean);
     const before = videos.map((v) => v.getVideoPlaybackQuality().totalVideoFrames);
@@ -274,9 +274,9 @@ test('Flutter web (Dart mediasoup port) <-> JS Web SDK: live audio + decoding vi
   assert.equal(fr.outbound.filter((o) => o.kind === 'video').length, 3, 'Flutter sends 3 simulcast video layers');
 
   // Mute from Flutter is seen by JS.
-  await flutter.evaluate(() => window.openrtcFlutterSetMic(false));
+  await flutter.evaluate(() => window.selfrtcFlutterSetMic(false));
   await until(() => jsMediaReport(js), (r) => r.mutedAudio === 1, 'JS sees Flutter mic muted', 8000);
-  await flutter.evaluate(() => window.openrtcFlutterSetMic(true));
+  await flutter.evaluate(() => window.selfrtcFlutterSetMic(true));
   await until(() => jsMediaReport(js), (r) => r.mutedAudio === 0, 'JS sees Flutter mic unmuted', 8000);
 
   // Mute from JS is seen by Flutter.
@@ -289,8 +289,8 @@ test('Flutter web (Dart mediasoup port) <-> JS Web SDK: live audio + decoding vi
   );
 
   // Flutter leaves → JS sees the participant go.
-  await flutter.evaluate(() => window.openrtcFlutterLeave());
-  await js.waitForFunction(() => window.openrtcRoom.participants.size === 0, null, { timeout: 8000 });
+  await flutter.evaluate(() => window.selfrtcFlutterLeave());
+  await js.waitForFunction(() => window.selfrtcRoom.participants.size === 0, null, { timeout: 8000 });
   await flutter.context().close();
   await js.context().close();
 });
@@ -318,29 +318,29 @@ async function openFlutterCalls(identity) {
   const page = await newPage(`flutter-calls:${identity}`);
   const q = new URLSearchParams({ calls: '1', server: appUrl, me: identity });
   await page.goto(`${appUrl}/?${q}`);
-  await page.waitForFunction(() => window.openrtcFlutterCalls && JSON.parse(window.openrtcFlutterCalls()).session === 'connected', null, { timeout: 30000 });
+  await page.waitForFunction(() => window.selfrtcFlutterCalls && JSON.parse(window.selfrtcFlutterCalls()).session === 'connected', null, { timeout: 30000 });
   return page;
 }
 
 async function openJsCalls(identity) {
   const page = await newPage(`js-calls:${identity}`);
   await page.goto(`${serverUrl}/call.html?me=${identity}`);
-  await page.waitForFunction(() => window.openrtcClient?.calls?.state === 'connected', null, { timeout: 15000 });
+  await page.waitForFunction(() => window.selfrtcClient?.calls?.state === 'connected', null, { timeout: 15000 });
   return page;
 }
 
-const flutterCalls = (page) => page.evaluate(() => JSON.parse(window.openrtcFlutterCalls()));
-const flutterEnded = (page) => page.evaluate(() => JSON.parse(window.openrtcFlutterEndedCalls()));
+const flutterCalls = (page) => page.evaluate(() => JSON.parse(window.selfrtcFlutterCalls()));
+const flutterEnded = (page) => page.evaluate(() => JSON.parse(window.selfrtcFlutterEndedCalls()));
 const jsCall = (page) =>
   page.evaluate(() => {
-    const c = window.openrtcClient.calls.active[0] ?? [...window.openrtcClient.calls.calls.values()].at(-1);
+    const c = window.selfrtcClient.calls.active[0] ?? [...window.selfrtcClient.calls.calls.values()].at(-1);
     return c ? { id: c.id, status: c.status, endReason: c.endReason ?? null, direction: c.direction } : null;
   });
 
 /** Media received by the JS side of a call: live remote tracks + any <video> decoding frames. */
 async function jsCallMedia(page) {
   return page.evaluate(async () => {
-    const room = window.openrtcClient.calls.active[0]?.room;
+    const room = window.selfrtcClient.calls.active[0]?.room;
     if (!room) return { participants: 0 };
     const remote = [...room.participants.values()];
     const tracks = remote.flatMap((p) => [...p.tracks.values()]);
@@ -357,9 +357,9 @@ async function jsCallMedia(page) {
 }
 
 async function flutterCallMedia(page) {
-  const s1 = await page.evaluate(async () => JSON.parse(await window.openrtcFlutterCallStats()));
+  const s1 = await page.evaluate(async () => JSON.parse(await window.selfrtcFlutterCallStats()));
   await new Promise((r) => setTimeout(r, 1500));
-  const s2 = await page.evaluate(async () => JSON.parse(await window.openrtcFlutterCallStats()));
+  const s2 = await page.evaluate(async () => JSON.parse(await window.selfrtcFlutterCallStats()));
   const by = (s, k) => s.inbound.filter((x) => x.kind === k);
   return {
     decodingVideo: by(s2, 'video').filter((v, i) => (v.framesDecoded ?? 0) > (by(s1, 'video')[i]?.framesDecoded ?? 0) && v.frameWidth > 0).length,
@@ -371,15 +371,15 @@ test('call: JS Web SDK calls Flutter, Flutter accepts → media both ways, Flutt
   const id = Date.now();
   const flutter = await openFlutterCalls(`fl-${id}`);
   const js = await openJsCalls(`js-${id}`);
-  await js.evaluate((to) => window.openrtcClient.calls.invite({ to, video: true }), `fl-${id}`);
+  await js.evaluate((to) => window.selfrtcClient.calls.invite({ to, video: true }), `fl-${id}`);
   await until(() => flutterCalls(flutter), (s) => s.calls[0]?.status === 'ringing' && s.calls[0]?.direction === 'incoming', 'Flutter rings');
-  await flutter.evaluate(() => window.openrtcFlutterAccept());
+  await flutter.evaluate(() => window.selfrtcFlutterAccept());
   const fs = await until(() => flutterCalls(flutter), (s) => s.calls[0]?.status === 'active' && s.calls[0]?.room?.participants?.length === 1, 'Flutter call active');
   const fm = await until(() => flutterCallMedia(flutter), (m) => m.decodingVideo >= 1 && m.flowingAudio >= 1, 'Flutter call media');
   console.log('Flutter callee:', JSON.stringify({ status: fs.calls[0].status, ...fm }));
   const jm = await until(() => jsCallMedia(js), (m) => m.participants === 1 && m.liveAudio === 1 && m.liveVideo === 1 && m.decodingVideos >= 1, 'JS caller media');
   console.log('JS caller:', JSON.stringify(jm));
-  await flutter.evaluate(() => window.openrtcFlutterHangup());
+  await flutter.evaluate(() => window.selfrtcFlutterHangup());
   const jc = await until(() => jsCall(js), (c) => c?.status === 'ended', 'JS sees hangup', 10000);
   console.log('JS call ended:', JSON.stringify(jc));
   await flutter.context().close();
@@ -390,15 +390,15 @@ test('call: Flutter calls JS, JS accepts → media both ways, JS hangs up', { sk
   const id = Date.now();
   const flutter = await openFlutterCalls(`fl-${id}`);
   const js = await openJsCalls(`js-${id}`);
-  await flutter.evaluate((to) => window.openrtcFlutterInvite(to, true), `js-${id}`);
+  await flutter.evaluate((to) => window.selfrtcFlutterInvite(to, true), `js-${id}`);
   await until(() => jsCall(js), (c) => c?.status === 'ringing' && c.direction === 'incoming', 'JS rings');
   await until(() => flutterCalls(flutter), (s) => s.calls[0]?.status === 'calling', 'Flutter calling');
-  await js.evaluate(() => window.openrtcClient.calls.active[0].accept());
+  await js.evaluate(() => window.selfrtcClient.calls.active[0].accept());
   await until(() => flutterCalls(flutter), (s) => s.calls[0]?.status === 'active' && s.calls[0]?.room?.participants?.length === 1, 'Flutter call active');
   const fm = await until(() => flutterCallMedia(flutter), (m) => m.decodingVideo >= 1 && m.flowingAudio >= 1, 'Flutter caller media');
   const jm = await until(() => jsCallMedia(js), (m) => m.participants === 1 && m.liveAudio === 1 && m.liveVideo === 1 && m.decodingVideos >= 1, 'JS callee media');
   console.log('Flutter caller:', JSON.stringify(fm), 'JS callee:', JSON.stringify(jm));
-  await js.evaluate(() => window.openrtcClient.calls.active[0].hangup());
+  await js.evaluate(() => window.selfrtcClient.calls.active[0].hangup());
   const ended = await until(() => flutterEnded(flutter), (e) => e.length === 1, 'Flutter sees hangup', 10000);
   console.log('Flutter call ended:', JSON.stringify(ended));
   await flutter.context().close();
@@ -409,15 +409,15 @@ test('call: Flutter calls JS, JS declines → Flutter call ends (rejected)', { s
   const id = Date.now();
   const flutter = await openFlutterCalls(`fl-${id}`);
   const js = await openJsCalls(`js-${id}`);
-  await flutter.evaluate((to) => window.openrtcFlutterInvite(to, false), `js-${id}`);
+  await flutter.evaluate((to) => window.selfrtcFlutterInvite(to, false), `js-${id}`);
   await until(() => jsCall(js), (c) => c?.status === 'ringing', 'JS rings');
-  await js.evaluate(() => window.openrtcClient.calls.active[0].reject());
+  await js.evaluate(() => window.selfrtcClient.calls.active[0].reject());
   const ended = await until(() => flutterEnded(flutter), (e) => e.length === 1, 'Flutter sees decline', 10000);
   assert.equal(ended[0].endReason, 'rejected');
   // And the reverse: JS calls Flutter, Flutter declines.
-  await js.evaluate((to) => window.openrtcClient.calls.invite({ to, video: false }), `fl-${id}`);
+  await js.evaluate((to) => window.selfrtcClient.calls.invite({ to, video: false }), `fl-${id}`);
   await until(() => flutterCalls(flutter), (s) => s.calls.some((c) => c.status === 'ringing'), 'Flutter rings');
-  await flutter.evaluate(() => window.openrtcFlutterReject());
+  await flutter.evaluate(() => window.selfrtcFlutterReject());
   const jc = await until(() => jsCall(js), (c) => c?.status === 'ended', 'JS sees decline', 10000);
   console.log('decline both ways:', JSON.stringify({ flutterEnded: ended[0], js: jc }));
   await flutter.context().close();
@@ -451,18 +451,18 @@ test('group call: JS rings Flutter + JS, Flutter adds a third JS user, screen sh
   const [ann, ben, cat] = await Promise.all(['ann', 'ben', 'cat'].map((n) => openJsCalls(`${n}-${id}`)));
   for (const p of [ann, ben, cat]) await p.evaluate(fakeDisplayMedia);
 
-  await ann.evaluate(([a, b]) => window.openrtcClient.calls.invite({ to: [a, b], video: true }), [`fl-${id}`, `ben-${id}`]);
+  await ann.evaluate(([a, b]) => window.selfrtcClient.calls.invite({ to: [a, b], video: true }), [`fl-${id}`, `ben-${id}`]);
   await until(() => flutterCalls(flutter), (s) => s.calls[0]?.status === 'ringing' && s.calls[0]?.isGroup, 'Flutter rings (group)');
   await until(() => jsCall(ben), (c) => c?.status === 'ringing', 'ben rings');
-  await flutter.evaluate(() => window.openrtcFlutterAccept());
-  await ben.evaluate(() => window.openrtcClient.calls.active[0].accept());
+  await flutter.evaluate(() => window.selfrtcFlutterAccept());
+  await ben.evaluate(() => window.selfrtcClient.calls.active[0].accept());
   await until(() => flutterCalls(flutter), (s) => s.calls[0]?.status === 'active' && s.calls[0]?.room?.participants?.length === 2, 'Flutter sees ann + ben');
 
   // Flutter (a callee) rings cat into the call.
-  await flutter.evaluate((who) => window.openrtcFlutterAdd(who), `cat-${id}`);
+  await flutter.evaluate((who) => window.selfrtcFlutterAdd(who), `cat-${id}`);
   await until(() => flutterCalls(flutter), (s) => s.calls[0]?.callees?.some((c) => c.identity === `cat-${id}` && ['pending', 'ringing'].includes(c.state)), 'cat pending in Flutter call info');
   await until(() => jsCall(cat), (c) => c?.status === 'ringing', 'cat rings');
-  await cat.evaluate(() => window.openrtcClient.calls.active[0].accept());
+  await cat.evaluate(() => window.selfrtcClient.calls.active[0].accept());
   await until(() => flutterCalls(flutter), (s) => s.calls[0]?.room?.participants?.length === 3, 'Flutter sees 3 others');
   const fm = await until(() => flutterCallMedia(flutter), (m) => m.decodingVideo >= 3 && m.flowingAudio >= 3, 'Flutter receives 3 people');
 
@@ -476,7 +476,7 @@ test('group call: JS rings Flutter + JS, Flutter adds a third JS user, screen sh
   const fs = await until(() => flutterCallMedia(flutter), (m) => m.decodingVideo >= 4, 'Flutter decodes the screen');
 
   // Flutter shares → the JS UI spotlights it.
-  await flutter.evaluate(() => window.openrtcFlutterShareScreen(true));
+  await flutter.evaluate(() => window.selfrtcFlutterShareScreen(true));
   const shown = await until(
     () =>
       ann.evaluate(async () => {
@@ -489,12 +489,12 @@ test('group call: JS rings Flutter + JS, Flutter adds a third JS user, screen sh
     (r) => r.ok,
     'JS shows a shared screen',
   );
-  await flutter.evaluate(() => window.openrtcFlutterShareScreen(false));
+  await flutter.evaluate(() => window.selfrtcFlutterShareScreen(false));
   const local = await flutterCalls(flutter);
   assert.ok(!local.calls[0].room.local.tracks.some((t) => t.source === 'screen'), 'Flutter stopped sharing');
   console.log('group:', JSON.stringify({ flutterMedia: fm.decodingVideo, withScreen: fs.decodingVideo, annSees: shown.label }));
 
-  await flutter.evaluate(() => window.openrtcFlutterHangup());
-  for (const p of [ann, ben, cat]) await p.evaluate(() => window.openrtcClient.calls.active[0]?.hangup());
+  await flutter.evaluate(() => window.selfrtcFlutterHangup());
+  for (const p of [ann, ben, cat]) await p.evaluate(() => window.selfrtcClient.calls.active[0]?.hangup());
   for (const p of [flutter, ann, ben, cat]) await p.context().close();
 });

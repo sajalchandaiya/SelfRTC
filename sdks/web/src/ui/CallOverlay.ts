@@ -274,7 +274,7 @@ export function mountCallUI(calls: CallClient, opts: CallUIOptions = {}): () => 
     if (current && current.call.status !== 'ended' && call.direction === 'outgoing') void current.call.end();
     close();
     const root = el('div', 'ortc-overlay');
-    root.dataset.openrtcCall = call.id;
+    root.dataset.selfrtcCall = call.id;
     root.setAttribute('role', 'dialog');
     root.setAttribute('aria-modal', 'true');
     container.append(root);

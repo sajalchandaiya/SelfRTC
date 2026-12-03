@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { types } from 'mediasoup';
-import type { AccessTokenClaims, EventMap, EventName, KickReason, PeerInfo, TrackSource } from '@openrtc/protocol';
+import type { AccessTokenClaims, EventMap, EventName, KickReason, PeerInfo, TrackSource } from '@selfrtc/protocol';
 
 export interface PeerConnectionHandle {
   notify<E extends EventName>(event: E, data: EventMap[E]): void;

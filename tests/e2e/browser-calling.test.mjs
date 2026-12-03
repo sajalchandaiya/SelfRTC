@@ -14,7 +14,7 @@ let browser;
 
 before(async () => {
   if (!executablePath) return;
-  ctx = await startTestServer({ OPENRTC_DEV_MODE: 'true' });
+  ctx = await startTestServer({ SELFRTC_DEV_MODE: 'true' });
   browser = await launchBrowser(executablePath);
 });
 
@@ -28,7 +28,7 @@ async function signIn(me) {
   const page = await context.newPage();
   page.on('pageerror', (err) => console.error(`[${me}] page error:`, err.message));
   await page.goto(`${ctx.baseUrl}/call.html?me=${me}`);
-  await page.waitForFunction(() => window.openrtcClient?.calls.state === 'connected', null, { timeout: 15000 });
+  await page.waitForFunction(() => window.selfrtcClient?.calls.state === 'connected', null, { timeout: 15000 });
   return page;
 }
 
@@ -79,8 +79,8 @@ test('video call: ring → accept → two-way media → hang up', { skip }, asyn
 
   // Mute from the UI reaches the other side.
   await alice.click('.ortc-overlay [data-action="mic"]');
-  await bob.waitForFunction(() => [...window.openrtcClient.calls.active[0].room.participants.values()][0]?.tracks.size === 2 &&
-    [...[...window.openrtcClient.calls.active[0].room.participants.values()][0].tracks.values()].some((t) => t.kind === 'audio' && t.muted), null, { timeout: 5000 });
+  await bob.waitForFunction(() => [...window.selfrtcClient.calls.active[0].room.participants.values()][0]?.tracks.size === 2 &&
+    [...[...window.selfrtcClient.calls.active[0].room.participants.values()][0].tracks.values()].some((t) => t.kind === 'audio' && t.muted), null, { timeout: 5000 });
 
   await bob.click('.ortc-overlay [data-action="hangup"]');
   await alice.waitForFunction(() => document.querySelector('.ortc-overlay')?.innerText.includes('Call ended'), null, { timeout: 5000 });
@@ -122,7 +122,7 @@ test('voice call: audio only, both directions', { skip }, async () => {
   await hana.click('.ortc-overlay [data-action="accept"]');
   await waitForRemoteMedia(hana, { video: false });
   await waitForRemoteMedia(gus, { video: false });
-  const remoteVideo = await gus.evaluate(() => [...window.openrtcClient.calls.active[0].room.participants.values()][0].tracks.size);
+  const remoteVideo = await gus.evaluate(() => [...window.selfrtcClient.calls.active[0].room.participants.values()][0].tracks.size);
   assert.equal(remoteVideo, 1, 'only an audio track');
   await gus.click('.ortc-overlay [data-action="hangup"]');
   await hana.waitForSelector('.ortc-overlay', { state: 'detached', timeout: 5000 });

@@ -3,8 +3,8 @@ import { Room, type JoinRoomOptions } from './Room.js';
 import { createLocalTracks, createScreenTracks } from './tracks.js';
 import { mountCallUI, type CallUIOptions } from './ui/CallOverlay.js';
 
-export interface OpenRTCOptions {
-  /** Your OpenRTC server, e.g. "https://rtc.example.com". */
+export interface SelfRTCOptions {
+  /** Your SelfRTC server, e.g. "https://rtc.example.com". */
   serverUrl: string;
   /**
    * Returns a *session* token for the signed-in user (a token without a room, minted by your backend).
@@ -17,18 +17,18 @@ export interface OpenRTCOptions {
   notifications?: boolean;
   /**
    * Ring even when no tab is open, via standard Web Push (default true). Requires serving
-   * `@openrtc/client/openrtc-sw.js` from your site (default path "/openrtc-sw.js").
+   * `@selfrtc/client/selfrtc-sw.js` from your site (default path "/selfrtc-sw.js").
    */
   webPush?: boolean;
   serviceWorkerUrl?: string;
 }
 
 /** Entry point of the Web SDK. */
-export class OpenRTC {
+export class SelfRTC {
   /** Calling: `client.calls.invite(...)`, `client.calls.on('incoming', ...)`. */
   readonly calls: CallClient;
 
-  constructor(private readonly opts: OpenRTCOptions) {
+  constructor(private readonly opts: SelfRTCOptions) {
     if (!opts.serverUrl) throw new Error('serverUrl is required');
     this.calls = new CallClient(opts.serverUrl, opts.tokenProvider, {
       displayName: opts.displayName,

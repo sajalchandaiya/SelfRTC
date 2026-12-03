@@ -4,16 +4,16 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:openrtc_flutter/openrtc_flutter.dart';
+import 'package:selfrtc_flutter/selfrtc_flutter.dart';
 
 import 'dev_certs.dart';
 import 'e2e_hooks.dart';
 
-/// Example OpenRTC app.
+/// Example SelfRTC app.
 ///
 /// Normal mode: sign in with an identity (dev server tokens), call other identities, join rooms.
 /// Test/dev mode (web): `?server=http://host:port&token=<room token>&name=Alice&autojoin=1`
-/// joins the room directly and exposes `window.openrtcFlutter*` hooks for automation.
+/// joins the room directly and exposes `window.selfrtcFlutter*` hooks for automation.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   allowSelfSignedOnPrivateNetwork();
@@ -30,11 +30,11 @@ void main() {
     // Automation: sign in directly and expose call hooks.
     final server = q['server']!;
     final me = q['me']!;
-    runApp(OpenRTCCallOverlay(
+    runApp(SelfRTCCallOverlay(
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         home: FutureBuilder<void>(
-          future: OpenRTC.initialize(
+          future: SelfRTC.initialize(
             serverUrl: server,
             displayName: me,
             tokenProvider: () => fetchDevToken(server, me, name: me),
@@ -47,9 +47,9 @@ void main() {
     ));
     return;
   }
-  runApp(OpenRTCCallOverlay(
+  runApp(SelfRTCCallOverlay(
     child: MaterialApp(
-      title: 'OpenRTC calls',
+      title: 'SelfRTC calls',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
       home: const SignInScreen(),
@@ -57,7 +57,7 @@ void main() {
   ));
 }
 
-/// Dev-server token helper (`OPENRTC_DEV_MODE=true`). In production your backend mints tokens.
+/// Dev-server token helper (`SELFRTC_DEV_MODE=true`). In production your backend mints tokens.
 Future<String> fetchDevToken(String serverUrl, String identity, {String? room, String? name}) async {
   final base = serverUrl.replaceAll(RegExp(r'/+$'), '');
   final uri = Uri.parse('$base/dev/token').replace(queryParameters: {
@@ -94,7 +94,7 @@ class _AutoJoinScreenState extends State<AutoJoinScreen> {
 
   Future<void> _join() async {
     try {
-      final room = await OpenRTC.joinRoom(
+      final room = await SelfRTC.joinRoom(
         serverUrl: widget.serverUrl,
         token: widget.token,
         displayName: widget.name,
@@ -115,7 +115,7 @@ class _AutoJoinScreenState extends State<AutoJoinScreen> {
     if (_error != null) return Scaffold(body: Center(child: Text('Join failed: $_error')));
     if (room == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
     return Scaffold(
-      body: OpenRTCRoomView(
+      body: SelfRTCRoomView(
         room: room,
         title: room.name,
         onHangup: () async {
@@ -140,9 +140,9 @@ class _SignInScreenState extends State<SignInScreen> {
   final _server = TextEditingController(
       text: kIsWeb
           ? Uri.base.origin
-          // Prefill with `--dart-define=OPENRTC_SERVER=https://192.168.x.x:7880`.
-          : const String.fromEnvironment('OPENRTC_SERVER').isNotEmpty
-              ? const String.fromEnvironment('OPENRTC_SERVER')
+          // Prefill with `--dart-define=SELFRTC_SERVER=https://192.168.x.x:7880`.
+          : const String.fromEnvironment('SELFRTC_SERVER').isNotEmpty
+              ? const String.fromEnvironment('SELFRTC_SERVER')
               : (defaultTargetPlatform == TargetPlatform.android ? 'http://10.0.2.2:7880' : 'http://localhost:7880'));
   final _identity = TextEditingController(text: 'alice');
   bool _busy = false;
@@ -152,7 +152,7 @@ class _SignInScreenState extends State<SignInScreen> {
     final server = _server.text.trim();
     final identity = _identity.text.trim();
     try {
-      await OpenRTC.initialize(
+      await SelfRTC.initialize(
         serverUrl: server,
         displayName: identity,
         // Session token (no room claim). Replace with a call to your own backend.
@@ -172,7 +172,7 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('OpenRTC sign in')),
+      appBar: AppBar(title: const Text('SelfRTC sign in')),
       body: ListView(padding: const EdgeInsets.all(24), children: [
         TextField(controller: _server, decoration: const InputDecoration(labelText: 'Server URL')),
         const SizedBox(height: 12),
@@ -203,9 +203,9 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     // Optional: the overlay already shows the UI; this is just to illustrate the events.
-    _subs.add(OpenRTC.calls.onIncoming.listen((c) => _addLog('incoming from ${c.info.caller.displayName}')));
-    _subs.add(OpenRTC.calls.onConnected.listen((c) => _addLog('connected ${c.id}')));
-    _subs.add(OpenRTC.calls.onEnded.listen((c) => _addLog('ended ${c.id}: ${c.endReason}')));
+    _subs.add(SelfRTC.calls.onIncoming.listen((c) => _addLog('incoming from ${c.info.caller.displayName}')));
+    _subs.add(SelfRTC.calls.onConnected.listen((c) => _addLog('connected ${c.id}')));
+    _subs.add(SelfRTC.calls.onEnded.listen((c) => _addLog('ended ${c.id}: ${c.endReason}')));
   }
 
   @override
@@ -221,7 +221,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _call(bool video) async {
     final to = _callee.text.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
     try {
-      await OpenRTC.calls.invite(to: to, video: video);
+      await SelfRTC.calls.invite(to: to, video: video);
     } catch (e) {
       _addLog('invite failed: $e');
     }
@@ -230,11 +230,11 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _joinRoom() async {
     try {
       final token = await fetchDevToken(widget.serverUrl, widget.identity, room: _room.text.trim());
-      final room = await OpenRTC.joinRoom(token: token, audio: true, video: true);
+      final room = await SelfRTC.joinRoom(token: token, audio: true, video: true);
       if (!mounted) return;
       await Navigator.of(context).push(MaterialPageRoute(
         builder: (ctx) => Scaffold(
-          body: OpenRTCRoomView(
+          body: SelfRTCRoomView(
             room: room,
             title: room.name,
             onHangup: () async {
@@ -256,7 +256,7 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Text('Signed in as ${widget.identity}'),
         actions: [
           ValueListenableBuilder<SessionState>(
-            valueListenable: OpenRTC.sessionState,
+            valueListenable: SelfRTC.sessionState,
             builder: (_, s, __) => Padding(
               padding: const EdgeInsets.all(16),
               child: Icon(Icons.circle, size: 12, color: s == SessionState.connected ? Colors.green : Colors.orange),

@@ -1,23 +1,23 @@
-# openrtc_flutter
+# selfrtc_flutter
 
-Flutter SDK for OpenRTC: 1:1 and group calls with ringing, CallKit and Android full-screen
-incoming-call UI, push for killed apps, and multi-party rooms on the OpenRTC mediasoup SFU.
+Flutter SDK for SelfRTC: 1:1 and group calls with ringing, CallKit and Android full-screen
+incoming-call UI, push for killed apps, and multi-party rooms on the SelfRTC mediasoup SFU.
 Supports Android, iOS and web. Web has no push.
 
 ## Install
 
 ```yaml
 dependencies:
-  openrtc_flutter:
+  selfrtc_flutter:
     path: ../sdks/flutter   # or a git / hosted reference
 ```
 
 Then patch the native projects. The command is idempotent. Use `--dry-run` to see a diff
-first. Each file it changes is backed up once as `*.openrtc.bak`.
+first. Each file it changes is backed up once as `*.selfrtc.bak`.
 
 ```sh
-dart run openrtc_flutter:setup --dry-run
-dart run openrtc_flutter:setup [--aps-environment production]
+dart run selfrtc_flutter:setup --dry-run
+dart run selfrtc_flutter:setup [--aps-environment production]
 ```
 
 The command changes these files:
@@ -28,14 +28,14 @@ The command changes these files:
 - **iOS `AppDelegate.swift`:**
   - adds a PushKit and CallKit hook
   - VoIP push → CallKit
-  - VoIP token → OpenRTC
+  - VoIP token → SelfRTC
   - decline while killed → `POST /v1/calls/{id}/reject` with the push ticket
 - **Android `AndroidManifest.xml`:** media and network permissions, plus `showWhenLocked` and `turnScreenOn` on the launcher activity.
 - **Android build file:** checks that `minSdk` is at least 23.
 
 Push also needs:
 
-- Firebase options served by your OpenRTC server at `/v1/client-config`. The SDK initializes Firebase from this config, so `google-services.json` and `GoogleService-Info.plist` are not required.
+- Firebase options served by your SelfRTC server at `/v1/client-config`. The SDK initializes Firebase from this config, so `google-services.json` and `GoogleService-Info.plist` are not required.
 - APNs VoIP credentials on the server.
 
 ## Use
@@ -43,21 +43,21 @@ Push also needs:
 ```dart
 Future<void> main() async {
   // Also registers the FCM background handler (registerFirebaseBackgroundHandler: true).
-  await OpenRTC.initialize(
+  await SelfRTC.initialize(
     serverUrl: 'https://rtc.example.com',
-    tokenProvider: () => myBackend.fetchOpenRtcToken(), // session token (no room)
+    tokenProvider: () => myBackend.fetchSelfRtcToken(), // session token (no room)
     displayName: 'Alice',
   );
-  runApp(const OpenRTCCallOverlay(child: MyApp())); // rings + in-call UI on top of your app
+  runApp(const SelfRTCCallOverlay(child: MyApp())); // rings + in-call UI on top of your app
 }
 
 // Calls
-final call = await OpenRTC.calls.invite(to: ['bob'], video: true);
-OpenRTC.calls.onIncoming.listen((call) { /* overlay already shows it */ });
+final call = await SelfRTC.calls.invite(to: ['bob'], video: true);
+SelfRTC.calls.onIncoming.listen((call) { /* overlay already shows it */ });
 await call.accept(); await call.reject(); await call.cancel(); await call.hangup();
 
 // Group calls: ring several people, or add more once the call is going.
-final group = await OpenRTC.calls.invite(to: ['bob', 'carol'], video: true);
+final group = await SelfRTC.calls.invite(to: ['bob', 'carol'], video: true);
 await group.addParticipants(['dave']);
 group.addListener(() => print(group.ringingCallees)); // who's still ringing
 
@@ -65,11 +65,11 @@ group.addListener(() => print(group.ringingCallees)); // who's still ringing
 await call.room!.localParticipant.setScreenShareEnabled(true);
 
 // Rooms
-final room = await OpenRTC.joinRoom(token: roomToken, video: true);
+final room = await SelfRTC.joinRoom(token: roomToken, video: true);
 await room.localParticipant.setMicrophoneEnabled(false);
 await room.localParticipant.setCameraEnabled(true);
 await room.localParticipant.switchCamera();
-OpenRTCVideoView(someTrack); // or OpenRTCRoomView(room: room)
+SelfRTCVideoView(someTrack); // or SelfRTCRoomView(room: room)
 await room.leave();
 ```
 

@@ -9,16 +9,16 @@ import '../calls/call_manager.dart';
 import '../core/errors.dart';
 import '../core/protocol.dart';
 import '../core/permissions.dart';
-import '../openrtc.dart';
+import '../selfrtc.dart';
 import '../room/participant.dart';
 import '../room/room.dart';
 import '../room/tracks.dart';
 import 'video_view.dart';
 
 /// Wrap your app with this to get incoming / outgoing / in-call screens automatically:
-/// `runApp(OpenRTCCallOverlay(child: MyApp()))`. Works above or inside `MaterialApp`.
-class OpenRTCCallOverlay extends StatelessWidget {
-  const OpenRTCCallOverlay({super.key, required this.child, this.theme});
+/// `runApp(SelfRTCCallOverlay(child: MyApp()))`. Works above or inside `MaterialApp`.
+class SelfRTCCallOverlay extends StatelessWidget {
+  const SelfRTCCallOverlay({super.key, required this.child, this.theme});
 
   final Widget child;
 
@@ -30,7 +30,7 @@ class OpenRTCCallOverlay extends StatelessWidget {
     return Directionality(
       textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
       child: ValueListenableBuilder<CallManager?>(
-        valueListenable: OpenRTC.callManager,
+        valueListenable: SelfRTC.callManager,
         builder: (context, manager, _) {
           if (manager == null) return child;
           return ListenableBuilder(
@@ -41,7 +41,7 @@ class OpenRTCCallOverlay extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   child,
-                  if (call != null) Positioned.fill(child: _wrap(context, OpenRTCCallScreen(call: call, key: ValueKey(call.id)))),
+                  if (call != null) Positioned.fill(child: _wrap(context, SelfRTCCallScreen(call: call, key: ValueKey(call.id)))),
                 ],
               );
             },
@@ -62,8 +62,8 @@ class OpenRTCCallOverlay extends StatelessWidget {
 }
 
 /// Full-screen UI for one call (incoming, outgoing or in-call).
-class OpenRTCCallScreen extends StatelessWidget {
-  const OpenRTCCallScreen({super.key, required this.call});
+class SelfRTCCallScreen extends StatelessWidget {
+  const SelfRTCCallScreen({super.key, required this.call});
   final Call call;
 
   @override
@@ -109,14 +109,14 @@ class IncomingCallView extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 _RoundButton(
-                  key: const Key('openrtc-decline'),
+                  key: const Key('selfrtc-decline'),
                   icon: Icons.call_end,
                   color: Colors.red,
                   label: 'Decline',
                   onPressed: () => unawaited(call.reject()),
                 ),
                 _RoundButton(
-                  key: const Key('openrtc-accept'),
+                  key: const Key('selfrtc-accept'),
                   icon: call.video ? Icons.videocam : Icons.call,
                   color: Colors.green,
                   label: 'Accept',
@@ -146,7 +146,7 @@ class OutgoingCallView extends StatelessWidget {
             listenable: room,
             builder: (context, _) {
               final cam = room.localParticipant.findTrack(TrackSource.camera);
-              return cam == null ? const SizedBox() : Opacity(opacity: 0.5, child: OpenRTCVideoView(cam));
+              return cam == null ? const SizedBox() : Opacity(opacity: 0.5, child: SelfRTCVideoView(cam));
             },
           ),
         SafeArea(
@@ -163,7 +163,7 @@ class OutgoingCallView extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 48),
                 child: _RoundButton(
-                  key: const Key('openrtc-cancel'),
+                  key: const Key('selfrtc-cancel'),
                   icon: Icons.call_end,
                   color: Colors.red,
                   label: 'Cancel',
@@ -197,7 +197,7 @@ class _InCallViewState extends State<InCallView> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        OpenRTCRoomView(
+        SelfRTCRoomView(
           room: room,
           title: call.remoteDisplayName,
           startedAt: call.connectedAt,
@@ -267,7 +267,7 @@ class _AddPeopleSheetState extends State<AddPeopleSheet> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = e is OpenRTCException ? e.message : 'Could not add people.';
+          _error = e is SelfRTCException ? e.message : 'Could not add people.';
         });
       }
     }
@@ -312,7 +312,7 @@ class _AddPeopleSheetState extends State<AddPeopleSheet> {
                   const Text('They will get an incoming call and can join this call.', style: TextStyle(color: Colors.white60)),
                   const SizedBox(height: 14),
                   TextField(
-                    key: const Key('openrtc-add-input'),
+                    key: const Key('selfrtc-add-input'),
                     controller: _controller,
                     autofocus: true,
                     autocorrect: false,
@@ -339,7 +339,7 @@ class _AddPeopleSheetState extends State<AddPeopleSheet> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: TextButton(
-                        key: const Key('openrtc-add-submit'),
+                        key: const Key('selfrtc-add-submit'),
                         onPressed: _busy ? null : _submit,
                         style: TextButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white, padding: const EdgeInsets.all(14)),
                         child: Text(_busy ? 'Ringing…' : 'Ring'),
@@ -359,8 +359,8 @@ class _AddPeopleSheetState extends State<AddPeopleSheet> {
 /// Group grid + local preview + controls for a [Room]. Usable without the calling layer.
 ///
 /// When someone shares their screen it is shown large ("spotlight") with the participants in a strip.
-class OpenRTCRoomView extends StatelessWidget {
-  const OpenRTCRoomView({
+class SelfRTCRoomView extends StatelessWidget {
+  const SelfRTCRoomView({
     super.key,
     required this.room,
     this.onHangup,
@@ -456,7 +456,7 @@ class _SharingBanner extends StatelessWidget {
         const Text("You're sharing your screen", style: TextStyle(color: Colors.white)),
         const SizedBox(width: 8),
         TextButton(
-          key: const Key('openrtc-stop-share'),
+          key: const Key('selfrtc-stop-share'),
           onPressed: onStop,
           style: TextButton.styleFrom(
             backgroundColor: Colors.white,
@@ -489,7 +489,7 @@ class _ScreenSpotlight extends StatelessWidget {
         child: ColoredBox(
           color: Colors.black,
           child: Stack(fit: StackFit.expand, children: [
-            OpenRTCVideoView(presenter.screenTrack!, fit: RTCVideoViewObjectFit.RTCVideoViewObjectFitContain),
+            SelfRTCVideoView(presenter.screenTrack!, fit: RTCVideoViewObjectFit.RTCVideoViewObjectFitContain),
             Positioned(left: 10, bottom: 10, child: _Label(text: '${presenter.displayName} is presenting')),
           ]),
         ),
@@ -607,7 +607,7 @@ class ParticipantTile extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              if (showVideo) OpenRTCVideoView(cam) else Center(child: _Avatar(name: participant.displayName, size: 64)),
+              if (showVideo) SelfRTCVideoView(cam) else Center(child: _Avatar(name: participant.displayName, size: 64)),
               Positioned(
                 left: 6,
                 bottom: 6,
@@ -648,7 +648,7 @@ class _ControlsState extends State<_Controls> {
     try {
       await f();
     } catch (e) {
-      debugPrint('[openrtc] control failed: $e');
+      debugPrint('[selfrtc] control failed: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -661,7 +661,7 @@ class _ControlsState extends State<_Controls> {
     List<Widget> buttons(double size) => [
             _RoundButton(
               size: size,
-              key: const Key('openrtc-mic'),
+              key: const Key('selfrtc-mic'),
               icon: lp.isMicrophoneEnabled ? Icons.mic : Icons.mic_off,
               color: lp.isMicrophoneEnabled ? Colors.white24 : Colors.white,
               iconColor: lp.isMicrophoneEnabled ? Colors.white : Colors.black,
@@ -669,7 +669,7 @@ class _ControlsState extends State<_Controls> {
             ),
             _RoundButton(
               size: size,
-              key: const Key('openrtc-camera'),
+              key: const Key('selfrtc-camera'),
               icon: lp.isCameraEnabled ? Icons.videocam : Icons.videocam_off,
               color: lp.isCameraEnabled ? Colors.white24 : Colors.white,
               iconColor: lp.isCameraEnabled ? Colors.white : Colors.black,
@@ -678,7 +678,7 @@ class _ControlsState extends State<_Controls> {
             if (lp.findTrack(TrackSource.camera) != null)
               _RoundButton(
                 size: size,
-                key: const Key('openrtc-flip'),
+                key: const Key('selfrtc-flip'),
                 icon: Icons.cameraswitch,
                 color: Colors.white24,
                 onPressed: () => _run(lp.switchCamera),
@@ -686,16 +686,16 @@ class _ControlsState extends State<_Controls> {
             if (isMobile)
               _RoundButton(
                 size: size,
-                key: const Key('openrtc-speaker'),
-                icon: OpenRTCAudio.speakerOn ? Icons.volume_up : Icons.hearing,
-                color: OpenRTCAudio.speakerOn ? Colors.white : Colors.white24,
-                iconColor: OpenRTCAudio.speakerOn ? Colors.black : Colors.white,
-                onPressed: () => _run(() => OpenRTCAudio.setSpeakerphone(!OpenRTCAudio.speakerOn)),
+                key: const Key('selfrtc-speaker'),
+                icon: SelfRTCAudio.speakerOn ? Icons.volume_up : Icons.hearing,
+                color: SelfRTCAudio.speakerOn ? Colors.white : Colors.white24,
+                iconColor: SelfRTCAudio.speakerOn ? Colors.black : Colors.white,
+                onPressed: () => _run(() => SelfRTCAudio.setSpeakerphone(!SelfRTCAudio.speakerOn)),
               ),
             if (canShareScreen)
               _RoundButton(
                 size: size,
-                key: const Key('openrtc-screen'),
+                key: const Key('selfrtc-screen'),
                 icon: lp.isScreenShareEnabled ? Icons.stop_screen_share : Icons.screen_share,
                 color: lp.isScreenShareEnabled ? const Color(0xFF3B82F6) : Colors.white24,
                 onPressed: () => _run(() => lp.setScreenShareEnabled(!lp.isScreenShareEnabled)),
@@ -703,7 +703,7 @@ class _ControlsState extends State<_Controls> {
             if (widget.onAddPeople != null)
               _RoundButton(
                 size: size,
-                key: const Key('openrtc-add'),
+                key: const Key('selfrtc-add'),
                 icon: Icons.person_add_alt_1,
                 color: Colors.white24,
                 onPressed: widget.onAddPeople!,
@@ -711,7 +711,7 @@ class _ControlsState extends State<_Controls> {
             if (widget.onHangup != null)
               _RoundButton(
                 size: size,
-                key: const Key('openrtc-hangup'),
+                key: const Key('selfrtc-hangup'),
                 icon: Icons.call_end,
                 color: Colors.red,
                 onPressed: widget.onHangup!,

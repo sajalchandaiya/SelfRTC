@@ -1,4 +1,4 @@
-"""Python 3.7+ — standard library only.  Usage: python3 openrtc_token.py <identity> [name] [room]"""
+"""Python 3.7+ — standard library only.  Usage: python3 selfrtc_token.py <identity> [name] [room]"""
 import base64, hashlib, hmac, json, os, sys, time
 
 
@@ -6,7 +6,7 @@ def _b64url(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
 
 
-def openrtc_token(api_key, api_secret, identity, name=None, room=None, ttl_seconds=6 * 3600):
+def selfrtc_token(api_key, api_secret, identity, name=None, room=None, ttl_seconds=6 * 3600):
     """Signs an access token. Omit `room` for calling (session) tokens."""
     now = int(time.time())
     payload = {"iss": api_key, "sub": str(identity), "iat": now, "exp": now + ttl_seconds,
@@ -23,4 +23,4 @@ def openrtc_token(api_key, api_secret, identity, name=None, room=None, ttl_secon
 
 if __name__ == "__main__":
     args = sys.argv[1:] + [None] * 3
-    print(openrtc_token(os.environ["OPENRTC_API_KEY"], os.environ["OPENRTC_API_SECRET"], args[0] or "alice", args[1], args[2]))
+    print(selfrtc_token(os.environ["SELFRTC_API_KEY"], os.environ["SELFRTC_API_SECRET"], args[0] or "alice", args[1], args[2]))

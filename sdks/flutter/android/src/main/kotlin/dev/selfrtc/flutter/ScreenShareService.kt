@@ -1,4 +1,4 @@
-package dev.openrtc.flutter
+package dev.selfrtc.flutter
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -16,7 +16,7 @@ import android.os.IBinder
  */
 class ScreenShareService : Service() {
     companion object {
-        private const val CHANNEL_ID = "openrtc_screen_share"
+        private const val CHANNEL_ID = "selfrtc_screen_share"
         private const val NOTIFICATION_ID = 7421
         /** Called (main thread) once the service is in the foreground and capture may start. */
         var onStarted: (() -> Unit)? = null

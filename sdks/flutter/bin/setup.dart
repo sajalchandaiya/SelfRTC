@@ -1,19 +1,19 @@
-// `dart run openrtc_flutter:setup` — patches the host app's native iOS/Android project
+// `dart run selfrtc_flutter:setup` — patches the host app's native iOS/Android project
 // for calls + push (see IMPLEMENTATION_PLAN.md §5.4). Idempotent; `--dry-run` prints a diff;
-// every modified file is backed up once as `<file>.openrtc.bak`.
+// every modified file is backed up once as `<file>.selfrtc.bak`.
 import 'dart:io';
 
-import 'package:openrtc_flutter/src/setup/patches.dart';
+import 'package:selfrtc_flutter/src/setup/patches.dart';
 
 void main(List<String> args) {
   if (args.contains('-h') || args.contains('--help')) {
     stdout.writeln('''
-Usage: dart run openrtc_flutter:setup [options]
+Usage: dart run selfrtc_flutter:setup [options]
 
   --dry-run                 Show what would change (unified diff) without writing.
   --project <dir>           Flutter app root (default: current directory).
   --aps-environment <env>   development (default) or production.
-  --no-backup               Don't write <file>.openrtc.bak backups.
+  --no-backup               Don't write <file>.selfrtc.bak backups.
   --skip-ios / --skip-android
 ''');
     return;

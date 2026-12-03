@@ -5,14 +5,14 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 
 /**
  * Serves the browser build of the Web SDK, so plain HTML/JS sites can use it without a bundler:
- *   import { OpenRTC } from 'https://rtc.example.com/sdk/openrtc.js';
+ *   import { SelfRTC } from 'https://rtc.example.com/sdk/selfrtc.js';
  * Also serves the service worker for download (it must be copied to the site's own origin to work).
  * Always on (not only in dev mode), CORS-open: these are public, static files.
  */
 const FILES: Record<string, { file: string; type: string }> = {
-  '/sdk/openrtc.js': { file: 'browser/openrtc.js', type: 'text/javascript; charset=utf-8' },
-  '/sdk/openrtc.js.map': { file: 'browser/openrtc.js.map', type: 'application/json' },
-  '/sdk/openrtc-sw.js': { file: 'sw/openrtc-sw.js', type: 'text/javascript; charset=utf-8' },
+  '/sdk/selfrtc.js': { file: 'browser/selfrtc.js', type: 'text/javascript; charset=utf-8' },
+  '/sdk/selfrtc.js.map': { file: 'browser/selfrtc.js.map', type: 'application/json' },
+  '/sdk/selfrtc-sw.js': { file: 'sw/selfrtc-sw.js', type: 'text/javascript; charset=utf-8' },
 };
 
 export async function serveSdk(sdkDir: string, req: IncomingMessage, res: ServerResponse, pathname: string): Promise<boolean> {

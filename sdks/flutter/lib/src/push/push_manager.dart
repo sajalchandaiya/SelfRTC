@@ -34,7 +34,7 @@ FirebaseOptions? firebaseOptionsFor(ClientConfig config) {
   );
 }
 
-/// Initializes the default Firebase app from the OpenRTC client config, or reuses the
+/// Initializes the default Firebase app from the SelfRTC client config, or reuses the
 /// app's own default Firebase app. Returns false if push can't be used.
 Future<bool> ensureFirebase(ClientConfig? config) async {
   if (Firebase.apps.isNotEmpty) return true; // host app already initialized Firebase
@@ -45,18 +45,18 @@ Future<bool> ensureFirebase(ClientConfig? config) async {
     await Firebase.initializeApp(options: options);
     return true;
   } catch (e) {
-    debugPrint('[openrtc] Firebase init failed: $e');
+    debugPrint('[selfrtc] Firebase init failed: $e');
     return false;
   }
 }
 
-/// Top-level FCM background handler (registered automatically by `OpenRTC.initialize`).
-/// If your app has its own background handler, call [OpenRTC.handleFirebaseMessage] from it instead
+/// Top-level FCM background handler (registered automatically by `SelfRTC.initialize`).
+/// If your app has its own background handler, call [SelfRTC.handleFirebaseMessage] from it instead
 /// and pass `registerFirebaseBackgroundHandler: false`.
 @pragma('vm:entry-point')
-Future<void> openRtcFirebaseBackgroundHandler(RemoteMessage message) async {
+Future<void> selfRtcFirebaseBackgroundHandler(RemoteMessage message) async {
   WidgetsFlutterBinding.ensureInitialized();
-  await ensureFirebase(await OpenRTCStore.clientConfig());
+  await ensureFirebase(await SelfRTCStore.clientConfig());
   await handleCallPushData(message.data);
 }
 
@@ -96,7 +96,7 @@ class PushManager {
 
   Future<void> _setupFcm() async {
     final fm = FirebaseMessaging.instance;
-    if (registerBackgroundHandler) FirebaseMessaging.onBackgroundMessage(openRtcFirebaseBackgroundHandler);
+    if (registerBackgroundHandler) FirebaseMessaging.onBackgroundMessage(selfRtcFirebaseBackgroundHandler);
     try {
       if (_isIOS) {
         // On iOS calls ring through PushKit; FCM is only used for non-call notifications.
@@ -106,7 +106,7 @@ class PushManager {
       // ignore: deprecated_member_use
       pushToken = await fm.getToken();
     } catch (e) {
-      debugPrint('[openrtc] FCM token unavailable: $e');
+      debugPrint('[selfrtc] FCM token unavailable: $e');
     }
     // ignore: deprecated_member_use
     _subs.add(fm.onTokenRefresh.listen((t) {
@@ -134,7 +134,7 @@ class PushManager {
           await FlutterCallkitIncoming.requestFullIntentPermission();
         }
       } catch (e) {
-        debugPrint('[openrtc] notification permission request failed: $e');
+        debugPrint('[selfrtc] notification permission request failed: $e');
       }
     }
   }
@@ -144,7 +144,7 @@ class PushManager {
       final t = await FlutterCallkitIncoming.getDevicePushTokenVoIP();
       voipToken = (t is String && t.isNotEmpty) ? t : null;
     } catch (e) {
-      debugPrint('[openrtc] VoIP token unavailable: $e');
+      debugPrint('[selfrtc] VoIP token unavailable: $e');
     }
     final ui = nativeUi;
     if (ui != null && _voipSub == null) {
@@ -160,7 +160,7 @@ class PushManager {
     try {
       await session.request('device.update', {'pushToken': pushToken, 'voipToken': voipToken});
     } catch (e) {
-      debugPrint('[openrtc] device.update failed: $e');
+      debugPrint('[selfrtc] device.update failed: $e');
     }
   }
 

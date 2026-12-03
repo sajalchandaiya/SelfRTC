@@ -133,7 +133,7 @@ function ortcCase(nativeCaps, routerCaps, preferLocalCodecsOrder = false) {
 
 // ----------------------------------------------- real Chromium + real mediasoup
 function findChromium() {
-  if (process.env.OPENRTC_CHROMIUM_PATH) return process.env.OPENRTC_CHROMIUM_PATH;
+  if (process.env.SELFRTC_CHROMIUM_PATH) return process.env.SELFRTC_CHROMIUM_PATH;
   const cache = path.join(os.homedir(), process.platform === 'darwin' ? 'Library/Caches/ms-playwright' : '.cache/ms-playwright');
   for (const dir of readdirSync(cache).filter((d) => /^chromium-\d+$/.test(d)).sort().reverse()) {
     for (const c of [

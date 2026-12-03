@@ -4,20 +4,20 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import '../room/tracks.dart';
 
 /// Renders a local or remote video track.
-class OpenRTCVideoView extends StatefulWidget {
-  const OpenRTCVideoView(this.track, {super.key, this.fit = RTCVideoViewObjectFit.RTCVideoViewObjectFitCover, this.mirror});
+class SelfRTCVideoView extends StatefulWidget {
+  const SelfRTCVideoView(this.track, {super.key, this.fit = RTCVideoViewObjectFit.RTCVideoViewObjectFitCover, this.mirror});
 
-  final OpenRTCTrack track;
+  final SelfRTCTrack track;
   final RTCVideoViewObjectFit fit;
 
   /// Defaults to true for the local front camera.
   final bool? mirror;
 
   @override
-  State<OpenRTCVideoView> createState() => _OpenRTCVideoViewState();
+  State<SelfRTCVideoView> createState() => _SelfRTCVideoViewState();
 }
 
-class _OpenRTCVideoViewState extends State<OpenRTCVideoView> {
+class _SelfRTCVideoViewState extends State<SelfRTCVideoView> {
   final _renderer = RTCVideoRenderer();
   bool _ready = false;
 
@@ -42,7 +42,7 @@ class _OpenRTCVideoViewState extends State<OpenRTCVideoView> {
   }
 
   @override
-  void didUpdateWidget(OpenRTCVideoView old) {
+  void didUpdateWidget(SelfRTCVideoView old) {
     super.didUpdateWidget(old);
     if (old.track != widget.track) {
       old.track.revision.removeListener(_attach);

@@ -2,7 +2,7 @@
 
 **Goal:** A free, self-hostable alternative to Agora. A developer runs our server on their own machine (one `docker compose up`), installs our **Web SDK** (npm) and **Flutter SDK** (pub.dev), and adds 1:1 and group audio/video calling to their app.
 
-Working name used below: **`openrtc`** (placeholder — rename later).
+Project name: **SelfRTC** (`selfrtc`).
 
 ---
 
@@ -35,7 +35,7 @@ Writing an SFU (the server that routes media) from scratch is a multi-year effor
 | Recording (later phase) | mediasoup PlainTransport → FFmpeg/GStreamer |
 | Web SDK | TypeScript + `mediasoup-client`, published to npm |
 | Flutter SDK | Dart + `flutter_webrtc`, published to pub.dev (Android, iOS, Web, macOS, Windows) |
-| Push / native call UI | Built into the SDKs (see §5): FCM (Android + Web) via Firebase Admin on the server, APNs VoIP/PushKit direct from the server (iOS), CallKit / ConnectionService wrapped inside `openrtc_flutter` |
+| Push / native call UI | Built into the SDKs (see §5): FCM (Android + Web) via Firebase Admin on the server, APNs VoIP/PushKit direct from the server (iOS), CallKit / ConnectionService wrapped inside `selfrtc_flutter` |
 | Deployment | Docker image, docker compose, Helm chart |
 | License | Apache-2.0 (patent grant; all deps compatible: mediasoup ISC, flutter_webrtc MIT, coturn BSD) |
 
@@ -46,7 +46,7 @@ Writing an SFU (the server that routes media) from scratch is a multi-year effor
 ```
                 ┌──────────────── Customer's own infrastructure ────────────────┐
                 │                                                               │
- Customer app   │  ┌─────────────────────────── openrtc-server ───────────────┐ │
+ Customer app   │  ┌─────────────────────────── selfrtc-server ───────────────┐ │
  backend ───────┼─▶│ REST API  (create room, mint token*, kick, list, webhooks)│ │
  (mints tokens  │  │                                                          │ │
   with secret)  │  │ Signaling (WSS)  ──  Room Manager  ──  Call Manager      │ │
@@ -158,14 +158,14 @@ The protocol is versioned (`protocolVersion` in `join`) and documented in `/prot
 
 Same concepts and naming across Web and Flutter so docs apply to both.
 
-### 4.1 Web SDK (`@openrtc/client`)
+### 4.1 Web SDK (`@selfrtc/client`)
 ```ts
-import { OpenRTC } from '@openrtc/client';
+import { SelfRTC } from '@selfrtc/client';
 
-const client = new OpenRTC({ serverUrl: 'wss://rtc.example.com' });
+const client = new SelfRTC({ serverUrl: 'wss://rtc.example.com' });
 const room = await client.joinRoom({ token });
 
-const tracks = await OpenRTC.createLocalTracks({ audio: true, video: true });
+const tracks = await SelfRTC.createLocalTracks({ audio: true, video: true });
 await room.publish(tracks);
 
 room.on('trackSubscribed', (track, participant) => track.attach(videoElement));
@@ -178,17 +178,17 @@ await room.leave();
 client.calls.on('incoming', call => call.accept());   // or call.reject()
 const call = await client.calls.invite({ to: 'user_456', video: true });
 ```
-Internals: signaling client with request/response + auto-reconnect, `mediasoup-client` Device, device manager (switch camera/mic/speaker), stats/network-quality, typed events. Optional `@openrtc/react` hooks and prebuilt UI later.
+Internals: signaling client with request/response + auto-reconnect, `mediasoup-client` Device, device manager (switch camera/mic/speaker), stats/network-quality, typed events. Optional `@selfrtc/react` hooks and prebuilt UI later.
 
-### 4.2 Flutter SDK (`openrtc_flutter`)
+### 4.2 Flutter SDK (`selfrtc_flutter`)
 ```dart
-final client = OpenRTC(serverUrl: 'wss://rtc.example.com');
+final client = SelfRTC(serverUrl: 'wss://rtc.example.com');
 final room = await client.joinRoom(token: token);
 await room.localParticipant.setCameraEnabled(true);
 await room.localParticipant.setMicrophoneEnabled(true);
 
 room.events.on<TrackSubscribedEvent>((e) => setState(() => remoteTracks.add(e.track)));
-// Render with OpenRTCVideoView(track)
+// Render with SelfRTCVideoView(track)
 
 client.calls.onIncoming.listen((call) => call.accept());
 ```
@@ -211,7 +211,7 @@ Drop-in screens for Web (React + plain JS web component) and Flutter: incoming c
 
 **On the server (once per app):**
 ```bash
-openrtc app set-push \
+selfrtc app set-push \
   --firebase-service-account ./firebase-service-account.json \   # Android + Web push
   --firebase-client-config  ./firebase-client-config.json \      # apiKey, appId, projectId, senderId, vapidKey
   --apns-key ./AuthKey_ABC123.p8 --apns-key-id ABC123 \           # iOS VoIP push
@@ -221,27 +221,27 @@ openrtc app set-push \
 
 **In the Flutter app:**
 ```bash
-flutter pub add openrtc_flutter
-dart run openrtc_flutter:setup      # patches native iOS/Android project files (see §5.4)
+flutter pub add selfrtc_flutter
+dart run selfrtc_flutter:setup      # patches native iOS/Android project files (see §5.4)
 ```
 ```dart
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await OpenRTC.initialize(
+  await SelfRTC.initialize(
     serverUrl: 'https://rtc.acme.com',
-    tokenProvider: () => myBackend.fetchOpenRtcToken(),  // the developer's own login
+    tokenProvider: () => myBackend.fetchSelfRtcToken(),  // the developer's own login
   );
-  runApp(OpenRTCCallOverlay(child: MyApp()));            // shows incoming/ongoing call UI automatically
+  runApp(SelfRTCCallOverlay(child: MyApp()));            // shows incoming/ongoing call UI automatically
 }
 
 // Start a call anywhere:
-await OpenRTC.calls.invite(to: ['user_456'], video: true);
+await SelfRTC.calls.invite(to: ['user_456'], video: true);
 ```
 
 **In the web app:**
 ```ts
-await OpenRTC.initialize({ serverUrl, tokenProvider });   // also registers the bundled service worker
-// copy one file: node_modules/@openrtc/client/openrtc-sw.js → public/  (or our Vite/Next plugin does it)
+await SelfRTC.initialize({ serverUrl, tokenProvider });   // also registers the bundled service worker
+// copy one file: node_modules/@selfrtc/client/selfrtc-sw.js → public/  (or our Vite/Next plugin does it)
 ```
 
 That's it. Everything below is handled by the packages.
@@ -276,7 +276,7 @@ That's it. Everything below is handled by the packages.
 
 Developers can still listen to every event (`onIncoming`, `onAccepted`, `onMissed`, `onEnded`, …) and override any UI or behaviour — but nothing is required.
 
-### 5.4 `dart run openrtc_flutter:setup` — native config done for the developer
+### 5.4 `dart run selfrtc_flutter:setup` — native config done for the developer
 A Flutter plugin can declare Android manifest entries itself (they merge automatically), but it **cannot** change the host app's iOS `Info.plist`, entitlements or Xcode capabilities. So we ship a setup command that patches the project safely (idempotent, shows a diff, keeps a backup):
 
 **Android (mostly automatic via the plugin's own `AndroidManifest.xml`):**
@@ -292,13 +292,13 @@ A Flutter plugin can declare Android manifest entries itself (they merge automat
 
 **Web:** service worker file + Vite/Next.js/Webpack plugin to copy it, and a notification-permission prompt helper.
 
-### 5.5 Steps we can't automate (documented with screenshots, checked by `openrtc doctor`)
+### 5.5 Steps we can't automate (documented with screenshots, checked by `selfrtc doctor`)
 - Creating the Firebase project and downloading the service-account JSON + web VAPID key.
 - Creating the APNs Auth Key (`.p8`) in the Apple Developer portal and making sure the App ID has Push Notifications enabled (Xcode automatic signing usually handles the latter).
 - Google Play: declaring full-screen intent use (Android 14+ only grants it by default to calling/alarm apps — our SDK falls back to a heads-up notification if it's denied).
 - Testing on real devices (VoIP push doesn't work on the iOS simulator).
 
-`openrtc doctor --app <id>` sends a test push to a registered device and reports exactly which step is misconfigured.
+`selfrtc doctor --app <id>` sends a test push to a registered device and reports exactly which step is misconfigured.
 
 ### 5.6 Server-side push logic
 - `devices` table: `user_id, platform (android|ios|web), push_token, voip_token, app_version, last_seen`.
@@ -313,11 +313,11 @@ A Flutter plugin can declare Android manifest entries itself (they merge automat
 ## 6. Self-hosting experience
 
 ```bash
-git clone https://github.com/<org>/openrtc && cd openrtc
+git clone https://github.com/<org>/selfrtc && cd selfrtc
 cp .env.example .env          # set PUBLIC_IP / DOMAIN, generate API key/secret
-docker compose up -d          # openrtc-server + coturn + redis (+ caddy for TLS)
+docker compose up -d          # selfrtc-server + coturn + redis (+ caddy for TLS)
 ```
-- `openrtc-cli`: `create-app`, `create-token`, `list-rooms`, `doctor` (checks ports, public IP, TURN, TLS).
+- `selfrtc-cli`: `create-app`, `create-token`, `list-rooms`, `doctor` (checks ports, public IP, TURN, TLS).
 - Required ports documented: 443/tcp (WSS), 40000–49999/udp (media), 3478/udp+tcp & 5349/tcp (TURN).
 - Helm chart for Kubernetes (hostNetwork for media pods).
 - Minimal admin dashboard (later): apps & keys, live rooms, call history, metrics.
@@ -326,11 +326,11 @@ docker compose up -d          # openrtc-server + coturn + redis (+ caddy for TLS
 
 ## 7. Repository layout (monorepo)
 ```
-openrtc/
+selfrtc/
   server/                 Node/TS server (signaling, SFU, calls, REST)
-  sdks/web/               @openrtc/client
-  sdks/react/             @openrtc/react (later)
-  sdks/flutter/           openrtc_flutter
+  sdks/web/               @selfrtc/client
+  sdks/react/             @selfrtc/react (later)
+  sdks/flutter/           selfrtc_flutter
   server-sdks/            token helpers: node, python, go, php, dart
   protocol/               signaling protocol spec + JSON schemas (source of truth)
   deploy/                 docker-compose, Helm chart, coturn config, Caddyfile
@@ -351,9 +351,9 @@ Estimates assume ~3–4 engineers (1–2 backend/media, 1 web, 1 Flutter/mobile)
 | **0. Foundations** | Monorepo, CI, protocol v1 draft, mediasoup spike, coturn setup, auth/JWT | Spike: two browsers in a call through mediasoup | 2 wks |
 | **1. Core RTC (Web)** | Signaling server, rooms, publish/subscribe audio+video, mute, leave, Web SDK, token helper (Node), docker compose, web example | 1:1 and 6-person group call working between browsers, incl. through TURN-only networks | 4–6 wks |
 | **2. Flutter SDK** | Dart signaling client, mediasoup client logic, video renderer, device switching, Android + iOS + Web | Flutter ↔ Web and Flutter ↔ Flutter calls on real devices | 5–7 wks |
-| **3. Calling layer + zero-config notifications** | Call state machine, invite/ring/accept/reject/cancel/timeout/busy, device registry, push service (FCM, APNs VoIP, Web Push), credential upload (`openrtc app set-push`), SDK-side Firebase auto-init, CallKit + ConnectionService + full-screen notifications, missed-call & multi-device handling, permissions flow, `openrtc_flutter:setup` native patcher, web service worker, webhooks | A fresh Flutter app with only `initialize()` + `invite()` rings on a locked/killed iPhone and Android and connects; same for a closed web tab | 7–9 wks |
+| **3. Calling layer + zero-config notifications** | Call state machine, invite/ring/accept/reject/cancel/timeout/busy, device registry, push service (FCM, APNs VoIP, Web Push), credential upload (`selfrtc app set-push`), SDK-side Firebase auto-init, CallKit + ConnectionService + full-screen notifications, missed-call & multi-device handling, permissions flow, `selfrtc_flutter:setup` native patcher, web service worker, webhooks | A fresh Flutter app with only `initialize()` + `invite()` rings on a locked/killed iPhone and Android and connects; same for a closed web tab | 7–9 wks |
 | **4. Production hardening** | Reconnect + ICE restart, simulcast + layer switching, active speaker, network quality, stats, Prometheus metrics, Redis multi-node, load tests, security review | Defined load target met (e.g. 500 concurrent participants on one 8-core box); 30-min soak with network flapping | 5–6 wks |
-| **5. Prebuilt UI kits** | Flutter + Web incoming/outgoing/in-call screens, `OpenRTCCallOverlay`, PiP, audio routing UI, theming | Sample app with zero custom call UI passes the cross-platform test matrix | 3–4 wks |
+| **5. Prebuilt UI kits** | Flutter + Web incoming/outgoing/in-call screens, `SelfRTCCallOverlay`, PiP, audio routing UI, theming | Sample app with zero custom call UI passes the cross-platform test matrix | 3–4 wks |
 | **6. v1.0 release** | Docs site, quickstarts, examples, CLI `doctor` (network + push checks), Helm chart, screen share, data messages, semver + changelog | Public release on GitHub, npm, pub.dev | 3–4 wks |
 | **7. Post-1.0** | Recording, React hooks, admin dashboard, Huawei (HMS) push, more server-SDK languages, E2EE (insertable streams), SIP gateway, native iOS/Android SDKs | — | ongoing |
 
@@ -369,7 +369,7 @@ Estimates assume ~3–4 engineers (1–2 backend/media, 1 web, 1 Flutter/mobile)
 - **Load:** headless bot clients (mediasoup-client in Node or Pion bots) for N rooms × M participants; track CPU, memory and bitrate.
 - **Soak:** long-running calls (hours) for leaks.
 - **Push/incoming-call matrix:** app foreground / background / killed / phone locked / DND × Android (Pixel, Samsung, Xiaomi, Android 10–15) × iOS (16–18) × web (Chrome, Edge, Firefox, Safari); measure push-to-ring latency.
-- **Setup command:** run `openrtc_flutter:setup` against fresh `flutter create` apps (Kotlin/Java, Swift/ObjC, with flavors) in CI and build them.
+- **Setup command:** run `selfrtc_flutter:setup` against fresh `flutter create` apps (Kotlin/Java, Swift/ObjC, with flavors) in CI and build them.
 
 ---
 
@@ -378,7 +378,7 @@ Estimates assume ~3–4 engineers (1–2 backend/media, 1 web, 1 Flutter/mobile)
 |---|---|
 | Flutter mediasoup client logic is complex (SDP munging, platform quirks) | Spike in Phase 0; reuse/contribute to `mediasoup_client_flutter`; keep the signaling protocol simple |
 | iOS background incoming calls (PushKit rules are strict — must report to CallKit on every VoIP push) | Dedicated mobile engineer; follow Apple requirements from day one |
-| Self-hosters misconfigure networking (announced IP, UDP ports, TLS) → "no video" | `openrtc doctor`, clear docs, bundled coturn, TCP/TLS fallback |
+| Self-hosters misconfigure networking (announced IP, UDP ports, TLS) → "no video" | `selfrtc doctor`, clear docs, bundled coturn, TCP/TLS fallback |
 | Safari/iOS codec quirks (H.264 profiles) | Negotiate H.264 baseline/constrained, test on real devices |
 | Push edge cases differ by OEM (Xiaomi/Oppo/Samsung battery killers delay FCM), Android 14 full-screen-intent restrictions | High-priority data messages, fallback heartbeats, in-app guide to disable battery optimisation, heads-up fallback; device-farm testing (Firebase Test Lab / BrowserStack) |
 | Native project patching breaks on unusual app setups (flavors, custom AppDelegate, add-to-app) | Idempotent patcher with dry-run/diff, backup, clear manual-steps docs as fallback, `doctor` verification |

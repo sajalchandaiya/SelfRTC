@@ -1,9 +1,9 @@
-import { OpenRTC, icon, type Call, type CallEndedReason } from '@openrtc/client';
-import type { CallInfo } from '@openrtc/protocol';
+import { SelfRTC, icon, type Call, type CallEndedReason } from '@selfrtc/client';
+import type { CallInfo } from '@selfrtc/protocol';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const params = new URLSearchParams(location.search);
-let client: OpenRTC | undefined;
+let client: SelfRTC | undefined;
 let me = '';
 
 // Static icons
@@ -64,8 +64,8 @@ const ENDED: Partial<Record<CallEndedReason, string>> = {
 async function signIn(user: string) {
   me = user;
   localStorage.setItem('demo.me', user);
-  client = new OpenRTC({ serverUrl: location.origin, displayName: user, tokenProvider: () => sessionToken(user) });
-  (window as unknown as { openrtcClient: OpenRTC }).openrtcClient = client;
+  client = new SelfRTC({ serverUrl: location.origin, displayName: user, tokenProvider: () => sessionToken(user) });
+  (window as unknown as { selfrtcClient: SelfRTC }).selfrtcClient = client;
   client.mountCallUI();
 
   const pill = $('status');
@@ -197,7 +197,7 @@ const NOTIFY_TEXT: Record<string, string> = {
   'needs-permission': 'Allow notifications so calls can ring when your screen is locked or this tab is closed.',
   denied: 'Notifications are blocked for this site. Turn them on in your browser’s site settings to get calls in the background.',
   'needs-https': 'Background ringing isn’t available here (needs a trusted HTTPS address). Calls still ring while this page is open.',
-  'needs-home-screen': 'On iPhone/iPad: tap Share → “Add to Home Screen”, then open OpenRTC from your Home Screen to get call notifications.',
+  'needs-home-screen': 'On iPhone/iPad: tap Share → “Add to Home Screen”, then open SelfRTC from your Home Screen to get call notifications.',
   unsupported: 'This browser doesn’t support push notifications. Calls ring only while this page is open.',
 };
 
@@ -227,7 +227,7 @@ $('notify-btn').addEventListener('click', async () => {
 
 // ───────────────────────── auto sign-in
 
-// ?me=alice signs in directly. Opened from a call notification (?openrtcCall=…) or returning: sign back in.
+// ?me=alice signs in directly. Opened from a call notification (?selfrtcCall=…) or returning: sign back in.
 const autoUser = params.get('me') ?? localStorage.getItem('demo.me');
 if (autoUser) {
   $<HTMLInputElement>('me').value = autoUser;

@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import type { CallInfo, Platform } from '@openrtc/protocol';
+import type { CallInfo, Platform } from '@selfrtc/protocol';
 import type { PushConfig } from '../push/types.js';
 
 export interface DeviceRow {

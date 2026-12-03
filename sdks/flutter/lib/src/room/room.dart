@@ -114,7 +114,7 @@ class JoinRoomOptions {
   final bool simulcast;
 }
 
-/// A connected OpenRTC room (one mediasoup router on the server). Port of the Web SDK's Room.
+/// A connected SelfRTC room (one mediasoup router on the server). Port of the Web SDK's Room.
 class Room extends ChangeNotifier implements LocalParticipantDelegate {
   Room._(this._opts);
 
@@ -143,7 +143,7 @@ class Room extends ChangeNotifier implements LocalParticipantDelegate {
 
   Stream<RoomEvent> get events => _events.stream;
 
-  /// Joins a room. Prefer `OpenRTC.joinRoom()`.
+  /// Joins a room. Prefer `SelfRTC.joinRoom()`.
   static Future<Room> join(JoinRoomOptions opts) async {
     final room = Room._(opts);
     try {
@@ -194,7 +194,7 @@ class Room extends ChangeNotifier implements LocalParticipantDelegate {
 
     try {
       await _createRecvTransport();
-    } on OpenRTCException catch (e) {
+    } on SelfRTCException catch (e) {
       // Tokens without the subscribe grant can't receive; that's fine.
       if (e.code != 'forbidden') rethrow;
     }
@@ -353,7 +353,7 @@ class Room extends ChangeNotifier implements LocalParticipantDelegate {
       notifyListeners();
     } catch (e) {
       // The producer may have closed meanwhile; only surface unexpected errors.
-      if (state == RoomState.connected && !(e is OpenRTCException && e.code == 'not_found')) _emit(RoomErrorEvent(e));
+      if (state == RoomState.connected && !(e is SelfRTCException && e.code == 'not_found')) _emit(RoomErrorEvent(e));
     } finally {
       _subscribing.remove(producerId);
     }
@@ -363,7 +363,7 @@ class Room extends ChangeNotifier implements LocalParticipantDelegate {
     if (!kIsWeb && consumer.stream != null) return consumer.stream!;
     // Own stream per track: on web a renderer plays every audio track in its stream, so
     // video renderers must not get the audio track too.
-    final s = await createLocalMediaStream('openrtc-remote-${consumer.id}');
+    final s = await createLocalMediaStream('selfrtc-remote-${consumer.id}');
     await s.addTrack(consumer.track);
     return s;
   }

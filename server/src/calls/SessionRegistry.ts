@@ -1,4 +1,4 @@
-import type { SessionEventMap } from '@openrtc/protocol';
+import type { SessionEventMap } from '@selfrtc/protocol';
 
 export interface LiveSession {
   appKey: string;

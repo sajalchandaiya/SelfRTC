@@ -9,14 +9,14 @@ import type { PushConfig } from './push/types.js';
 import { mergeFirebaseClient, parseFirebaseWebConfig, parseGoogleServiceInfoPlist, parseGoogleServicesJson } from './push/firebaseFiles.js';
 
 const USAGE = `Usage:
-  openrtc create-app
-      Generate a new API key + secret. Add it to OPENRTC_API_KEYS as "key:secret".
+  selfrtc create-app
+      Generate a new API key + secret. Add it to SELFRTC_API_KEYS as "key:secret".
 
-  openrtc create-token --api-key <key> --api-secret <secret> [--room <room>] --identity <id> [--name <name>] [--ttl <seconds>] [--no-publish] [--no-subscribe]
+  selfrtc create-token --api-key <key> --api-secret <secret> [--room <room>] --identity <id> [--name <name>] [--ttl <seconds>] [--no-publish] [--no-subscribe]
       Mint an access token (for testing; normally your backend does this). Omit --room for a session (calling) token.
 
-  openrtc app set-push --api-key <key> [options]
-      Store push credentials for an app (in OPENRTC_DB_PATH, default ./data/openrtc.db). Options:
+  selfrtc app set-push --api-key <key> [options]
+      Store push credentials for an app (in SELFRTC_DB_PATH, default ./data/selfrtc.db). Options:
         --firebase-service-account <file.json>   Firebase Admin service account (sends Android + web pushes)
         --google-services <google-services.json> Android client config     [--android-package <name>]
         --google-service-info <GoogleService-Info.plist>  iOS client config
@@ -24,7 +24,7 @@ const USAGE = `Usage:
         --apns-key <AuthKey_XXXX.p8> --apns-key-id <id> --apns-team-id <id> --ios-bundle-id <id> [--apns-production]
                                                  iOS VoIP pushes (CallKit). Use --apns-production for App Store/TestFlight builds.
 
-  openrtc app show-push --api-key <key>
+  selfrtc app show-push --api-key <key>
       Show what is configured (secrets redacted).`;
 
 async function main(): Promise<void> {
@@ -33,7 +33,7 @@ async function main(): Promise<void> {
     case 'create-app': {
       const key = `API${randomBytes(6).toString('hex')}`;
       const secret = randomBytes(32).toString('base64url');
-      console.log(`API key:    ${key}\nAPI secret: ${secret}\n\nOPENRTC_API_KEYS=${key}:${secret}`);
+      console.log(`API key:    ${key}\nAPI secret: ${secret}\n\nSELFRTC_API_KEYS=${key}:${secret}`);
       return;
     }
     case 'create-token': {
@@ -86,7 +86,7 @@ async function main(): Promise<void> {
       });
       const apiKey = values['api-key'];
       if (!apiKey || (sub !== 'set-push' && sub !== 'show-push')) throw new Error(USAGE);
-      const store = new Store(process.env.OPENRTC_DB_PATH ?? path.resolve('data/openrtc.db'));
+      const store = new Store(process.env.SELFRTC_DB_PATH ?? path.resolve('data/selfrtc.db'));
       try {
         if (sub === 'show-push') {
           console.log(JSON.stringify(redact(store.getPushConfig(apiKey)), null, 2));

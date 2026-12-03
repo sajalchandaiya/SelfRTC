@@ -5,13 +5,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openrtc_flutter/src/mediasoup/h264.dart' as h264;
-import 'package:openrtc_flutter/src/mediasoup/ortc.dart' as ortc;
-import 'package:openrtc_flutter/src/mediasoup/sdp/common_utils.dart' as common;
-import 'package:openrtc_flutter/src/mediasoup/sdp/remote_media_section.dart';
-import 'package:openrtc_flutter/src/mediasoup/sdp/remote_sdp.dart';
-import 'package:openrtc_flutter/src/mediasoup/sdp/unified_plan_utils.dart' as unified;
-import 'package:openrtc_flutter/src/mediasoup/utils.dart';
+import 'package:selfrtc_flutter/src/mediasoup/h264.dart' as h264;
+import 'package:selfrtc_flutter/src/mediasoup/ortc.dart' as ortc;
+import 'package:selfrtc_flutter/src/mediasoup/sdp/common_utils.dart' as common;
+import 'package:selfrtc_flutter/src/mediasoup/sdp/remote_media_section.dart';
+import 'package:selfrtc_flutter/src/mediasoup/sdp/remote_sdp.dart';
+import 'package:selfrtc_flutter/src/mediasoup/sdp/unified_plan_utils.dart' as unified;
+import 'package:selfrtc_flutter/src/mediasoup/utils.dart';
 import 'package:sdp_transform/sdp_transform.dart' as sdp_transform;
 
 Map<String, dynamic> fixture(String name) =>

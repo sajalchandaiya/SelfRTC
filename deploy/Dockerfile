@@ -1,4 +1,4 @@
-# Build:  docker build -f deploy/Dockerfile -t openrtc/server .
+# Build:  docker build -f deploy/Dockerfile -t selfrtc/server .
 FROM node:22-bookworm-slim AS build
 # Toolchain in case mediasoup has no prebuilt worker for this platform and must compile it.
 RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip make g++ && rm -rf /var/lib/apt/lists/*
@@ -30,6 +30,6 @@ COPY --from=build /app/examples/web-basic/public examples/web-basic/public
 RUN mkdir -p /data && chown node:node /data
 USER node
 EXPOSE 7880/tcp 40000-49999/udp 40000-49999/tcp
-ENV OPENRTC_DB_PATH=/data/openrtc.db
+ENV SELFRTC_DB_PATH=/data/selfrtc.db
 VOLUME /data
 CMD ["node", "--disable-warning=ExperimentalWarning", "server/dist/index.js"]

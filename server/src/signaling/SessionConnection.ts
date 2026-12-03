@@ -7,7 +7,7 @@ import {
   type SessionEventMap,
   type SessionMethod,
   type SessionRequestMap,
-} from '@openrtc/protocol';
+} from '@selfrtc/protocol';
 import type { CallManager } from '../calls/CallManager.js';
 import type { LiveSession, SessionRegistry } from '../calls/SessionRegistry.js';
 import { createLogger } from '../logger.js';

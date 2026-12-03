@@ -32,7 +32,7 @@ class NoopNativeCallUi implements NativeCallUi {
   Future<Map<String, bool>> activeCalls() async => const {};
 }
 
-/// Calling API: `OpenRTC.calls`.
+/// Calling API: `SelfRTC.calls`.
 class CallManager extends ChangeNotifier implements CallActions {
   CallManager.internal({
     required this.session,
@@ -59,7 +59,7 @@ class CallManager extends ChangeNotifier implements CallActions {
   /// Call ids accepted from the native UI before the session knew about them.
   final Set<String> _pendingAccepts = {};
 
-  /// Incoming calls (also shown automatically by `OpenRTCCallOverlay`).
+  /// Incoming calls (also shown automatically by `SelfRTCCallOverlay`).
   Stream<Call> get onIncoming => _incoming.stream;
 
   /// Calls that ended (any reason; check `call.endReason`).
@@ -89,7 +89,7 @@ class CallManager extends ChangeNotifier implements CallActions {
 
   /// Starts a call. The caller joins the media room right away (so media is instant on answer).
   Future<Call> invite({required List<String> to, bool video = false, Map<String, String>? metadata}) async {
-    await OpenRTCPermissions.ensureMedia(video: video);
+    await SelfRTCPermissions.ensureMedia(video: video);
     final res = await session.request('call.invite', {
       'to': to,
       'video': video,
@@ -112,14 +112,14 @@ class CallManager extends ChangeNotifier implements CallActions {
     notifyListeners();
     final withVideo = video ?? call.video;
     try {
-      await OpenRTCPermissions.ensureMedia(video: withVideo);
+      await SelfRTCPermissions.ensureMedia(video: withVideo);
       final res = await session.request('call.accept', {'callId': call.id});
       call.info = CallInfo.fromJson((res['call'] as Map).cast<String, dynamic>());
       await _joinMedia(call, res['roomToken'] as String, video: withVideo, markActive: true);
     } catch (e) {
-      debugPrint('[openrtc] accept failed: $e');
-      await _finish(call, e is OpenRTCException && e.code == 'permission_denied' ? 'permission_denied' : 'failed');
-      if (e is! OpenRTCException || e.code != 'call_not_found') {
+      debugPrint('[selfrtc] accept failed: $e');
+      await _finish(call, e is SelfRTCException && e.code == 'permission_denied' ? 'permission_denied' : 'failed');
+      if (e is! SelfRTCException || e.code != 'call_not_found') {
         unawaited(session.request('call.hangup', {'callId': call.id}).then((_) {}, onError: (_) {}));
       }
       rethrow;
@@ -200,12 +200,12 @@ class CallManager extends ChangeNotifier implements CallActions {
           unawaited(session.request('call.hangup', {'callId': call.id}).then((_) {}, onError: (_) {}));
         }
       });
-      await OpenRTCAudio.setSpeakerphone(video);
+      await SelfRTCAudio.setSpeakerphone(video);
       if (markActive) _markActive(call);
       call.update();
       notifyListeners();
     } catch (e) {
-      debugPrint('[openrtc] joining call media failed: $e');
+      debugPrint('[selfrtc] joining call media failed: $e');
       if (!call.isEnded) {
         await _finish(call, 'failed');
         unawaited(session
@@ -339,7 +339,7 @@ class CallManager extends ChangeNotifier implements CallActions {
         }
       }
     } catch (e) {
-      debugPrint('[openrtc] native call reconciliation failed: $e');
+      debugPrint('[selfrtc] native call reconciliation failed: $e');
     }
   }
 

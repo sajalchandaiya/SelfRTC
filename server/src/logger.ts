@@ -1,7 +1,7 @@
 type Level = 'debug' | 'info' | 'warn' | 'error';
 const order: Record<Level, number> = { debug: 10, info: 20, warn: 30, error: 40 };
 
-let minLevel: Level = (process.env.OPENRTC_LOG_LEVEL as Level) in order ? (process.env.OPENRTC_LOG_LEVEL as Level) : 'info';
+let minLevel: Level = (process.env.SELFRTC_LOG_LEVEL as Level) in order ? (process.env.SELFRTC_LOG_LEVEL as Level) : 'info';
 
 export function setLogLevel(level: Level): void {
   minLevel = level;

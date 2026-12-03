@@ -18,6 +18,28 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
+      - name: Build the C# token example (shows compiler errors, if any)
+        run: dotnet build examples/backends/csharp/cli
       - run: npm ci
       - run: npx playwright-core install --with-deps chromium
       - run: npm run test:all
+
+  flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Flutter SDK — analyze + unit tests
+        working-directory: sdks/flutter
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+      - name: Example app — analyze
+        working-directory: examples/flutter_call_app
+        run: |
+          flutter pub get
+          flutter analyze

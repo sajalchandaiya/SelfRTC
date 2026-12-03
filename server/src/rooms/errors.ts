@@ -1,4 +1,4 @@
-import type { ErrorCode } from '@openrtc/protocol';
+import type { ErrorCode } from '@selfrtc/protocol';
 
 /** Error returned to the client as `{ ok: false, error: { code, message } }`. */
 export class RpcError extends Error {

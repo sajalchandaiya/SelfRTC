@@ -1,4 +1,4 @@
-import type { MediaKind, TrackSource } from '@openrtc/protocol';
+import type { MediaKind, TrackSource } from '@selfrtc/protocol';
 
 abstract class BaseTrack {
   private elements = new Set<HTMLMediaElement>();

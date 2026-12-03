@@ -1,4 +1,4 @@
-package dev.openrtc.flutter
+package dev.selfrtc.flutter
 
 import android.content.Context
 import android.content.Intent
@@ -9,14 +9,14 @@ import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
-/** Native helpers for openrtc_flutter (currently: the screen-share foreground service). */
-class OpenRTCPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
+/** Native helpers for selfrtc_flutter (currently: the screen-share foreground service). */
+class SelfRTCPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private lateinit var channel: MethodChannel
     private lateinit var context: Context
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
-        channel = MethodChannel(binding.binaryMessenger, "dev.openrtc.flutter/native")
+        channel = MethodChannel(binding.binaryMessenger, "dev.selfrtc.flutter/native")
         channel.setMethodCallHandler(this)
     }
 

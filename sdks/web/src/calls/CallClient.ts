@@ -1,6 +1,6 @@
-import { PROTOCOL_VERSION, type CallInfo, type ClientConfig, type EventFrame, type SessionEventMap, type RejectReason } from '@openrtc/protocol';
+import { PROTOCOL_VERSION, type CallInfo, type ClientConfig, type EventFrame, type SessionEventMap, type RejectReason } from '@selfrtc/protocol';
 import { Emitter } from '../Emitter.js';
-import { OpenRTCError } from '../errors.js';
+import { SelfRTCError } from '../errors.js';
 import { Room } from '../Room.js';
 import { SignalingClient } from '../SignalingClient.js';
 import { createLocalTracks } from '../tracks.js';
@@ -22,7 +22,7 @@ export interface InviteOptions {
   metadata?: Record<string, string>;
 }
 
-const DEVICE_ID_KEY = 'openrtc.deviceId';
+const DEVICE_ID_KEY = 'selfrtc.deviceId';
 
 function deviceId(): string {
   try {
@@ -56,20 +56,20 @@ export class CallClient extends Emitter<CallClientEvents> {
     private readonly opts: { displayName?: string; notifications?: boolean; webPush?: boolean; serviceWorkerUrl?: string },
   ) {
     super();
-    // Opened from a call notification (service worker): ?openrtcCall=<id>&openrtcAction=accept|show
+    // Opened from a call notification (service worker): ?selfrtcCall=<id>&selfrtcAction=accept|show
     if (typeof location !== 'undefined') {
       const url = new URL(location.href);
-      const callId = url.searchParams.get('openrtcCall');
+      const callId = url.searchParams.get('selfrtcCall');
       if (callId) {
-        this.deepLink = { callId, accept: url.searchParams.get('openrtcAction') === 'accept' };
-        url.searchParams.delete('openrtcCall');
-        url.searchParams.delete('openrtcAction');
+        this.deepLink = { callId, accept: url.searchParams.get('selfrtcAction') === 'accept' };
+        url.searchParams.delete('selfrtcCall');
+        url.searchParams.delete('selfrtcAction');
         history.replaceState(history.state, '', url.href);
       }
       // Decline tapped on a notification shown while this page was open.
       navigator.serviceWorker?.addEventListener('message', (e: MessageEvent) => {
-        const msg = e.data as { openrtc?: string; callId?: string } | undefined;
-        if (msg?.openrtc === 'decline' && msg.callId) void this.calls.get(msg.callId)?.reject();
+        const msg = e.data as { selfrtc?: string; callId?: string } | undefined;
+        if (msg?.selfrtc === 'decline' && msg.callId) void this.calls.get(msg.callId)?.reject();
       });
     }
   }
@@ -83,7 +83,7 @@ export class CallClient extends Emitter<CallClientEvents> {
   }
 
   async connect(): Promise<void> {
-    if (!this.tokenProvider) throw new Error('OpenRTC: pass tokenProvider to use calling');
+    if (!this.tokenProvider) throw new Error('SelfRTC: pass tokenProvider to use calling');
     this.wantConnected = true;
     if (this.opts.notifications && typeof Notification !== 'undefined' && Notification.permission === 'default') {
       void Notification.requestPermission().catch(() => {});
@@ -123,7 +123,7 @@ export class CallClient extends Emitter<CallClientEvents> {
     this.retry = 0;
     this.setState('connected');
     this.reconcile(hello.calls);
-    if (this.opts.webPush !== false) void this.setupWebPush().catch((err) => console.warn('[openrtc] web push unavailable:', err));
+    if (this.opts.webPush !== false) void this.setupWebPush().catch((err) => console.warn('[selfrtc] web push unavailable:', err));
   }
 
   /** Subscribes this browser to Web Push so calls ring even with no tab open. */
@@ -138,7 +138,7 @@ export class CallClient extends Emitter<CallClientEvents> {
     if (Notification.permission === 'default') await Notification.requestPermission();
     if (Notification.permission !== 'granted') return;
 
-    const swUrl = new URL(this.opts.serviceWorkerUrl ?? '/openrtc-sw.js', location.href);
+    const swUrl = new URL(this.opts.serviceWorkerUrl ?? '/selfrtc-sw.js', location.href);
     swUrl.searchParams.set('open', location.pathname);
     await navigator.serviceWorker.register(swUrl.href);
     const reg = await navigator.serviceWorker.ready;
@@ -182,7 +182,7 @@ export class CallClient extends Emitter<CallClientEvents> {
   }
 
   private request<M extends Parameters<SignalingClient['request']>[0]>(method: M, data: Parameters<SignalingClient['request']>[1] & object) {
-    if (!this.signaling) return Promise.reject(new OpenRTCError('connection_closed', 'not connected to the call service'));
+    if (!this.signaling) return Promise.reject(new SelfRTCError('connection_closed', 'not connected to the call service'));
     return this.signaling.request(method, data as never);
   }
 
@@ -348,7 +348,7 @@ export class CallClient extends Emitter<CallClientEvents> {
     if (!this.opts.notifications || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
     if (typeof document !== 'undefined' && !document.hidden) return;
     const title = `Incoming ${call.video ? 'video' : 'voice'} call`;
-    const tag = `openrtc-call-${call.id}`;
+    const tag = `selfrtc-call-${call.id}`;
     const body = `${call.info.caller.displayName} is calling`;
     const viaPage = () => {
       try {

@@ -3,8 +3,8 @@
 Add **1:1 calls, group calls and screen sharing** with the drop-in call UI to any web app. The pattern is the same everywhere:
 
 1. **Your backend** has an endpoint that returns a token for the logged-in user. See the [backend guide](backend.md) for Python, Ruby, PHP, Go, Java, .NET and Node.
-2. **Your web app** creates **one** `OpenRTC` client after login, calls `mountCallUI()` and `connect()`, and starts calls from your own buttons with `client.calls.invite(...)`.
-3. **Optional:** to ring users whose tab is closed, serve the service worker at `/openrtc-sw.js`.
+2. **Your web app** creates **one** `SelfRTC` client after login, calls `mountCallUI()` and `connect()`, and starts calls from your own buttons with `client.calls.invite(...)`.
+3. **Optional:** to ring users whose tab is closed, serve the service worker at `/selfrtc-sw.js`.
 
 | Stack | Tested by us |
 |---|---|
@@ -15,30 +15,30 @@ Add **1:1 calls, group calls and screen sharing** with the drop-in call UI to an
 | [Angular](#angular) | ⚠️ same SDK calls; not build-tested yet |
 | [Svelte / SvelteKit](#svelte--sveltekit) | ⚠️ same SDK calls; not build-tested yet |
 
-> Throughout this guide, `https://rtc.example.com` is **your** SelfRTC server, and `/api/openrtc-token` is **your** backend endpoint returning `{ "token": "..." }`.
+> Throughout this guide, `https://rtc.example.com` is **your** SelfRTC server, and `/api/selfrtc-token` is **your** backend endpoint returning `{ "token": "..." }`.
 
 ---
 
 ## Install
 
-**Plain HTML:** nothing to install. Your SelfRTC server serves the SDK at `https://rtc.example.com/sdk/openrtc.js`.
+**Plain HTML:** nothing to install. Your SelfRTC server serves the SDK at `https://rtc.example.com/sdk/selfrtc.js`.
 
 **npm-based apps** (React, Next, Vue, Angular, Svelte). The packages aren't on npm yet, so build them from the repo once:
 
 ```bash
 git clone https://github.com/sajalchandaiya/SelfRTC.git && cd SelfRTC
 npm ci && npm run build
-npm pack -w protocol -w sdks/web       # → openrtc-protocol-0.1.0.tgz + openrtc-client-0.1.0.tgz
+npm pack -w protocol -w sdks/web       # → selfrtc-protocol-0.1.0.tgz + selfrtc-client-0.1.0.tgz
 
 # in your app (commit the two .tgz files, e.g. in ./vendor, so CI installs work too)
-npm install ./vendor/openrtc-protocol-0.1.0.tgz ./vendor/openrtc-client-0.1.0.tgz
+npm install ./vendor/selfrtc-protocol-0.1.0.tgz ./vendor/selfrtc-client-0.1.0.tgz
 ```
 
-**Service worker** (rings when no tab of your site is open). Put it at your site root, so that it is served at `/openrtc-sw.js`:
+**Service worker** (rings when no tab of your site is open). Put it at your site root, so that it is served at `/selfrtc-sw.js`:
 
 ```bash
-cp node_modules/@openrtc/client/sw/openrtc-sw.js public/        # Vite, Next.js, CRA, Nuxt, SvelteKit (static/)
-# or download it: curl -o public/openrtc-sw.js https://rtc.example.com/sdk/openrtc-sw.js
+cp node_modules/@selfrtc/client/sw/selfrtc-sw.js public/        # Vite, Next.js, CRA, Nuxt, SvelteKit (static/)
+# or download it: curl -o public/selfrtc-sw.js https://rtc.example.com/sdk/selfrtc-sw.js
 ```
 
 Without the service worker, calls still ring while a tab is open, through the open connection and a system notification.
@@ -50,7 +50,7 @@ Without the service worker, calls still ring while a tab is open, through the op
 This is a complete page: it signs in, connects, and places calls from your own form. The full file is in [`examples/plain-html/index.html`](../../examples/plain-html/index.html). It runs with the Python backend in [`examples/backends/python/app.py`](../../examples/backends/python/app.py), which uses only the standard library:
 
 ```bash
-OPENRTC_URL=https://rtc.example.com OPENRTC_API_KEY=... OPENRTC_API_SECRET=... python3 examples/backends/python/app.py
+SELFRTC_URL=https://rtc.example.com SELFRTC_API_KEY=... SELFRTC_API_SECRET=... python3 examples/backends/python/app.py
 # open http://localhost:8000/?me=alice and http://localhost:8000/?me=bob, then call one from the other
 ```
 
@@ -58,12 +58,12 @@ The important part:
 
 ```html
 <script type="module">
-  import { OpenRTC } from 'https://rtc.example.com/sdk/openrtc.js'; // served by your SelfRTC server
+  import { SelfRTC } from 'https://rtc.example.com/sdk/selfrtc.js'; // served by your SelfRTC server
 
-  const client = new OpenRTC({
+  const client = new SelfRTC({
     serverUrl: 'https://rtc.example.com',
     displayName: 'Alice',
-    tokenProvider: async () => (await (await fetch('/api/openrtc-token')).json()).token,
+    tokenProvider: async () => (await (await fetch('/api/selfrtc-token')).json()).token,
   });
   client.mountCallUI();      // incoming / outgoing / in-call / group / screen-share screens
   await client.connect();    // online: can receive and place calls
@@ -84,20 +84,20 @@ Create one client for the logged-in user, share it through context, and use a `C
 ```tsx
 // src/useSelfRTC.tsx: one call client for the logged-in user, shared through React context.
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { OpenRTC } from '@openrtc/client';
+import { SelfRTC } from '@selfrtc/client';
 
-const CallContext = createContext<OpenRTC | null>(null);
+const CallContext = createContext<SelfRTC | null>(null);
 
 export function CallProvider({ user, children }: { user: { id: string; name: string } | null; children: ReactNode }) {
-  const [client, setClient] = useState<OpenRTC | null>(null);
+  const [client, setClient] = useState<SelfRTC | null>(null);
 
   useEffect(() => {
     if (!user) return; // logged out: no calls
-    const c = new OpenRTC({
+    const c = new SelfRTC({
       serverUrl: import.meta.env.VITE_SELFRTC_URL, // e.g. https://rtc.example.com
       displayName: user.name,
       // Your backend endpoint (see docs/guides/backend.md). Cookies/session identify the user.
-      tokenProvider: async () => (await (await fetch('/api/openrtc-token', { credentials: 'include' })).json()).token,
+      tokenProvider: async () => (await (await fetch('/api/selfrtc-token', { credentials: 'include' })).json()).token,
     });
     const unmountUI = c.mountCallUI(); // incoming / outgoing / in-call / group / screen-share screens
     c.connect().catch((e) => console.error('SelfRTC connect failed', e));
@@ -154,29 +154,29 @@ Three files are needed:
 - a client provider that loads the SDK in the browser only.
 
 ```ts
-// lib/openrtc-token.ts: server-only. Signs SelfRTC access tokens (HS256 JWT), no dependencies.
+// lib/selfrtc-token.ts: server-only. Signs SelfRTC access tokens (HS256 JWT), no dependencies.
 import 'server-only';
 import { createHmac } from 'node:crypto';
 
 const b64url = (v: unknown) => Buffer.from(typeof v === 'string' ? v : JSON.stringify(v)).toString('base64url');
 
-export function openrtcToken(identity: string, name?: string, room?: string, ttlSeconds = 6 * 3600) {
+export function selfrtcToken(identity: string, name?: string, room?: string, ttlSeconds = 6 * 3600) {
   const now = Math.floor(Date.now() / 1000);
   const payload: Record<string, unknown> = {
-    iss: process.env.OPENRTC_API_KEY, sub: identity, iat: now, exp: now + ttlSeconds,
+    iss: process.env.SELFRTC_API_KEY, sub: identity, iat: now, exp: now + ttlSeconds,
     grants: { publish: true, subscribe: true },
   };
   if (name) payload.name = name;
   if (room) payload.room = room; // omit for calling (session) tokens
   const unsigned = `${b64url({ alg: 'HS256', typ: 'JWT' })}.${b64url(payload)}`;
-  return `${unsigned}.${createHmac('sha256', process.env.OPENRTC_API_SECRET!).update(unsigned).digest('base64url')}`;
+  return `${unsigned}.${createHmac('sha256', process.env.SELFRTC_API_SECRET!).update(unsigned).digest('base64url')}`;
 }
 ```
 
 ```ts
-// app/api/openrtc-token/route.ts: GET /api/openrtc-token → { token }
+// app/api/selfrtc-token/route.ts: GET /api/selfrtc-token → { token }
 import { NextResponse } from 'next/server';
-import { openrtcToken } from '@/lib/openrtc-token';
+import { selfrtcToken } from '@/lib/selfrtc-token';
 
 async function getCurrentUser(): Promise<{ id: string; name: string } | null> {
   // Replace with your auth: NextAuth `auth()`, Clerk `currentUser()`, Supabase, your session cookie…
@@ -186,7 +186,7 @@ async function getCurrentUser(): Promise<{ id: string; name: string } | null> {
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
-  return NextResponse.json({ token: openrtcToken(user.id, user.name) });
+  return NextResponse.json({ token: selfrtcToken(user.id, user.name) });
 }
 ```
 
@@ -194,26 +194,26 @@ export async function GET() {
 // components/CallProvider.tsx
 'use client';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import type { OpenRTC } from '@openrtc/client';
+import type { SelfRTC } from '@selfrtc/client';
 
-const CallContext = createContext<OpenRTC | null>(null);
+const CallContext = createContext<SelfRTC | null>(null);
 export const useCalls = () => useContext(CallContext);
 
 export function CallProvider({ user, children }: { user: { id: string; name: string } | null; children: ReactNode }) {
-  const [client, setClient] = useState<OpenRTC | null>(null);
+  const [client, setClient] = useState<SelfRTC | null>(null);
 
   useEffect(() => {
     if (!user) return;
-    let c: OpenRTC | undefined;
+    let c: SelfRTC | undefined;
     let unmountUI = () => {};
     let cancelled = false;
     // Load the SDK in the browser only (it uses WebRTC / DOM APIs).
-    import('@openrtc/client').then(({ OpenRTC }) => {
+    import('@selfrtc/client').then(({ SelfRTC }) => {
       if (cancelled) return;
-      c = new OpenRTC({
+      c = new SelfRTC({
         serverUrl: process.env.NEXT_PUBLIC_SELFRTC_URL!, // e.g. https://rtc.example.com
         displayName: user.name,
-        tokenProvider: async () => (await (await fetch('/api/openrtc-token')).json()).token,
+        tokenProvider: async () => (await (await fetch('/api/selfrtc-token')).json()).token,
       });
       unmountUI = c.mountCallUI();
       c.connect().catch((e) => console.error('SelfRTC connect failed', e));
@@ -264,11 +264,11 @@ export default function Page() {
 
 ```ini
 NEXT_PUBLIC_SELFRTC_URL=https://rtc.example.com
-OPENRTC_API_KEY=APIxxxxxxxx              # server-only (no NEXT_PUBLIC_ prefix!)
-OPENRTC_API_SECRET=your-32+-char-secret  # server-only
+SELFRTC_API_KEY=APIxxxxxxxx              # server-only (no NEXT_PUBLIC_ prefix!)
+SELFRTC_API_SECRET=your-32+-char-secret  # server-only
 ```
 
-Copy `openrtc-sw.js` into `public/`. On the **Pages Router**, use the same `CallProvider` in `_app.tsx` and put the token endpoint in `pages/api/openrtc-token.ts`.
+Copy `selfrtc-sw.js` into `public/`. On the **Pages Router**, use the same `CallProvider` in `_app.tsx` and put the token endpoint in `pages/api/selfrtc-token.ts`.
 
 ---
 
@@ -277,22 +277,22 @@ Copy `openrtc-sw.js` into `public/`. On the **Pages Router**, use the same `Call
 ```ts
 // src/useSelfRTC.ts: one call client for the logged-in user (call once, in App.vue).
 import { onBeforeUnmount, provide, inject, shallowRef, watch, type Ref, type ShallowRef } from 'vue';
-import { OpenRTC } from '@openrtc/client';
+import { SelfRTC } from '@selfrtc/client';
 
 const KEY = Symbol('selfrtc');
 
 export function provideCalls(user: Ref<{ id: string; name: string } | null>) {
-  const client = shallowRef<OpenRTC | null>(null);
+  const client = shallowRef<SelfRTC | null>(null);
   let unmountUI = () => {};
   const stop = () => { unmountUI(); client.value?.disconnect(); client.value = null; };
 
   watch(() => user.value?.id, () => {
     stop();
     if (!user.value) return;
-    const c = new OpenRTC({
+    const c = new SelfRTC({
       serverUrl: import.meta.env.VITE_SELFRTC_URL, // e.g. https://rtc.example.com
       displayName: user.value.name,
-      tokenProvider: async () => (await (await fetch('/api/openrtc-token', { credentials: 'include' })).json()).token,
+      tokenProvider: async () => (await (await fetch('/api/selfrtc-token', { credentials: 'include' })).json()).token,
     });
     unmountUI = c.mountCallUI();
     c.connect().catch((e) => console.error('SelfRTC connect failed', e));
@@ -304,7 +304,7 @@ export function provideCalls(user: Ref<{ id: string; name: string } | null>) {
   return client;
 }
 
-export const useCalls = () => inject<ShallowRef<OpenRTC | null>>(KEY)!;
+export const useCalls = () => inject<ShallowRef<SelfRTC | null>>(KEY)!;
 ```
 
 ```vue
@@ -349,21 +349,21 @@ provideCalls(user);
 ```ts
 // call.service.ts
 import { Injectable, OnDestroy, signal } from '@angular/core';
-import { OpenRTC } from '@openrtc/client';
+import { SelfRTC } from '@selfrtc/client';
 import { environment } from '../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class CallService implements OnDestroy {
-  readonly client = signal<OpenRTC | null>(null);
+  readonly client = signal<SelfRTC | null>(null);
   private unmountUI = () => {};
 
   /** Call after login. */
   start(user: { id: string; name: string }) {
     this.stop();
-    const c = new OpenRTC({
+    const c = new SelfRTC({
       serverUrl: environment.selfrtcUrl, // https://rtc.example.com
       displayName: user.name,
-      tokenProvider: async () => (await (await fetch('/api/openrtc-token', { credentials: 'include' })).json()).token,
+      tokenProvider: async () => (await (await fetch('/api/selfrtc-token', { credentials: 'include' })).json()).token,
     });
     this.unmountUI = c.mountCallUI();
     c.connect().catch((e) => console.error('SelfRTC connect failed', e));
@@ -387,7 +387,7 @@ export class CallService implements OnDestroy {
 // in a component template:  <button (click)="calls.call('bob')">📹 Video call</button>
 ```
 
-To serve the service worker at the root, add `{ "glob": "openrtc-sw.js", "input": "node_modules/@openrtc/client/sw", "output": "/" }` to `assets` in `angular.json`.
+To serve the service worker at the root, add `{ "glob": "selfrtc-sw.js", "input": "node_modules/@selfrtc/client/sw", "output": "/" }` to `assets` in `angular.json`.
 
 ---
 
@@ -400,21 +400,21 @@ To serve the service worker at the root, add `{ "glob": "openrtc-sw.js", "input"
 <script lang="ts">
   import { onMount, setContext } from 'svelte';
   import { writable } from 'svelte/store';
-  import type { OpenRTC } from '@openrtc/client';
+  import type { SelfRTC } from '@selfrtc/client';
 
   export let user: { id: string; name: string };
-  const client = writable<OpenRTC | null>(null);
+  const client = writable<SelfRTC | null>(null);
   setContext('selfrtc', client);
 
   onMount(() => {
-    let c: OpenRTC | undefined;
+    let c: SelfRTC | undefined;
     let unmountUI = () => {};
     // Browser only (SvelteKit renders on the server first).
-    import('@openrtc/client').then(({ OpenRTC }) => {
-      c = new OpenRTC({
+    import('@selfrtc/client').then(({ SelfRTC }) => {
+      c = new SelfRTC({
         serverUrl: import.meta.env.VITE_SELFRTC_URL,
         displayName: user.name,
-        tokenProvider: async () => (await (await fetch('/api/openrtc-token')).json()).token,
+        tokenProvider: async () => (await (await fetch('/api/selfrtc-token')).json()).token,
       });
       unmountUI = c.mountCallUI();
       c.connect();
@@ -428,7 +428,7 @@ To serve the service worker at the root, add `{ "glob": "openrtc-sw.js", "input"
 <!-- anywhere:  const client = getContext('selfrtc');  <button on:click={() => $client?.calls.invite({ to: 'bob', video: true })}>Call</button> -->
 ```
 
-Put the service worker in `static/openrtc-sw.js`.
+Put the service worker in `static/selfrtc-sw.js`.
 
 ---
 
@@ -464,8 +464,8 @@ await call.hangup();
 | Symptom | Fix |
 |---|---|
 | `getUserMedia` fails / no camera prompt | Pages must be served over **HTTPS** (or `localhost`). |
-| Connects locally but calls have no video in production | Set `OPENRTC_ANNOUNCED_ADDRESS` to the server's public IP, open UDP 40000–49999, and add TURN. See the [deploy guide](../../README.md#-deploy-on-your-own-server). |
-| `401` from the server | The token was signed with a different secret than `OPENRTC_API_KEYS`, or it expired. Make sure `tokenProvider` fetches a **fresh** token each time. |
+| Connects locally but calls have no video in production | Set `SELFRTC_ANNOUNCED_ADDRESS` to the server's public IP, open UDP 40000–49999, and add TURN. See the [deploy guide](../../README.md#-deploy-on-your-own-server). |
+| `401` from the server | The token was signed with a different secret than `SELFRTC_API_KEYS`, or it expired. Make sure `tokenProvider` fetches a **fresh** token each time. |
 | Two call screens appear / double ringing | You created two clients. Create exactly **one** per logged-in user, and `disconnect()` it on logout or unmount. |
 | `window is not defined` (SSR) | Import the SDK in the browser only: `useEffect`, `onMount`, or `import()` in a client component. |
-| No ringing with the tab closed | Serve `/openrtc-sw.js` from your site's origin over HTTPS with a trusted certificate. |
+| No ringing with the tab closed | Serve `/selfrtc-sw.js` from your site's origin over HTTPS with a trusted certificate. |

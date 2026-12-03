@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!--
   SelfRTC: plain HTML/JS example. No npm, no bundler, no framework.
-  The SDK is loaded straight from your SelfRTC server (GET <server>/sdk/openrtc.js).
-  Your backend provides GET /api/openrtc-token → { "token": "...", "serverUrl": "https://rtc.example.com" }.
+  The SDK is loaded straight from your SelfRTC server (GET <server>/sdk/selfrtc.js).
+  Your backend provides GET /api/selfrtc-token → { "token": "...", "serverUrl": "https://rtc.example.com" }.
   See examples/backends/python/app.py for a backend that serves this page and that endpoint.
 -->
 <html lang="en">
@@ -40,16 +40,16 @@
 
     // 1) Ask YOUR backend for a token (it signs it with the API secret; the secret never reaches the browser).
     const getToken = async () => {
-      const r = await fetch(`/api/openrtc-token?user=${encodeURIComponent(me)}`);
+      const r = await fetch(`/api/selfrtc-token?user=${encodeURIComponent(me)}`);
       if (!r.ok) throw new Error(`token endpoint: ${r.status}`);
       return r.json(); // { token, serverUrl }
     };
     const { serverUrl } = await getToken();
 
     // 2) Load the SDK from your SelfRTC server. No install needed.
-    const { OpenRTC } = await import(`${serverUrl}/sdk/openrtc.js`);
+    const { SelfRTC } = await import(`${serverUrl}/sdk/selfrtc.js`);
 
-    const client = new OpenRTC({
+    const client = new SelfRTC({
       serverUrl,
       displayName: me,
       tokenProvider: async () => (await getToken()).token,

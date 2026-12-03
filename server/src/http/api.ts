@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { ClientConfig } from '@openrtc/protocol';
+import type { ClientConfig } from '@selfrtc/protocol';
 import type { CallManager } from '../calls/CallManager.js';
 import type { ServerConfig } from '../config.js';
 import { AuthError, verifyAccessToken, verifyCallTicket } from '../auth/tokens.js';

@@ -6,9 +6,9 @@ import {
   type Method,
   type RequestMap,
   type ServerFrame,
-} from '@openrtc/protocol';
+} from '@selfrtc/protocol';
 import { Emitter } from './Emitter.js';
-import { OpenRTCError } from './errors.js';
+import { SelfRTCError } from './errors.js';
 
 const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -44,13 +44,13 @@ export class SignalingClient extends Emitter<SignalingEvents> {
     this.ws = ws;
     await new Promise<void>((resolve, reject) => {
       ws.onopen = () => resolve();
-      ws.onerror = () => reject(new OpenRTCError('connection_failed', `cannot connect to ${serverUrl}`));
-      ws.onclose = (ev) => reject(new OpenRTCError('connection_failed', ev.reason || `connection closed (${ev.code})`));
+      ws.onerror = () => reject(new SelfRTCError('connection_failed', `cannot connect to ${serverUrl}`));
+      ws.onclose = (ev) => reject(new SelfRTCError('connection_failed', ev.reason || `connection closed (${ev.code})`));
     });
     ws.onerror = null;
     ws.onmessage = (ev) => this.onMessage(ev.data);
     ws.onclose = (ev) => {
-      this.failAll(new OpenRTCError('connection_closed', ev.reason || 'connection closed'));
+      this.failAll(new SelfRTCError('connection_closed', ev.reason || 'connection closed'));
       this.emit('close', ev.code, ev.reason);
     };
   }
@@ -58,13 +58,13 @@ export class SignalingClient extends Emitter<SignalingEvents> {
   request<M extends Method>(method: M, data: RequestMap[M]['req']): Promise<RequestMap[M]['res']> {
     const ws = this.ws;
     if (!ws || ws.readyState !== WebSocket.OPEN) {
-      return Promise.reject(new OpenRTCError('connection_closed', 'not connected'));
+      return Promise.reject(new SelfRTCError('connection_closed', 'not connected'));
     }
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
-        reject(new OpenRTCError('timeout', `${method} timed out`));
+        reject(new SelfRTCError('timeout', `${method} timed out`));
       }, REQUEST_TIMEOUT_MS);
       this.pending.set(id, { resolve: resolve as (d: unknown) => void, reject, timer });
       ws.send(JSON.stringify({ id, method, data }));
@@ -72,7 +72,7 @@ export class SignalingClient extends Emitter<SignalingEvents> {
   }
 
   close(): void {
-    this.failAll(new OpenRTCError('connection_closed', 'closed by client'));
+    this.failAll(new SelfRTCError('connection_closed', 'closed by client'));
     this.ws?.close(1000);
     this.ws = undefined;
   }
@@ -94,7 +94,7 @@ export class SignalingClient extends Emitter<SignalingEvents> {
     this.pending.delete(frame.id);
     clearTimeout(p.timer);
     if (frame.ok) p.resolve(frame.data);
-    else p.reject(new OpenRTCError(frame.error.code, frame.error.message));
+    else p.reject(new SelfRTCError(frame.error.code, frame.error.message));
   }
 
   private failAll(err: Error): void {

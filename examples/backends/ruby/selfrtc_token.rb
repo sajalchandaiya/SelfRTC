@@ -1,9 +1,9 @@
-# Ruby 2.6+ — standard library only.  Usage: ruby openrtc_token.rb <identity> [name] [room]
+# Ruby 2.6+ — standard library only.  Usage: ruby selfrtc_token.rb <identity> [name] [room]
 require 'openssl'
 require 'base64'
 require 'json'
 
-module OpenRTC
+module SelfRTC
   # Signs an access token. Omit `room` for calling (session) tokens.
   def self.token(api_key:, api_secret:, identity:, name: nil, room: nil, ttl_seconds: 6 * 3600)
     now = Time.now.to_i
@@ -19,6 +19,6 @@ end
 
 if $PROGRAM_NAME == __FILE__
   identity, name, room = ARGV
-  puts OpenRTC.token(api_key: ENV.fetch('OPENRTC_API_KEY'), api_secret: ENV.fetch('OPENRTC_API_SECRET'),
+  puts SelfRTC.token(api_key: ENV.fetch('SELFRTC_API_KEY'), api_secret: ENV.fetch('SELFRTC_API_SECRET'),
                      identity: identity || 'alice', name: name, room: room)
 end

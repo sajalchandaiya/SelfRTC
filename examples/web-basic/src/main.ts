@@ -1,4 +1,4 @@
-import { OpenRTC, type Room, type RemoteParticipant, type RemoteTrack } from '@openrtc/client';
+import { SelfRTC, type Room, type RemoteParticipant, type RemoteTrack } from '@selfrtc/client';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const form = $<HTMLFormElement>('join-form');
@@ -16,7 +16,7 @@ const params = new URLSearchParams(location.search);
 if (params.get('room')) $<HTMLInputElement>('room').value = params.get('room')!;
 if (params.get('name')) $<HTMLInputElement>('name').value = params.get('name')!;
 
-const client = new OpenRTC({ serverUrl: location.origin });
+const client = new SelfRTC({ serverUrl: location.origin });
 let room: Room | undefined;
 
 function setStatus(text: string) {
@@ -52,7 +52,7 @@ async function join(roomName: string, name: string, withVideo: boolean) {
   const { token } = await res.json();
 
   room = await client.joinRoom({ token, displayName: name });
-  (window as unknown as { openrtcRoom: Room }).openrtcRoom = room;
+  (window as unknown as { selfrtcRoom: Room }).selfrtcRoom = room;
 
   room.on('participantJoined', (p) => {
     tileFor(p.peerId, p.displayName);
@@ -102,7 +102,7 @@ async function join(roomName: string, name: string, withVideo: boolean) {
 
   for (const p of room.participants.values()) tileFor(p.peerId, p.displayName);
 
-  const tracks = await OpenRTC.createLocalTracks({ audio: true, video: withVideo });
+  const tracks = await SelfRTC.createLocalTracks({ audio: true, video: withVideo });
   const me = tileFor(room.localParticipant.peerId, `${name} (you)`);
   for (const t of tracks) if (t.kind === 'video') t.attach(me.querySelector('video')!);
   await room.publish(tracks);

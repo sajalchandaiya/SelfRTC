@@ -27,18 +27,18 @@ String _platformName() {
   };
 }
 
-/// Entry point of the OpenRTC Flutter SDK.
+/// Entry point of the SelfRTC Flutter SDK.
 ///
 /// ```dart
-/// await OpenRTC.initialize(serverUrl: 'https://rtc.acme.com', tokenProvider: backend.fetchToken);
-/// runApp(OpenRTCCallOverlay(child: MyApp()));
-/// final call = await OpenRTC.calls.invite(to: ['bob'], video: true);
+/// await SelfRTC.initialize(serverUrl: 'https://rtc.acme.com', tokenProvider: backend.fetchToken);
+/// runApp(SelfRTCCallOverlay(child: MyApp()));
+/// final call = await SelfRTC.calls.invite(to: ['bob'], video: true);
 /// ```
-abstract final class OpenRTC {
+abstract final class SelfRTC {
   static _Client? _client;
   static final ValueNotifier<CallManager?> _callManager = ValueNotifier(null);
 
-  /// The current [CallManager] (null until [initialize]); used by `OpenRTCCallOverlay`.
+  /// The current [CallManager] (null until [initialize]); used by `SelfRTCCallOverlay`.
   static ValueListenable<CallManager?> get callManager => _callManager;
 
   static bool get isInitialized => _client != null;
@@ -49,7 +49,7 @@ abstract final class OpenRTC {
   /// Calling API (invite / incoming / accept / …). Requires [initialize].
   static CallManager get calls {
     final c = _client;
-    if (c == null) throw OpenRTCException('not_initialized', 'call OpenRTC.initialize() first');
+    if (c == null) throw SelfRTCException('not_initialized', 'call SelfRTC.initialize() first');
     return c.calls;
   }
 
@@ -91,7 +91,7 @@ abstract final class OpenRTC {
     bool simulcast = true,
   }) {
     final url = serverUrl ?? _client?.serverUrl;
-    if (url == null) throw OpenRTCException('not_initialized', 'pass serverUrl or call OpenRTC.initialize() first');
+    if (url == null) throw SelfRTCException('not_initialized', 'pass serverUrl or call SelfRTC.initialize() first');
     return Room.join(JoinRoomOptions(
       serverUrl: url,
       token: token,
@@ -117,10 +117,10 @@ abstract final class OpenRTC {
   }
 
   /// For apps that register their own FCM background handler: forward messages here.
-  /// Returns true if it was an OpenRTC call push (and was handled).
+  /// Returns true if it was an SelfRTC call push (and was handled).
   @pragma('vm:entry-point')
   static Future<bool> handleFirebaseMessage(RemoteMessage message) async {
-    await ensureFirebase(await OpenRTCStore.clientConfig());
+    await ensureFirebase(await SelfRTCStore.clientConfig());
     return handleCallPushData(message.data);
   }
 }
@@ -152,7 +152,7 @@ class _Client with WidgetsBindingObserver {
 
   Future<Map<String, dynamic>> _hello() async => {
         'protocolVersion': protocolVersion,
-        'deviceId': _deviceId ??= await OpenRTCStore.deviceId(),
+        'deviceId': _deviceId ??= await SelfRTCStore.deviceId(),
         'platform': _platformName(),
         if (displayName != null) 'displayName': displayName,
         if (push.pushToken != null) 'pushToken': push.pushToken,
@@ -160,14 +160,14 @@ class _Client with WidgetsBindingObserver {
       };
 
   Future<void> start() async {
-    await OpenRTCStore.saveServerUrl(serverUrl);
-    _deviceId = await OpenRTCStore.deviceId();
-    config = await OpenRTCStore.clientConfig();
+    await SelfRTCStore.saveServerUrl(serverUrl);
+    _deviceId = await SelfRTCStore.deviceId();
+    config = await SelfRTCStore.clientConfig();
     nativeUi?.attach(calls);
     try {
       await push.init(config);
     } catch (e) {
-      debugPrint('[openrtc] push init failed: $e');
+      debugPrint('[selfrtc] push init failed: $e');
     }
     WidgetsBinding.instance.addObserver(this);
     _helloSub = session.onHello.listen((_) {
@@ -185,16 +185,16 @@ class _Client with WidgetsBindingObserver {
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 10));
       if (res.statusCode != 200) {
-        debugPrint('[openrtc] client-config HTTP ${res.statusCode}');
+        debugPrint('[selfrtc] client-config HTTP ${res.statusCode}');
         return;
       }
       final cfg = ClientConfig.fromJson((jsonDecode(res.body) as Map).cast<String, dynamic>());
       _configFetched = true;
       config = cfg;
-      await OpenRTCStore.saveClientConfig(cfg);
+      await SelfRTCStore.saveClientConfig(cfg);
       await push.onClientConfig(cfg);
     } catch (e) {
-      debugPrint('[openrtc] client-config fetch failed: $e');
+      debugPrint('[selfrtc] client-config fetch failed: $e');
     }
   }
 

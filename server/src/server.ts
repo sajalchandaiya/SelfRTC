@@ -3,7 +3,7 @@ import https from 'node:https';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { WebSocketServer, type WebSocket } from 'ws';
-import { CloseCode } from '@openrtc/protocol';
+import { CloseCode } from '@selfrtc/protocol';
 import type { ServerConfig } from './config.js';
 import { AuthError, createAccessToken, verifyAccessToken } from './auth/tokens.js';
 import { WorkerPool } from './media/WorkerPool.js';

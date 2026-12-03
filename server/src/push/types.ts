@@ -1,6 +1,6 @@
-import type { ClientConfig } from '@openrtc/protocol';
+import type { ClientConfig } from '@selfrtc/protocol';
 
-/** Per-app push credentials, set with `openrtc app set-push`. Secrets never leave the server. */
+/** Per-app push credentials, set with `selfrtc app set-push`. Secrets never leave the server. */
 export interface PushConfig {
   fcm?: {
     /** Contents of the Firebase service-account JSON. */

@@ -10,7 +10,7 @@ import {
   type RoomMethod as Method,
   type RequestMap,
   type TrackSource,
-} from '@openrtc/protocol';
+} from '@selfrtc/protocol';
 import type { ServerConfig } from '../config.js';
 import { buildIceServers } from '../auth/turn.js';
 import { createLogger } from '../logger.js';

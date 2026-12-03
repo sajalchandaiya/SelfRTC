@@ -130,7 +130,7 @@ test('tokens without publish grant cannot create a send transport', async () => 
 });
 
 test('TURN credentials are issued when configured', async () => {
-  const turnCtx = await startTestServer({ OPENRTC_TURN_URLS: 'turn:turn.example.com:3478', OPENRTC_TURN_SECRET: 's3cret' });
+  const turnCtx = await startTestServer({ SELFRTC_TURN_URLS: 'turn:turn.example.com:3478', SELFRTC_TURN_SECRET: 's3cret' });
   try {
     const c = await TestClient.connect(turnCtx.wsUrl, await token('dave', 'room-turn'));
     const caps = (await c.call('getRouterRtpCapabilities')).routerRtpCapabilities;

@@ -1,4 +1,4 @@
-import type { CallPushPayload } from '@openrtc/protocol';
+import type { CallPushPayload } from '@selfrtc/protocol';
 import { createLogger } from '../logger.js';
 import type { DeviceRow, Store } from '../store/Store.js';
 import { ApnsProvider } from './ApnsProvider.js';

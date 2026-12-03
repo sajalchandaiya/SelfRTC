@@ -7,9 +7,9 @@ import {
   type PeerInfo,
   type ProducerInfo,
   type TransportInfo,
-} from '@openrtc/protocol';
+} from '@selfrtc/protocol';
 import { Emitter } from './Emitter.js';
-import { OpenRTCError } from './errors.js';
+import { SelfRTCError } from './errors.js';
 import { LocalParticipant, RemoteParticipant } from './Participant.js';
 import { SignalingClient } from './SignalingClient.js';
 import { RemoteTrack, type LocalTrack } from './tracks.js';
@@ -72,7 +72,7 @@ export class Room extends Emitter<RoomEvents> {
   private bufferedEvents: EventFrame[] | null = [];
   private subscribing = new Set<string>();
 
-  /** Use `OpenRTC.joinRoom()` instead of calling this directly. */
+  /** Use `SelfRTC.joinRoom()` instead of calling this directly. */
   static async join(serverUrl: string, opts: JoinRoomOptions): Promise<Room> {
     const room = new Room();
     try {
@@ -115,7 +115,7 @@ export class Room extends Emitter<RoomEvents> {
 
     await this.createRecvTransport().catch((err: unknown) => {
       // Tokens without the subscribe grant can't receive; that's fine.
-      if (!(err instanceof OpenRTCError && err.code === 'forbidden')) throw err;
+      if (!(err instanceof SelfRTCError && err.code === 'forbidden')) throw err;
     });
 
     for (const peer of joined.peers) this.addParticipant(peer);
@@ -207,7 +207,7 @@ export class Room extends Emitter<RoomEvents> {
       this.emit('trackSubscribed', track, participant);
     } catch (err) {
       // The producer may have closed meanwhile; only surface unexpected errors.
-      if (this.state === 'connected' && !(err instanceof OpenRTCError && err.code === 'not_found')) this.emit('error', err as Error);
+      if (this.state === 'connected' && !(err instanceof SelfRTCError && err.code === 'not_found')) this.emit('error', err as Error);
     } finally {
       this.subscribing.delete(info.producerId);
     }

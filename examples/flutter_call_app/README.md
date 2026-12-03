@@ -1,13 +1,13 @@
 # flutter_call_app
 
-Example app for `openrtc_flutter`. It supports 1:1 calls and rooms, and gets its tokens from
-the server's dev endpoint (`/dev/token`, which requires `OPENRTC_DEV_MODE=true`).
+Example app for `selfrtc_flutter`. It supports 1:1 calls and rooms, and gets its tokens from
+the server's dev endpoint (`/dev/token`, which requires `SELFRTC_DEV_MODE=true`).
 
 ```sh
 flutter run -d chrome   # or an Android/iOS device
 ```
 
-The native projects were already patched with `dart run openrtc_flutter:setup`.
+The native projects were already patched with `dart run selfrtc_flutter:setup`.
 
 ## End-to-end test
 

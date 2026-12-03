@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import type { IceServer } from '@openrtc/protocol';
+import type { IceServer } from '@selfrtc/protocol';
 import type { ServerConfig } from '../config.js';
 
 /**

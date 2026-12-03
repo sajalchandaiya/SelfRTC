@@ -1,7 +1,7 @@
 {
-  "name": "@openrtc/protocol",
+  "name": "@selfrtc/protocol",
   "version": "0.1.0",
-  "description": "OpenRTC signaling protocol types (source of truth for server and SDKs)",
+  "description": "SelfRTC signaling protocol types (source of truth for server and SDKs)",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
