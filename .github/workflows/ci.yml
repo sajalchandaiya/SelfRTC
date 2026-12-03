@@ -43,3 +43,28 @@ jobs:
         run: |
           flutter pub get
           flutter analyze --no-fatal-infos
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the image (deploy/Dockerfile)
+        run: docker build -f deploy/Dockerfile -t selfrtc/server:ci .
+      - name: Run it like a user would
+        run: |
+          docker run -d --name selfrtc --network host \
+            -e SELFRTC_API_KEYS=ci-key:ci-secret-ci-secret-ci-secret-ci-secret \
+            -e SELFRTC_ANNOUNCED_ADDRESS=127.0.0.1 \
+            selfrtc/server:ci
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:7880/healthz && break; sleep 1; done
+      - name: End-to-end smoke test against the container
+        run: node scripts/smoke-test.mjs http://127.0.0.1:7880 ci-key ci-secret-ci-secret-ci-secret-ci-secret
+      - name: Container logs
+        if: always()
+        run: docker logs selfrtc
+      - name: docker compose file is valid
+        working-directory: deploy
+        run: cp .env.example .env && docker compose config -q

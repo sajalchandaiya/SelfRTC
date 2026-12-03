@@ -231,8 +231,7 @@ docker compose up -d
 
 Docker uses host networking because WebRTC needs the real public IP and thousands of UDP ports.
 
-> [!WARNING]
-> The Docker files are written but **not yet tested**. The test suite runs on plain Node.js. Please open an issue if anything breaks.
+CI builds this image on every push, runs it, and checks it with the smoke test below. The full compose stack, including coturn on a real public IP, has not been tried on a VPS yet. Please open an issue if anything breaks.
 
 ### Option B: plain Node.js with systemd
 
@@ -264,6 +263,20 @@ curl http://127.0.0.1:7880/healthz      # {"status":"ok",...}
 ```
 
 mediasoup ships prebuilt binaries for Linux x64 and arm64. On other platforms `npm ci` compiles it, which needs `python3`, `make` and `g++`.
+
+### Check your deployment
+
+```bash
+node scripts/smoke-test.mjs https://rtc.example.com <API_KEY> <API_SECRET>
+```
+
+This needs no dependencies, only Node.js 22+. It checks:
+- the server is up;
+- the SDK is served;
+- your key and secret are accepted, and a wrong secret is rejected;
+- a full ring → accept → join-media → hang-up flow works.
+
+It also prints the ICE addresses clients will send media to. **They must be your public IP.**
 
 ### HTTPS with Caddy (automatic Let's Encrypt)
 
@@ -637,7 +650,7 @@ All settings are environment variables:
 | Web SDK `@selfrtc/client`: rooms, calls, auto-reconnect, background notifications, drop-in UI | ✅ |
 | Flutter SDK `selfrtc_flutter`: Dart mediasoup-client port, rooms, calls, group calls, screen share, FCM/CallKit ringing, call UI, `setup` tool | ✅ unit tests, plus Flutter-web ↔ JS end-to-end tests in Chromium |
 | Web: ring when no tab is open (Web Push, service worker with Accept and Decline, deep-link auto-answer) | ✅ tested in Chromium |
-| `deploy/`: Dockerfile, Docker Compose with coturn | ⚠️ written, not yet tested |
+| `deploy/`: Dockerfile, Docker Compose with coturn | ✅ image built, run and smoke-tested in CI. ⚠️ Full compose stack and coturn not yet tried on a VPS. |
 | Integration guides: plain HTML/JS, React, Next.js, Vue (run in Chromium), Angular and Svelte (not build-tested); backends in 7 languages | ✅ |
 | Packages on npm and pub.dev | 🔜 for now install from this repo (see above), or load `/sdk/selfrtc.js` from your server |
 
