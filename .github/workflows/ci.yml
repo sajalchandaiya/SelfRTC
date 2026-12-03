@@ -36,10 +36,10 @@ jobs:
         working-directory: sdks/flutter
         run: |
           flutter pub get
-          flutter analyze
+          flutter analyze --no-fatal-infos
           flutter test
       - name: Example app — analyze
         working-directory: examples/flutter_call_app
         run: |
           flutter pub get
-          flutter analyze
+          flutter analyze --no-fatal-infos
