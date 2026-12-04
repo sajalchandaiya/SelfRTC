@@ -9,6 +9,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
@@ -51,6 +52,8 @@ before(async () => {
     '--fingerprint',
     '--no-tls',
     '--allow-loopback-peers', // the SFU is on 127.0.0.1 in this test
+    // coturn 4.6 refuses loopback peers while its admin console has no password.
+    `--cli-password=${randomBytes(12).toString('hex')}`,
     '--log-file=stdout',
     '--simple-log',
     `--pidfile=${path.join(os.tmpdir(), `selfrtc-turn-test-${process.pid}.pid`)}`,
