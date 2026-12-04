@@ -31,6 +31,20 @@ class SelfRTCNative {
     } catch (_) {}
   }
 
+  static Future<bool> _bool(String method, bool fallback) async {
+    if (!_android) return fallback;
+    try {
+      return await _channel.invokeMethod<bool>(method) ?? fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  static Future<bool> isIgnoringBatteryOptimizations() => _bool('isIgnoringBatteryOptimizations', true);
+  static Future<bool> requestIgnoreBatteryOptimizations() => _bool('requestIgnoreBatteryOptimizations', false);
+  static Future<bool> openAutostartSettings() => _bool('openAutostartSettings', false);
+  static Future<bool> hasAggressiveBatteryManager() => _bool('hasAggressiveBatteryManager', false);
+
   static Future<void> stopScreenShareService() async {
     if (!_android) return;
     try {

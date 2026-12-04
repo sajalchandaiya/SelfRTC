@@ -3,6 +3,7 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'errors.dart';
+import 'native.dart';
 import 'simulator.dart';
 
 bool get _isMobile =>
@@ -49,4 +50,33 @@ abstract final class SelfRTCAudio {
       debugPrint('[selfrtc] setSpeakerphone failed: $e');
     }
   }
+}
+
+/// Android: settings that decide whether calls still ring after the app was swiped away.
+///
+/// Battery optimization (all phones) and the "autostart" / background managers of Xiaomi, Oppo,
+/// Vivo, Huawei, Samsung and others can stop push messages from waking the app. Apps can't change
+/// these settings themselves, only send the user to them, e.g. once after sign-in:
+///
+/// ```dart
+/// if (!await SelfRTCBackground.isIgnoringBatteryOptimizations()) {
+///   await SelfRTCBackground.requestIgnoreBatteryOptimizations();
+/// }
+/// if (await SelfRTCBackground.hasAggressiveBatteryManager()) {
+///   // explain why, then: await SelfRTCBackground.openAutostartSettings();
+/// }
+/// ```
+/// On iOS and web these return "nothing to do" (true / false) and open nothing.
+abstract final class SelfRTCBackground {
+  /// True if the app is exempt from battery optimization (always true off Android).
+  static Future<bool> isIgnoringBatteryOptimizations() => SelfRTCNative.isIgnoringBatteryOptimizations();
+
+  /// Shows the system "let app always run in background?" dialog. Returns false if nothing opened.
+  static Future<bool> requestIgnoreBatteryOptimizations() => SelfRTCNative.requestIgnoreBatteryOptimizations();
+
+  /// Whether this phone's manufacturer adds its own background restrictions (autostart managers).
+  static Future<bool> hasAggressiveBatteryManager() => SelfRTCNative.hasAggressiveBatteryManager();
+
+  /// Opens the manufacturer's autostart / background-app screen (else the app's settings page).
+  static Future<bool> openAutostartSettings() => SelfRTCNative.openAutostartSettings();
 }

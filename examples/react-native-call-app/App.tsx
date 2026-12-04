@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  AppState,
   KeyboardAvoidingView,
   Linking,
   PermissionsAndroid,
@@ -19,7 +20,7 @@ import InCallManager from 'react-native-incall-manager';
 import RNCallKeep from 'react-native-callkeep';
 import VoipPushNotification from 'react-native-voip-push-notification';
 import { RTCAudioSession } from 'react-native-webrtc';
-import { CallUI, createSelfRTC, setupNativeCalling, useSessionState, type SelfRTC } from '@selfrtc/react-native';
+import { CallUI, SelfRTCBackground, createSelfRTC, setupNativeCalling, useSessionState, type SelfRTC } from '@selfrtc/react-native';
 
 // Prefill: `SELFRTC_SERVER=https://192.168.1.20:7880 npm start` is not available in RN, so edit here
 // or type it on the sign-in screen. The Android emulator reaches your computer at 10.0.2.2.
@@ -203,6 +204,7 @@ function Home({ client, session, onSignOut }: { client: SelfRTC; session: Sessio
         </Text>
         {state !== 'connected' ? <ActivityIndicator color="#94a3b8" style={{ marginLeft: 8 }} /> : null}
       </View>
+      <BackgroundRingingCard />
       <Field label="Call user id(s), comma-separated" value={to} onChangeText={setTo} placeholder="bob, carol" testID="callee" />
       <View style={styles.row}>
         <Button testID="video-call" title="Video call" onPress={() => call(true)} disabled={state !== 'connected'} flex />
@@ -212,6 +214,33 @@ function Home({ client, session, onSignOut }: { client: SelfRTC; session: Sessio
       <Text style={styles.hint}>Open the web demo at {session.server} in a browser and sign in as another user to call each other.</Text>
       <Button title="Sign out" onPress={onSignOut} secondary />
     </ScrollView>
+  );
+}
+
+/** Android: offers to fix the settings that stop calls ringing after the app was swiped away. */
+function BackgroundRingingCard() {
+  const [optimized, setOptimized] = useState(false); // battery optimization still on
+  const [oem, setOem] = useState(false); // manufacturer with its own autostart manager
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const refresh = async () => {
+      setOptimized(!(await SelfRTCBackground.isIgnoringBatteryOptimizations()));
+      setOem(await SelfRTCBackground.hasAggressiveBatteryManager());
+    };
+    void refresh();
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && void refresh()); // back from Settings
+    return () => sub.remove();
+  }, []);
+  if (!optimized && !oem) return null;
+  return (
+    <View style={styles.card} testID="background-card">
+      <Text style={styles.cardTitle}>Make sure calls ring</Text>
+      <Text style={styles.muted}>Your phone may stop this app from receiving calls after you close it.</Text>
+      {optimized ? (
+        <Button testID="allow-background" title="Allow background" onPress={() => void SelfRTCBackground.requestIgnoreBatteryOptimizations()} />
+      ) : null}
+      {oem ? <Button title="Open autostart settings" onPress={() => void SelfRTCBackground.openAutostartSettings()} secondary /> : null}
+    </View>
   );
 }
 
@@ -257,6 +286,8 @@ const styles = StyleSheet.create({
   form: { padding: 24, paddingTop: 80 },
   h1: { color: '#fff', fontSize: 32, fontWeight: '700' },
   muted: { color: '#94a3b8', fontSize: 15, marginTop: 6 },
+  card: { backgroundColor: '#111827', borderRadius: 14, padding: 16, marginTop: 20 },
+  cardTitle: { color: '#fff', fontSize: 16, fontWeight: '700' },
   hint: { color: '#64748b', fontSize: 13, marginTop: 20, lineHeight: 19 },
   label: { color: '#cbd5e1', fontSize: 14, marginBottom: 6 },
   input: { backgroundColor: '#111827', borderColor: '#1f2937', borderWidth: 1, borderRadius: 12, color: '#fff', padding: 14, fontSize: 16 },

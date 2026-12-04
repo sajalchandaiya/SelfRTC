@@ -7,6 +7,8 @@
     <!-- Calls: keep microphone / camera input while the app is in the background or the phone is locked. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <!-- Lets the app show the "always run in background" dialog so calls ring after being swiped away. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <application>
         <service
             android:name="dev.selfrtc.flutter.CallService"

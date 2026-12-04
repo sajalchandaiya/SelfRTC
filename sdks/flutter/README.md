@@ -123,7 +123,8 @@ node server/dist/cli.js app set-push --api-key <KEY> \
 
 See the [main README's push section](https://github.com/sajalchandaiya/SelfRTC#-push-notifications-ring-when-the-app-is-closed)
 for the Docker variant and the Firebase/Apple console steps. Background, killed and
-lock-screen ringing has not been verified on a real device yet.
+lock-screen ringing has not been verified on a real device yet: the
+[real-device test guide](../../docs/guides/real-device-testing.md) lists every case to check.
 
 **Call `SelfRTC.initialize` when the app launches** (restore the signed-in user, as the example
 app does), not only after a sign-in screen. When someone answers on the lock screen or from a
@@ -134,3 +135,22 @@ killed app, the app starts cold and must connect to the server to join the call.
 Android cuts a backgrounded app's mic and camera, so the other side would hear silence once the
 user leaves the app or locks the phone. The service and its permissions are merged into your
 manifest automatically.
+
+**Android battery savers:** battery optimization, and the autostart managers of Xiaomi, Oppo, Vivo,
+Huawei, Samsung and others, can stop a swiped-away app from being woken by pushes, so calls never
+ring. Apps can't change these settings, only send the user there, e.g. once after sign-in:
+
+```dart
+if (!await SelfRTCBackground.isIgnoringBatteryOptimizations()) {
+  await SelfRTCBackground.requestIgnoreBatteryOptimizations(); // system "allow in background?" dialog
+}
+if (await SelfRTCBackground.hasAggressiveBatteryManager()) {
+  await SelfRTCBackground.openAutostartSettings(); // explain why first
+}
+```
+
+The example app shows this as a "Make sure calls ring" card. On iOS these do nothing.
+
+**iPhone video in the background:** iOS turns the camera off for apps in the background. The SDK
+turns your camera off properly when the app leaves the screen during a video call, so the other side
+sees "camera off" rather than a frozen picture, and turns it back on when you return. Audio continues.

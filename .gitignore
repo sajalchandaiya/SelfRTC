@@ -15,3 +15,8 @@ sdks/web/browser/
 **/obj/
 __pycache__/
 *.pyc
+# Push / signing credentials: never commit these
+google-services.json
+GoogleService-Info.plist
+AuthKey_*.p8
+*service-account*.json

@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import { registerGlobals } from 'react-native-webrtc';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SelfRTC, randomId } from '@selfrtc/client';
-import { trackCallService } from './native/callService';
+import { pauseCameraInIosBackground, trackCallService } from './native/callService';
 
 const DEVICE_ID_KEY = 'selfrtc.deviceId';
 let globalsInstalled = false;
@@ -50,5 +50,6 @@ export function createSelfRTC(opts: CreateSelfRTCOptions): SelfRTC {
     webPush: false,
   });
   trackCallService(client);
+  pauseCameraInIosBackground(client);
   return client;
 }

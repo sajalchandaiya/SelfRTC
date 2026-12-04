@@ -45,6 +45,26 @@ public class SelfRTCModule extends ReactContextBaseJavaModule {
   }
 
   @ReactMethod
+  public void isIgnoringBatteryOptimizations(Promise promise) {
+    promise.resolve(BatteryHelper.isIgnoringBatteryOptimizations(getReactApplicationContext()));
+  }
+
+  @ReactMethod
+  public void requestIgnoreBatteryOptimizations(Promise promise) {
+    promise.resolve(BatteryHelper.requestIgnoreBatteryOptimizations(getReactApplicationContext()));
+  }
+
+  @ReactMethod
+  public void openAutostartSettings(Promise promise) {
+    promise.resolve(BatteryHelper.openAutostartSettings(getReactApplicationContext()));
+  }
+
+  @ReactMethod
+  public void hasAggressiveBatteryManager(Promise promise) {
+    promise.resolve(BatteryHelper.hasAggressiveBatteryManager());
+  }
+
+  @ReactMethod
   public void stopCallService() {
     getReactApplicationContext().stopService(new Intent(getReactApplicationContext(), CallService.class));
   }

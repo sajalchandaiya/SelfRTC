@@ -11,7 +11,7 @@ so React Native, Flutter and browser users can all call each other.
 |---|---|
 | 1:1 and group video/voice calls, rooms | ✅ Verified on the Android emulator (incoming, outgoing, 3-person group, video both ways with a browser) and the iOS simulator (outgoing call, receiving video) |
 | Drop-in call screen (`<CallUI>`): incoming, outgoing, grid, self view, mute, camera, flip, speaker, hang up | ✅ |
-| Ringing while the app is in the background / killed / phone locked (FCM + ConnectionService on Android, VoIP push + CallKit on iOS) | ⚠️ Implemented and compiled; **not yet verified on a real phone** (needs your Firebase and APNs credentials) |
+| Ringing while the app is in the background / killed / phone locked (FCM + ConnectionService on Android, VoIP push + CallKit on iOS) | ⚠️ Implemented; background reconnect and cancel checked on the iOS simulator; **not yet verified on a real phone** (needs your Firebase and APNs credentials). See the [real-device test guide](../../docs/guides/real-device-testing.md) |
 | Screen sharing from the phone | 🔜 Not yet. Phones can *view* someone else's screen share. |
 | Expo Go | ❌ Needs native modules: use a development build (`expo prebuild`) |
 
@@ -129,7 +129,26 @@ video calls) with a "Call in progress" notification, so the other side keeps hea
 you when the app is in the background or the phone is locked. The service and its permissions are
 merged into your manifest automatically.
 
+Battery optimization and the autostart managers of Xiaomi, Oppo, Vivo, Huawei, Samsung and others
+can stop a swiped-away app from being woken by pushes. Apps can't change these settings, only send
+the user there, e.g. once after sign-in (the example app shows a "Make sure calls ring" card):
+
+```ts
+import { SelfRTCBackground } from '@selfrtc/react-native';
+
+if (!(await SelfRTCBackground.isIgnoringBatteryOptimizations())) {
+  await SelfRTCBackground.requestIgnoreBatteryOptimizations(); // system "allow in background?" dialog
+}
+if (await SelfRTCBackground.hasAggressiveBatteryManager()) {
+  await SelfRTCBackground.openAutostartSettings(); // explain why first
+}
+```
+
 ### iOS
+
+iOS turns the camera off for apps in the background. During a video call `createSelfRTC` turns your
+camera off properly when the app leaves the screen (the other side sees "camera off" rather than a
+frozen picture) and back on when you return. Audio continues.
 
 `Info.plist`: `NSCameraUsageDescription`, `NSMicrophoneUsageDescription`, and `UIBackgroundModes` with
 `audio`, `voip` and `remote-notification`. Enable the **Push Notifications** capability.

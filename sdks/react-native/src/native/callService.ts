@@ -1,5 +1,5 @@
-import { NativeModules, Platform } from 'react-native';
-import type { Call, SelfRTC } from '@selfrtc/client';
+import { AppState, NativeModules, Platform } from 'react-native';
+import type { Call, Room, SelfRTC } from '@selfrtc/client';
 
 type NativeCallService = {
   startCallService?: (video: boolean) => Promise<boolean>;
@@ -52,4 +52,32 @@ export function trackCallService(client: SelfRTC): () => void {
       else if (status === 'ended') stop(call);
     });
   });
+}
+
+/**
+ * iOS stops the camera for background apps, which leaves the other side looking at a frozen frame.
+ * Turn the camera off properly while in the background (they see "camera off") and back on when
+ * the app returns. Installed by `createSelfRTC`; returns a cleanup function.
+ */
+export function pauseCameraInIosBackground(client: SelfRTC): () => void {
+  if (Platform.OS !== 'ios') return () => {};
+  const paused = new Set<Room>();
+  const sub = AppState.addEventListener('change', (state) => {
+    if (state === 'background') {
+      for (const call of client.calls.active) {
+        const room = call.room;
+        if (!room || !room.localParticipant.isCameraEnabled) continue;
+        paused.add(room);
+        room.localParticipant.setCameraEnabled(false).catch((err: unknown) => console.warn('[selfrtc] pausing camera failed:', err));
+      }
+    } else if (state === 'active' && paused.size > 0) {
+      const rooms = [...paused];
+      paused.clear();
+      for (const room of rooms) {
+        if (!client.calls.active.some((c) => c.room === room)) continue; // call ended meanwhile
+        room.localParticipant.setCameraEnabled(true).catch((err: unknown) => console.warn('[selfrtc] resuming camera failed:', err));
+      }
+    }
+  });
+  return () => sub.remove();
 }

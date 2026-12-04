@@ -355,6 +355,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       body: ListView(padding: const EdgeInsets.all(24), children: [
+        const BackgroundRingingCard(),
         TextField(controller: _callee, decoration: const InputDecoration(labelText: 'Call (identities, comma separated)')),
         const SizedBox(height: 12),
         Row(children: [
@@ -369,6 +370,74 @@ class _HomeScreenState extends State<HomeScreen> {
         const Divider(height: 48),
         for (final l in _log) Text(l),
       ]),
+    );
+  }
+}
+
+/// Android: offers to fix the settings that stop calls ringing after the app was swiped away.
+class BackgroundRingingCard extends StatefulWidget {
+  const BackgroundRingingCard({super.key});
+
+  @override
+  State<BackgroundRingingCard> createState() => _BackgroundRingingCardState();
+}
+
+class _BackgroundRingingCardState extends State<BackgroundRingingCard> with WidgetsBindingObserver {
+  bool _optimized = false; // battery optimization still on
+  bool _oem = false; // manufacturer with its own autostart manager
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(_refresh());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(_refresh()); // back from Settings
+  }
+
+  Future<void> _refresh() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    final optimized = !await SelfRTCBackground.isIgnoringBatteryOptimizations();
+    final oem = await SelfRTCBackground.hasAggressiveBatteryManager();
+    if (!mounted) return;
+    setState(() {
+      _optimized = optimized;
+      _oem = oem;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_optimized && !_oem) return const SizedBox.shrink();
+    return Card(
+      margin: const EdgeInsets.only(bottom: 24),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Make sure calls ring', style: TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          const Text('Your phone may stop this app from receiving calls after you close it.'),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, children: [
+            if (_optimized)
+              FilledButton.tonal(
+                onPressed: SelfRTCBackground.requestIgnoreBatteryOptimizations,
+                child: const Text('Allow background'),
+              ),
+            if (_oem)
+              OutlinedButton(onPressed: SelfRTCBackground.openAutostartSettings, child: const Text('Open autostart settings')),
+          ]),
+        ]),
+      ),
     );
   }
 }

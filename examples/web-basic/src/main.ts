@@ -51,7 +51,8 @@ async function join(roomName: string, name: string, withVideo: boolean) {
   const res = await fetch(`/dev/token?room=${encodeURIComponent(roomName)}&identity=${encodeURIComponent(name)}&name=${encodeURIComponent(name)}`);
   const { token } = await res.json();
 
-  room = await client.joinRoom({ token, displayName: name });
+  // `?relay=1` forces all media through TURN (to test a TURN setup).
+  room = await client.joinRoom({ token, displayName: name, forceRelay: params.get('relay') === '1' });
   (window as unknown as { selfrtcRoom: Room }).selfrtcRoom = room;
 
   room.on('participantJoined', (p) => {

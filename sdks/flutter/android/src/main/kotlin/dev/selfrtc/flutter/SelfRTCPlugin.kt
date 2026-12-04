@@ -66,6 +66,10 @@ class SelfRTCPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 context.stopService(Intent(context, CallService::class.java))
                 result.success(true)
             }
+            "isIgnoringBatteryOptimizations" -> result.success(BatteryHelper.isIgnoringBatteryOptimizations(context))
+            "requestIgnoreBatteryOptimizations" -> result.success(BatteryHelper.requestIgnoreBatteryOptimizations(context))
+            "openAutostartSettings" -> result.success(BatteryHelper.openAutostartSettings(context))
+            "hasAggressiveBatteryManager" -> result.success(BatteryHelper.hasAggressiveBatteryManager())
             "stopScreenShareService" -> {
                 context.stopService(Intent(context, ScreenShareService::class.java))
                 result.success(true)

@@ -200,6 +200,7 @@ class _Client with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    _pauseCameraOnIosBackground(state);
     if (state == AppLifecycleState.resumed) {
       session.reconnectNow();
     } else if (state == AppLifecycleState.paused && _canRingViaPush && calls.calls.isEmpty) {
@@ -207,6 +208,34 @@ class _Client with WidgetsBindingObserver {
       // (until the heartbeat notices, up to ~30 s) and skip the push, so the call wouldn't ring.
       // Disconnect now so the server pushes right away; reconnect on resume or when a push arrives.
       unawaited(session.pause());
+    }
+  }
+
+  /// Rooms whose camera we turned off because the app went to the background on iOS.
+  final Set<Room> _cameraPausedRooms = {};
+
+  /// iOS stops the camera for background apps, which leaves the other side looking at a frozen
+  /// frame. Turn the camera off properly (they see "camera off"), and back on when we return.
+  void _pauseCameraOnIosBackground(AppLifecycleState state) {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) return;
+    if (state == AppLifecycleState.paused) {
+      for (final call in calls.calls) {
+        final room = call.room;
+        if (room == null || !room.localParticipant.isCameraEnabled) continue;
+        _cameraPausedRooms.add(room);
+        unawaited(room.localParticipant.setCameraEnabled(false).catchError((Object e) {
+          debugPrint('[selfrtc] pausing camera in background failed: $e');
+        }));
+      }
+    } else if (state == AppLifecycleState.resumed && _cameraPausedRooms.isNotEmpty) {
+      final rooms = _cameraPausedRooms.toList();
+      _cameraPausedRooms.clear();
+      for (final room in rooms) {
+        if (!calls.calls.any((c) => c.room == room)) continue; // call ended meanwhile
+        unawaited(room.localParticipant.setCameraEnabled(true).catchError((Object e) {
+          debugPrint('[selfrtc] resuming camera failed: $e');
+        }));
+      }
     }
   }
 

@@ -44,3 +44,4 @@ export {
   type RTCAudioSessionLike,
 } from './native/nativeCalling';
 export { parseCallPush, callkitUuid, declineWithTicket, type CallPush } from './native/push';
+export { SelfRTCBackground } from './native/background';

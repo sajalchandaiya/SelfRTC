@@ -240,6 +240,11 @@ SELFRTC_STUN_URLS=stun:203.0.113.10:3478
 
 > [!TIP]
 > If calls connect on Wi-Fi but **not on mobile data or office networks**, check two things: is `SELFRTC_ANNOUNCED_ADDRESS` your *public* IP, and are TURN and the UDP ports open?
+>
+> To check TURN on its own, join a room with `forceRelay: true` (`joinRoom` option in the web,
+> React Native and Flutter SDKs) on two devices. All media then goes through TURN: if you see and
+> hear each other, TURN works. In dev mode the web demo does the same with `&relay=1` in its URL.
+> CI runs this check against a real coturn (`tests/e2e/turn-relay.test.mjs`).
 
 ### Option A: Docker Compose (SelfRTC and coturn)
 
@@ -599,6 +604,9 @@ The packages aren't on npm yet: install, native setup and push are in [sdks/reac
 | **Browsers** | Standard Web Push and the bundled service worker | **None.** The server generates its VAPID keys on first start. It needs HTTPS with a trusted certificate. |
 | **Android** | FCM high-priority data message, then the full-screen call UI | A Firebase service account and `google-services.json` |
 | **iOS** | APNs VoIP push (PushKit), then CallKit | An APNs `.p8` key, the team ID and the bundle ID |
+
+> [!IMPORTANT]
+> Ringing while the app is in the background, killed or the phone is locked has been checked on simulators and with fake push servers, not yet on real phones. The [real-device test guide](docs/guides/real-device-testing.md) walks through every case in about 30 minutes; `node server/dist/cli.js call --to <user>` plays the caller from a terminal.
 
 One-time setup per app:
 

@@ -22,6 +22,8 @@ jobs:
         run: dotnet build examples/backends/csharp/cli
       - run: npm ci
       - run: npx playwright-core install --with-deps chromium
+      - name: Install coturn (for the TURN relay end-to-end test)
+        run: sudo apt-get update && sudo apt-get install -y coturn
       - run: npm run test:all
 
   flutter:
