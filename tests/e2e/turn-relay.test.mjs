@@ -55,16 +55,19 @@ before(async () => {
     '--simple-log',
     `--pidfile=${path.join(os.tmpdir(), `selfrtc-turn-test-${process.pid}.pid`)}`,
   ], { stdio: ['ignore', 'pipe', 'pipe'] });
-  coturn.stdout.setEncoding('utf8');
+  let output = '';
   await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('coturn did not start')), 10000);
-    coturn.stdout.on('data', (d) => {
-      if (/Relay ports initialization done|listener opened on|Total auth threads/i.test(d)) {
+    const timer = setTimeout(() => reject(new Error(`coturn did not start:\n${output}`)), 10000);
+    const onData = (d) => {
+      output += d;
+      if (/Relay ports initialization done|listener opened on|Total auth threads/i.test(output)) {
         clearTimeout(timer);
         resolve();
       }
-    });
-    coturn.on('exit', (code) => reject(new Error(`coturn exited (${code})`)));
+    };
+    coturn.stdout.setEncoding('utf8').on('data', onData);
+    coturn.stderr.setEncoding('utf8').on('data', onData);
+    coturn.on('exit', (code) => reject(new Error(`coturn exited (${code}):\n${output}`)));
   });
   ctx = await startTestServer({
     SELFRTC_DEV_MODE: 'true',
