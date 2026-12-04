@@ -38,6 +38,7 @@ class SessionClient {
   final _events = StreamController<ServerEvent>.broadcast();
   final _hellos = StreamController<SessionHello>.broadcast();
   bool _running = false;
+  int _gen = 0; // bumped by stop(): a connect attempt from an older generation is discarded
   int _attempt = 0;
   Timer? _retryTimer;
   Completer<void>? _connectedCompleter;
@@ -59,8 +60,22 @@ class SessionClient {
     unawaited(_connectLoop());
   }
 
+  bool _paused = false;
+
+  /// Disconnected on purpose while the app is in the background; any [reconnectNow],
+  /// [request] or [whenConnected] connects again.
+  bool get isPaused => _paused;
+
+  Future<void> pause() async {
+    if (!_running) return;
+    await stop();
+    _paused = true;
+  }
+
   Future<void> stop() async {
+    _paused = false;
     _running = false;
+    _gen++;
     _retryTimer?.cancel();
     final s = _socket;
     _socket = null;
@@ -70,6 +85,11 @@ class SessionClient {
 
   /// Reconnect now (e.g. app resumed / network changed / push received).
   void reconnectNow() {
+    if (_paused) {
+      _paused = false;
+      start();
+      return;
+    }
     if (!_running) return;
     if (state.value == SessionState.disconnected) {
       _retryTimer?.cancel();
@@ -81,6 +101,7 @@ class SessionClient {
   /// Waits for the session to be connected (up to [timeout]).
   Future<void> whenConnected([Duration timeout = const Duration(seconds: 15)]) async {
     if (isConnected) return;
+    if (_paused) reconnectNow();
     if (!_running) throw SelfRTCException('not_initialized', 'session not started');
     _connectedCompleter ??= Completer<void>();
     await _connectedCompleter!.future.timeout(timeout,
@@ -94,17 +115,23 @@ class SessionClient {
 
   Future<void> _connectLoop() async {
     if (!_running || state.value != SessionState.disconnected) return;
+    final gen = _gen;
     state.value = SessionState.connecting;
     final socket = SignalingClient();
     try {
       final token = await tokenProvider();
       await socket.connect(serverUrl, token);
+      if (gen != _gen) {
+        await socket.close(); // stopped while connecting
+        return;
+      }
       _socket = socket;
       socket.events.listen((e) {
         if (!_events.isClosed) _events.add(e);
       });
       unawaited(socket.done.then((code) => _onClosed(socket, code)));
       final hello = await socket.request('session.hello', await helloData());
+      if (gen != _gen) return; // stopped while connecting (stop() closed the socket)
       currentToken = token;
       identity = hello['identity'] as String?;
       final calls = ((hello['calls'] as List?) ?? const [])
@@ -116,8 +143,9 @@ class SessionClient {
       _connectedCompleter = null;
       _hellos.add(SessionHello(identity ?? '', calls));
     } catch (e) {
-      debugPrint('[selfrtc] session connect failed: $e');
       await socket.close();
+      if (gen != _gen) return;
+      debugPrint('[selfrtc] session connect failed: $e');
       if (_socket == socket) _socket = null;
       state.value = SessionState.disconnected;
       _scheduleRetry();

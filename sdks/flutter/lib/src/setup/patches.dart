@@ -332,7 +332,7 @@ class SetupConflict implements Exception {
   String toString() => message;
 }
 
-const _swiftImports = ['PushKit', 'CallKit', 'AVFoundation', 'CryptoKit', 'flutter_callkit_incoming'];
+const _swiftImports = ['PushKit', 'CallKit', 'AVFoundation', 'CryptoKit', 'WebRTC', 'flutter_callkit_incoming'];
 
 String patchAppDelegate(String s) {
   final start = s.indexOf(_marker);
@@ -518,9 +518,17 @@ extension AppDelegate: PKPushRegistryDelegate, CallkitIncomingAppDelegate {
 
   func onTimeOut(_ call: Call) {}
 
-  func didActivateAudioSession(_ audioSession: AVAudioSession) {}
+  // CallKit owns the audio session for calls answered on the lock screen / in the background:
+  // hand it to WebRTC, otherwise such calls connect without audio.
+  func didActivateAudioSession(_ audioSession: AVAudioSession) {
+    RTCAudioSession.sharedInstance().audioSessionDidActivate(audioSession)
+    RTCAudioSession.sharedInstance().isAudioEnabled = true
+  }
 
-  func didDeactivateAudioSession(_ audioSession: AVAudioSession) {}
+  func didDeactivateAudioSession(_ audioSession: AVAudioSession) {
+    RTCAudioSession.sharedInstance().audioSessionDidDeactivate(audioSession)
+    RTCAudioSession.sharedInstance().isAudioEnabled = false
+  }
 
   func providerDidReset() {}
 }

@@ -5,6 +5,7 @@ import CallKit
 import AVFoundation
 import CryptoKit
 import flutter_callkit_incoming
+import WebRTC
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -164,9 +165,17 @@ extension AppDelegate: PKPushRegistryDelegate, CallkitIncomingAppDelegate {
 
   func onTimeOut(_ call: Call) {}
 
-  func didActivateAudioSession(_ audioSession: AVAudioSession) {}
+  // CallKit owns the audio session for calls answered on the lock screen / in the background:
+  // hand it to WebRTC, otherwise such calls connect without audio.
+  func didActivateAudioSession(_ audioSession: AVAudioSession) {
+    RTCAudioSession.sharedInstance().audioSessionDidActivate(audioSession)
+    RTCAudioSession.sharedInstance().isAudioEnabled = true
+  }
 
-  func didDeactivateAudioSession(_ audioSession: AVAudioSession) {}
+  func didDeactivateAudioSession(_ audioSession: AVAudioSession) {
+    RTCAudioSession.sharedInstance().audioSessionDidDeactivate(audioSession)
+    RTCAudioSession.sharedInstance().isAudioEnabled = false
+  }
 
   func providerDidReset() {}
 }

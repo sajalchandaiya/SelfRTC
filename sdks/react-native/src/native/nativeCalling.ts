@@ -232,7 +232,9 @@ export async function handleCallPush(data: Record<string, unknown> | null | unde
       shownNatively.add(push.callId);
       opts.callKeep.displayIncomingCall(uuid, push.callerIdentity || push.callerName, push.callerName, 'generic', push.video);
     }
-  } else if (shownNatively.has(push.callId)) {
+  } else {
+    // End it even if this JS runtime didn't show it (the headless task that did may be gone);
+    // ending an unknown call is a no-op.
     shownNatively.delete(push.callId);
     opts.callKeep.reportEndCallWithUUID(uuid, push.type === 'call.missed' ? END.MISSED : push.type === 'call.handledElsewhere' ? END.ANSWERED_ELSEWHERE : END.REMOTE_ENDED);
   }
@@ -287,6 +289,43 @@ export function setupNativeCalling(client: SelfRTC, opts: NativeCallingOptions):
   // Keep the system call screen in step with the SelfRTC call.
   if (native) offs.push(client.calls.on('callStarted', (call) => syncNative(call, opts.callKeep)));
 
+  // After (re)connecting: end system call screens for calls the server no longer rings, e.g.
+  // cancelled while the app was suspended (iOS gets no push for that, and CallKit has no timeout).
+  if (native) offs.push(
+    client.calls.on('connectionStateChanged', (state) => {
+      if (state !== 'connected') return;
+      // The server's call list is applied right after this event.
+      setTimeout(() => {
+        for (const callId of [...shownNatively]) {
+          const call = client.calls.get(callId);
+          if (call && call.status !== 'ended') continue;
+          shownNatively.delete(callId);
+          opts.callKeep.reportEndCallWithUUID(callkitUuid(callId), answeredNatively.has(callId) ? END.REMOTE_ENDED : END.MISSED);
+        }
+      }, 0);
+    }),
+  );
+
+  // In the background the OS suspends the app, but the server would treat its socket as live until
+  // the heartbeat notices (up to ~30 s) and skip the push, so a call in that window wouldn't ring.
+  // With push set up, disconnect when backgrounded (unless in a call) and reconnect on return.
+  let hasPushToken = false;
+  let pausedInBackground = false;
+  const appState = AppState.addEventListener('change', (next) => {
+    if (next === 'background' && hasPushToken && client.calls.active.length === 0 && client.calls.state !== 'disconnected') {
+      pausedInBackground = true;
+      client.calls.disconnect();
+    } else if (next === 'active' && pausedInBackground) {
+      pausedInBackground = false;
+      if (client.calls.state === 'disconnected') void client.connect().catch(() => {});
+    }
+  });
+  offs.push(() => appState.remove());
+  // Calls ring through FCM on Android and through VoIP push (not FCM) on iOS.
+  const noteToken = (kind: 'fcm' | 'voip', t: string | null | undefined) => {
+    if (t && kind === (Platform.OS === 'ios' ? 'voip' : 'fcm')) hasPushToken = true;
+  };
+
   let m: FirebaseMessagingAdapter | undefined;
   try {
     m = opts.messaging ? firebaseMessaging(opts.messaging) : undefined;
@@ -297,13 +336,20 @@ export function setupNativeCalling(client: SelfRTC, opts: NativeCallingOptions):
     void (async () => {
       try {
         await m!.requestPermission?.();
-        await client.calls.setPushTokens({ pushToken: await m!.getToken() });
+        const token = await m!.getToken();
+        await client.calls.setPushTokens({ pushToken: token });
+        noteToken('fcm', token);
       } catch (err) {
         console.warn('[selfrtc] FCM token unavailable (is Firebase configured?):', err);
       }
     })();
     try {
-      offs.push(m.onTokenRefresh((t) => void client.calls.setPushTokens({ pushToken: t }).catch(() => {})));
+      offs.push(
+        m.onTokenRefresh((t) => {
+          noteToken('fcm', t);
+          void client.calls.setPushTokens({ pushToken: t }).catch(() => {});
+        }),
+      );
       offs.push(m.onMessage((msg) => void handleCallPush(msg.data, opts)));
     } catch {
       /* Firebase not configured */
@@ -312,7 +358,10 @@ export function setupNativeCalling(client: SelfRTC, opts: NativeCallingOptions):
 
   if (opts.voipPush && Platform.OS === 'ios') {
     const v = opts.voipPush;
-    const onToken = (token: string) => void client.calls.setPushTokens({ voipToken: token }).catch(() => {});
+    const onToken = (token: string) => {
+      noteToken('voip', token);
+      void client.calls.setPushTokens({ voipToken: token }).catch(() => {});
+    };
     const onPush = (payload: Record<string, unknown>) => {
       // CallKit was already shown natively (ios/SelfRTCPushKit.m); remember the ticket.
       const push = parseCallPush(payload);

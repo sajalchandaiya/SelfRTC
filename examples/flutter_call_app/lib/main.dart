@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:selfrtc_flutter/selfrtc_flutter.dart';
 
 import 'dev_certs.dart';
@@ -14,7 +15,7 @@ import 'e2e_hooks.dart';
 /// Normal mode: sign in with an identity (dev server tokens), call other identities, join rooms.
 /// Test/dev mode (web): `?server=http://host:port&token=<room token>&name=Alice&autojoin=1`
 /// joins the room directly and exposes `window.selfrtcFlutter*` hooks for automation.
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   allowSelfSignedOnPrivateNetwork();
   final q = Uri.base.queryParameters;
@@ -82,14 +83,57 @@ void main() {
     ));
     return;
   }
+  // Restore the last sign-in. Initialize SelfRTC at launch: when a call is answered on the
+  // lock screen or from a killed app, the app starts here and must connect to join the call.
+  final saved = await SavedSignIn.load();
+  Widget home = const SignInScreen();
+  if (saved != null) {
+    try {
+      await SelfRTC.initialize(
+        serverUrl: saved.server,
+        displayName: saved.identity,
+        tokenProvider: () => fetchDevToken(saved.server, saved.identity, name: saved.identity),
+      );
+      home = HomeScreen(serverUrl: saved.server, identity: saved.identity);
+    } catch (e) {
+      debugPrint('selfrtc restore sign-in failed: $e');
+    }
+  }
   runApp(SelfRTCCallOverlay(
     child: MaterialApp(
       title: 'SelfRTC calls',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
-      home: const SignInScreen(),
+      home: home,
     ),
   ));
+}
+
+/// The example's remembered sign-in (server + identity).
+class SavedSignIn {
+  const SavedSignIn(this.server, this.identity);
+  final String server;
+  final String identity;
+
+  static Future<SavedSignIn?> load() async {
+    if (kIsWeb) return null;
+    final prefs = await SharedPreferences.getInstance();
+    final server = prefs.getString('example.server');
+    final identity = prefs.getString('example.identity');
+    return server == null || identity == null ? null : SavedSignIn(server, identity);
+  }
+
+  Future<void> save() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('example.server', server);
+    await prefs.setString('example.identity', identity);
+  }
+
+  static Future<void> clear() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('example.server');
+    await prefs.remove('example.identity');
+  }
 }
 
 /// Dev-server token helper (`SELFRTC_DEV_MODE=true`). In production your backend mints tokens.
@@ -193,6 +237,7 @@ class _SignInScreenState extends State<SignInScreen> {
         // Session token (no room claim). Replace with a call to your own backend.
         tokenProvider: () => fetchDevToken(server, identity, name: identity),
       );
+      await SavedSignIn(server, identity).save();
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(MaterialPageRoute(
         builder: (_) => HomeScreen(serverUrl: server, identity: identity),
@@ -290,6 +335,16 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: Text('Signed in as ${widget.identity}'),
         actions: [
+          IconButton(
+            tooltip: 'Sign out',
+            icon: const Icon(Icons.logout),
+            onPressed: () async {
+              await SelfRTC.logout();
+              await SavedSignIn.clear();
+              if (!context.mounted) return;
+              await Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SignInScreen()));
+            },
+          ),
           ValueListenableBuilder<SessionState>(
             valueListenable: SelfRTC.sessionState,
             builder: (_, s, __) => Padding(

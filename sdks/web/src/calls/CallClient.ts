@@ -153,11 +153,22 @@ export class CallClient extends Emitter<CallClientEvents> {
     if (this.opts.notifications && typeof Notification !== 'undefined' && Notification.permission === 'default') {
       void Notification.requestPermission().catch(() => {});
     }
-    await this.open();
+    if (this.signaling) return;
+    if (this.opening) return this.opening;
+    clearTimeout(this.retryTimer);
+    this.opening = this.open().finally(() => {
+      this.opening = undefined;
+    });
+    await this.opening;
   }
+
+  private opening?: Promise<void>;
+  /** Bumped by disconnect(): a connection attempt from an older generation is discarded. */
+  private gen = 0;
 
   disconnect(): void {
     this.wantConnected = false;
+    this.gen++;
     clearTimeout(this.retryTimer);
     this.signaling?.close();
     this.signaling = undefined;
@@ -166,10 +177,16 @@ export class CallClient extends Emitter<CallClientEvents> {
 
   private async open(): Promise<void> {
     this.setState(this.retry > 0 ? 'reconnecting' : 'connecting');
+    const gen = this.gen;
     const signaling = new SignalingClient();
     const token = await this.tokenProvider!();
+    if (gen !== this.gen) return; // disconnected meanwhile
     this.lastToken = token;
     await signaling.connect(this.serverUrl, token);
+    if (gen !== this.gen) {
+      signaling.close();
+      return;
+    }
     signaling.on('event', (f) => this.onEvent(f));
     signaling.on('close', () => {
       if (this.signaling !== signaling) return;
@@ -185,6 +202,10 @@ export class CallClient extends Emitter<CallClientEvents> {
       ...(this.pushTokens.pushToken ? { pushToken: this.pushTokens.pushToken } : {}),
       ...(this.pushTokens.voipToken ? { voipToken: this.pushTokens.voipToken } : {}),
     });
+    if (gen !== this.gen) {
+      signaling.close();
+      return;
+    }
     this.signaling = signaling;
     this.identity = hello.identity;
     this.retry = 0;
@@ -236,7 +257,11 @@ export class CallClient extends Emitter<CallClientEvents> {
     const delay = Math.min(30_000, 500 * 2 ** this.retry++) * (0.75 + Math.random() * 0.5);
     clearTimeout(this.retryTimer);
     this.retryTimer = setTimeout(() => {
-      this.open().catch(() => {
+      if (this.signaling || this.opening) return;
+      this.opening = this.open().finally(() => {
+        this.opening = undefined;
+      });
+      this.opening.catch(() => {
         if (this.wantConnected) this.scheduleReconnect();
       });
     }, delay);

@@ -33,6 +33,7 @@ The command changes these files:
   - VoIP push → CallKit
   - VoIP token → SelfRTC
   - decline while killed → `POST /v1/calls/{id}/reject` with the push ticket
+  - hands CallKit's audio session to WebRTC, so calls answered on the lock screen have audio
 - **Android `AndroidManifest.xml`:** media and network permissions, plus `showWhenLocked` and `turnScreenOn` on the launcher activity.
 - **Android build file:** checks that `minSdk` is at least 23.
 
@@ -123,3 +124,7 @@ node server/dist/cli.js app set-push --api-key <KEY> \
 See the [main README's push section](https://github.com/sajalchandaiya/SelfRTC#-push-notifications-ring-when-the-app-is-closed)
 for the Docker variant and the Firebase/Apple console steps. Background, killed and
 lock-screen ringing has not been verified on a real device yet.
+
+**Call `SelfRTC.initialize` when the app launches** (restore the signed-in user, as the example
+app does), not only after a sign-in screen. When someone answers on the lock screen or from a
+killed app, the app starts cold and must connect to the server to join the call.

@@ -200,8 +200,24 @@ class _Client with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) session.reconnectNow();
+    if (state == AppLifecycleState.resumed) {
+      session.reconnectNow();
+    } else if (state == AppLifecycleState.paused && _canRingViaPush && calls.calls.isEmpty) {
+      // The OS suspends backgrounded apps, but the server would treat a suspended socket as live
+      // (until the heartbeat notices, up to ~30 s) and skip the push, so the call wouldn't ring.
+      // Disconnect now so the server pushes right away; reconnect on resume or when a push arrives.
+      unawaited(session.pause());
+    }
   }
+
+  /// Whether this device can be woken by a push (FCM on Android, VoIP push on iOS).
+  bool get _canRingViaPush {
+    if (kIsWeb) return false;
+    if (defaultTargetPlatform == TargetPlatform.iOS) return push.voipToken != null;
+    if (defaultTargetPlatform == TargetPlatform.android) return push.pushToken != null;
+    return false;
+  }
+
 
   Future<void> stop() async {
     WidgetsBinding.instance.removeObserver(this);

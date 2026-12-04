@@ -273,7 +273,13 @@ class CallManager extends ChangeNotifier implements CallActions {
     }
     // Foreground: the in-app overlay rings. Background (Android, socket still alive): native UI.
     final lifecycle = WidgetsBinding.instance.lifecycleState;
-    if (lifecycle != null && lifecycle != AppLifecycleState.resumed) unawaited(nativeUi.showIncoming(call));
+    if (lifecycle != null && lifecycle != AppLifecycleState.resumed) {
+      unawaited(() async {
+        // A push may already have put this call on the system call screen.
+        final shown = await nativeUi.activeCalls().catchError((Object _) => const <String, bool>{});
+        if (!shown.containsKey(call.id) && call.status == CallStatus.ringing) await nativeUi.showIncoming(call);
+      }());
+    }
   }
 
   void _onEvent(ServerEvent e) {

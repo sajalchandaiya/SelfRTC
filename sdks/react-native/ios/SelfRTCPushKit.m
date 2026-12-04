@@ -6,6 +6,7 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #import <PushKit/PushKit.h>
+#import <CallKit/CallKit.h>
 #import <CommonCrypto/CommonDigest.h>
 #import <RNCallKeep/RNCallKeep.h>
 #import <RNVoipPushNotification/RNVoipPushNotificationManager.h>
@@ -91,7 +92,20 @@ static SelfRTCPushKit *sharedInstance;
   if (!ringing) {
     // Cancel / missed / expired: iOS still requires reporting a call; end it right away.
     [RNCallKeep endCallWithUUID:uuid reason:2];
+    return;
   }
+  // Stop ringing when the call times out on the server. iOS gets no push when the caller cancels,
+  // and the app may be suspended, so don't rely on JS for this.
+  double remainingMs = ringUntil > 0 ? ringUntil - [[NSDate date] timeIntervalSince1970] * 1000 : 30000;
+  remainingMs = MIN(MAX(remainingMs, 5000), 120000);
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(remainingMs * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
+    NSUUID *target = [[NSUUID alloc] initWithUUIDString:uuid];
+    for (CXCall *call in [CXCallObserver new].calls) {
+      if ([call.UUID isEqual:target] && !call.hasConnected && !call.hasEnded) {
+        [RNCallKeep endCallWithUUID:uuid reason:3]; // unanswered
+      }
+    }
+  });
 }
 
 @end

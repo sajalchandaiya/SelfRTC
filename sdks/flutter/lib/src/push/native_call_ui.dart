@@ -145,6 +145,10 @@ class CallkitNativeCallUi implements NativeCallUi {
     switch (event) {
       case CallEventActionDidUpdateDevicePushTokenVoip():
         _voipTokenChanged.add(null);
+      case CallEventActionCallIncoming():
+        // A push put a call on the system screen while the app was in the background: connect,
+        // so a cancel / answered-elsewhere from the server ends the ringing right away.
+        m.session.reconnectNow();
       case CallEventActionCallAccept(:final callKitParams):
         final id = callIdFromCallkit(callKitParams);
         if (id != null) unawaited(m.acceptById(id));

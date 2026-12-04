@@ -156,6 +156,8 @@ void main() {
       expect(p, contains('import PushKit\n'));
       expect(p, contains('selfRtcRegisterPushKit()\n    return super.application'));
       expect(p, contains('extension AppDelegate: PKPushRegistryDelegate, CallkitIncomingAppDelegate'));
+      expect(p, contains('import WebRTC'));
+      expect(p, contains('RTCAudioSession.sharedInstance().audioSessionDidActivate(audioSession)'));
       expect(patchAppDelegate(p), p);
       expect(() => patchAppDelegate('class AppDelegate: PKPushRegistryDelegate {}'), throwsA(isA<SetupConflict>()));
     });
