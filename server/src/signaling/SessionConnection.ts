@@ -181,6 +181,7 @@ export class SessionConnection implements LiveSession {
     if (this.registered) {
       this.deps.registry.remove(this);
       log.info('session offline', { identity: this.identity, deviceId: this.deviceId });
+      this.deps.calls.onSessionClosed(this.appKey, this.identity);
     }
   }
 }

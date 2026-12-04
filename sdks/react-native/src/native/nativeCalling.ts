@@ -1,6 +1,7 @@
 import { AppState, NativeModules, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Call, SelfRTC } from '@selfrtc/client';
+import { markAnsweredNatively } from './callService';
 import { callkitUuid, declineWithTicket, parseCallPush, type CallPush } from './push';
 
 // Structural types, so apps that skip a library don't need its typings.
@@ -192,6 +193,7 @@ function ensureCallKeep(callKeep: CallKeepLike, appName: string, audio?: RTCAudi
 async function onAnswer(callKeep: CallKeepLike, uuid: string): Promise<void> {
   const callId = callIdFor(uuid);
   answeredNatively.add(callId);
+  markAnsweredNatively(callId);
   if (Platform.OS === 'android') callKeep.backToForeground?.();
   if (current) {
     const { client } = current;

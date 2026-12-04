@@ -17,6 +17,11 @@ const ENDED_RETENTION_MS = 60_000;
 export interface CallManagerOptions {
   apiKeys: Map<string, string>;
   ringTimeoutSeconds: number;
+  /**
+   * A ringing call is cancelled (caller_offline) when the caller has had no live session and is
+   * not in the call's room for this long (app crashed / killed / network gone). Default 10 s.
+   */
+  callerGraceSeconds?: number;
   /** Public URL of this server, put into push payloads. */
   publicUrl: string;
 }
@@ -25,6 +30,8 @@ interface ActiveCall {
   appKey: string;
   info: CallInfo;
   ringTimer?: NodeJS.Timeout;
+  /** Pending caller_offline check after the caller's last session closed. */
+  callerGoneTimer?: NodeJS.Timeout;
   answeredAt?: number;
   /** Caller and accepted callees that have not left. */
   inCall: Set<string>;
@@ -40,6 +47,8 @@ interface ActiveCall {
  */
 export class CallManager {
   private calls = new Map<string, ActiveCall>();
+  /** Whether `identity` is connected to media room `room` (set by the server once rooms exist). */
+  private inRoom: (room: string, identity: string) => boolean = () => false;
 
   constructor(
     private readonly opts: CallManagerOptions,
@@ -283,6 +292,33 @@ export class CallManager {
     this.store.saveCall(appKey, call.info);
   }
 
+  /** Lets caller_offline detection see the caller's presence in the call's media room. */
+  setRoomPresence(fn: (room: string, identity: string) => boolean): void {
+    this.inRoom = fn;
+  }
+
+  /**
+   * A session closed. If it was the user's last one, their ringing outgoing calls are cancelled
+   * after a short grace period unless they reconnect (or are in the call's room) meanwhile.
+   */
+  onSessionClosed(appKey: string, identity: string): void {
+    if (this.registry.sessions(appKey, identity).length > 0) return;
+    const graceMs = (this.opts.callerGraceSeconds ?? 10) * 1000;
+    for (const call of this.calls.values()) {
+      if (call.appKey !== appKey || call.info.state !== 'ringing' || call.info.caller.identity !== identity) continue;
+      if (call.callerGoneTimer) clearTimeout(call.callerGoneTimer);
+      call.callerGoneTimer = setTimeout(() => {
+        call.callerGoneTimer = undefined;
+        if (call.info.state !== 'ringing') return;
+        if (this.registry.sessions(appKey, identity).length > 0) return;
+        if (this.inRoom(call.info.room, identity)) return;
+        log.info('caller went offline while ringing', { callId: call.info.callId, caller: identity });
+        this.end(call, 'caller_offline');
+      }, graceMs);
+      call.callerGoneTimer.unref?.();
+    }
+  }
+
   /** The call's media room closed (everyone disconnected). */
   onRoomClosed(roomName: string): void {
     if (!roomName.startsWith(CALL_ROOM_PREFIX)) return;
@@ -335,6 +371,8 @@ export class CallManager {
   private clearRing(call: ActiveCall): void {
     if (call.ringTimer) clearTimeout(call.ringTimer);
     call.ringTimer = undefined;
+    if (call.callerGoneTimer) clearTimeout(call.callerGoneTimer);
+    call.callerGoneTimer = undefined;
   }
 
   private async pushTo(call: ActiveCall, identity: string, type: CallPushPayload['type']): Promise<void> {

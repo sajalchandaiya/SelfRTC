@@ -232,6 +232,44 @@ test('caller drops out of the call room while ringing → callee stops ringing (
   mia.client.close();
 });
 
+test('caller session drops while ringing (never joined the room) → call cancelled after the grace period', async () => {
+  const c = await startTestServer({ SELFRTC_DB_PATH: ':memory:', SELFRTC_CALLER_GRACE_SECONDS: '1' });
+  try {
+    const oli = await online(c, 'oli', 'oli-1');
+    const pam = await online(c, 'pam', 'pam-1');
+    const { call } = await oli.client.call('call.invite', { to: ['pam'], video: false });
+    await pam.client.waitEvent('call.incoming');
+    oli.client.close(); // caller's app killed / network gone
+    const ended = await pam.client.waitEvent('call.ended', (d) => d.call.callId === call.callId, 4000);
+    assert.equal(ended.reason, 'caller_offline');
+    pam.client.close();
+  } finally {
+    await c.server.close();
+  }
+});
+
+test('caller reconnects within the grace period → call keeps ringing', async () => {
+  const c = await startTestServer({ SELFRTC_DB_PATH: ':memory:', SELFRTC_CALLER_GRACE_SECONDS: '1' });
+  try {
+    const quinn = await online(c, 'quinn', 'quinn-1');
+    const rae = await online(c, 'rae', 'rae-1');
+    const { call } = await quinn.client.call('call.invite', { to: ['rae'], video: false });
+    await rae.client.waitEvent('call.incoming');
+    quinn.client.close();
+    await delay(200);
+    const back = await online(c, 'quinn', 'quinn-1'); // network blip: back quickly
+    assert.deepEqual(back.hello.calls.map((x) => x.callId), [call.callId]);
+    await delay(1500);
+    assert.ok(!rae.client.events.some((f) => f.event === 'call.ended'), 'call must not end');
+    await rae.client.call('call.accept', { callId: call.callId });
+    await back.client.waitEvent('call.accepted');
+    back.client.close();
+    rae.client.close();
+  } finally {
+    await c.server.close();
+  }
+});
+
 test('client-config exposes public Firebase options only; requires a token', async () => {
   assert.equal((await fetch(`${ctx.baseUrl}/v1/client-config`)).status, 401);
   const res = await fetch(`${ctx.baseUrl}/v1/client-config`, { headers: { authorization: `Bearer ${await token('nina')}` } });

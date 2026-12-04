@@ -712,6 +712,7 @@ All settings are environment variables:
 | `SELFRTC_TURN_URLS` / `SELFRTC_TURN_SECRET` | — | coturn URLs and its `static-auth-secret` |
 | `SELFRTC_MAX_PEERS_PER_ROOM` | `50` | Maximum participants in one room |
 | `SELFRTC_RING_TIMEOUT_SECONDS` | `30` | How long calls ring |
+| `SELFRTC_CALLER_GRACE_SECONDS` | `10` | Cancel a ringing call when the caller has been offline this long (app crashed, killed or lost network) |
 | `SELFRTC_DB_PATH` | `./data/selfrtc.db` | SQLite database: devices, push credentials, call history |
 | `SELFRTC_TLS_CERT` / `SELFRTC_TLS_KEY` | — | Serve HTTPS/WSS directly from PEM files, without a proxy |
 | `SELFRTC_LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |

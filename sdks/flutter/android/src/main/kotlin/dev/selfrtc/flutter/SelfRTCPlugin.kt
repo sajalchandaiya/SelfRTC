@@ -9,7 +9,7 @@ import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
-/** Native helpers for selfrtc_flutter (currently: the screen-share foreground service). */
+/** Native helpers for selfrtc_flutter: the call and screen-share foreground services. */
 class SelfRTCPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private lateinit var channel: MethodChannel
     private lateinit var context: Context
@@ -48,6 +48,23 @@ class SelfRTCPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                     replied = true
                     result.error("service_failed", e.message, null)
                 }
+            }
+            "startCallService" -> {
+                val intent = Intent(context, CallService::class.java)
+                    .putExtra("title", call.argument<String>("title") ?: "Call in progress")
+                    .putExtra("text", call.argument<String>("text") ?: "Tap to return to the call")
+                    .putExtra("video", call.argument<Boolean>("video") ?: false)
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent)
+                    else context.startService(intent)
+                    result.success(true)
+                } catch (e: Exception) {
+                    result.error("service_failed", e.message, null)
+                }
+            }
+            "stopCallService" -> {
+                context.stopService(Intent(context, CallService::class.java))
+                result.success(true)
             }
             "stopScreenShareService" -> {
                 context.stopService(Intent(context, ScreenShareService::class.java))

@@ -40,12 +40,18 @@ export async function startServer(
   const push = new PushService(store, config.vapidSubject);
   const sessions = new SessionRegistry();
   const calls = new CallManager(
-    { apiKeys: config.apiKeys, ringTimeoutSeconds: config.ringTimeoutSeconds, publicUrl: config.publicUrl },
+    {
+      apiKeys: config.apiKeys,
+      ringTimeoutSeconds: config.ringTimeoutSeconds,
+      callerGraceSeconds: config.callerGraceSeconds,
+      publicUrl: config.publicUrl,
+    },
     sessions,
     store,
     push,
   );
   const rooms = new RoomManager(workers, (name) => calls.onRoomClosed(name));
+  calls.setRoomPresence((room, identity) => !!rooms.get(room)?.findPeerByIdentity(identity));
   const staticRoot = path.resolve(config.staticDir);
 
   const handler: http.RequestListener = async (req, res) => {

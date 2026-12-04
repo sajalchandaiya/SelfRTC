@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../core/errors.dart';
+import '../core/native.dart';
 import '../core/permissions.dart';
 import '../core/protocol.dart';
 import '../core/signaling_client.dart';
@@ -58,6 +59,8 @@ class CallManager extends ChangeNotifier implements CallActions {
 
   /// Call ids accepted from the native UI before the session knew about them.
   final Set<String> _pendingAccepts = {};
+  /// Calls answered on the system call screen (its plugin runs the Android call service for them).
+  final Set<String> _nativeAccepted = {};
 
   /// Incoming calls (also shown automatically by `SelfRTCCallOverlay`).
   Stream<Call> get onIncoming => _incoming.stream;
@@ -168,6 +171,7 @@ class CallManager extends ChangeNotifier implements CallActions {
 
   /// Accept by id (from the native call UI). Queued if the session doesn't know the call yet.
   Future<void> acceptById(String callId) async {
+    _nativeAccepted.add(callId);
     final call = _calls[callId];
     if (call != null && call.status == CallStatus.ringing) {
       await accept(call);
@@ -190,6 +194,10 @@ class CallManager extends ChangeNotifier implements CallActions {
   // ------------------------------------------------------------------ internals
 
   Future<void> _joinMedia(Call call, String roomToken, {required bool video, required bool markActive}) async {
+    // Android: keep mic/camera input when the app goes to the background or the phone locks.
+    if (!_nativeAccepted.contains(call.id)) {
+      unawaited(SelfRTCNative.startCallService(video: video));
+    }
     try {
       final room = await Room.join(JoinRoomOptions(
         serverUrl: serverUrl,
@@ -239,6 +247,10 @@ class CallManager extends ChangeNotifier implements CallActions {
     call.status = CallStatus.ended;
     call.endReason = reason;
     _pendingAccepts.remove(call.id);
+    _nativeAccepted.remove(call.id);
+    if (!calls.any((c) => c.room != null || c.status == CallStatus.calling || c.status == CallStatus.connecting)) {
+      unawaited(SelfRTCNative.stopCallService());
+    }
     final room = call.room;
     call.update();
     notifyListeners();

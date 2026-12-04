@@ -128,3 +128,9 @@ lock-screen ringing has not been verified on a real device yet.
 **Call `SelfRTC.initialize` when the app launches** (restore the signed-in user, as the example
 app does), not only after a sign-in screen. When someone answers on the lock screen or from a
 killed app, the app starts cold and must connect to the server to join the call.
+
+**Android calls in the background:** while a call has media, the SDK runs a foreground service
+(microphone, plus camera for video calls) with a "Call in progress" notification. Without it
+Android cuts a backgrounded app's mic and camera, so the other side would hear silence once the
+user leaves the app or locks the phone. The service and its permissions are merged into your
+manifest automatically.

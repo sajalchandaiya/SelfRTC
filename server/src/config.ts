@@ -35,6 +35,8 @@ export interface ServerConfig {
   /** SQLite file for devices, push config and call history (":memory:" for tests). */
   dbPath: string;
   ringTimeoutSeconds: number;
+  /** Cancel a ringing call this long after the caller went offline (see CallManagerOptions). */
+  callerGraceSeconds: number;
   /** Public base URL of this server (put in push payloads so killed apps can reach it). */
   publicUrl: string;
   /** Serve HTTPS/WSS directly (PEM file paths). Otherwise put a TLS proxy in front. */
@@ -130,6 +132,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     maxPeersPerRoom: int(env.SELFRTC_MAX_PEERS_PER_ROOM, 50, 'SELFRTC_MAX_PEERS_PER_ROOM'),
     dbPath: env.SELFRTC_DB_PATH ?? path.resolve('data/selfrtc.db'),
     ringTimeoutSeconds: int(env.SELFRTC_RING_TIMEOUT_SECONDS, 30, 'SELFRTC_RING_TIMEOUT_SECONDS'),
+    callerGraceSeconds: int(env.SELFRTC_CALLER_GRACE_SECONDS, 10, 'SELFRTC_CALLER_GRACE_SECONDS'),
     publicUrl: (env.SELFRTC_PUBLIC_URL ?? `http://${announcedAddress}:${port}`).replace(/\/+$/, ''),
     tls:
       env.SELFRTC_TLS_CERT && env.SELFRTC_TLS_KEY ? { certFile: env.SELFRTC_TLS_CERT, keyFile: env.SELFRTC_TLS_KEY } : undefined,

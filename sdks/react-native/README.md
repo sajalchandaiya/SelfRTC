@@ -124,6 +124,11 @@ registerBackgroundCallHandler({
 Devices without the Android Telecom framework (some tablets, Chromebooks and emulators) are detected:
 calls then ring inside the app only, instead of crashing in CallKeep.
 
+While a call has media, `createSelfRTC` runs a foreground service (microphone, plus camera for
+video calls) with a "Call in progress" notification, so the other side keeps hearing and seeing
+you when the app is in the background or the phone is locked. The service and its permissions are
+merged into your manifest automatically.
+
 ### iOS
 
 `Info.plist`: `NSCameraUsageDescription`, `NSMicrophoneUsageDescription`, and `UIBackgroundModes` with

@@ -14,6 +14,23 @@ class SelfRTCNative {
     if (ok != true) debugPrint('[selfrtc] screen-share service did not confirm start; continuing');
   }
 
+  /// Android: keeps microphone (and camera for [video]) input while a call runs in the background.
+  static Future<void> startCallService({required bool video, String? title, String? text}) async {
+    if (!_android) return;
+    try {
+      await _channel.invokeMethod<bool>('startCallService', {'video': video, 'title': title, 'text': text});
+    } catch (e) {
+      debugPrint('[selfrtc] call foreground service not started: $e');
+    }
+  }
+
+  static Future<void> stopCallService() async {
+    if (!_android) return;
+    try {
+      await _channel.invokeMethod<bool>('stopCallService');
+    } catch (_) {}
+  }
+
   static Future<void> stopScreenShareService() async {
     if (!_android) return;
     try {

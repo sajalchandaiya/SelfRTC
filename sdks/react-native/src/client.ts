@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import { registerGlobals } from 'react-native-webrtc';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SelfRTC, randomId } from '@selfrtc/client';
+import { trackCallService } from './native/callService';
 
 const DEVICE_ID_KEY = 'selfrtc.deviceId';
 let globalsInstalled = false;
@@ -39,7 +40,7 @@ export interface CreateSelfRTCOptions {
 /** Creates the SelfRTC client for React Native (Android or iOS). Create one after login and keep it. */
 export function createSelfRTC(opts: CreateSelfRTCOptions): SelfRTC {
   installWebRTCGlobals();
-  return new SelfRTC({
+  const client = new SelfRTC({
     serverUrl: opts.serverUrl,
     tokenProvider: opts.tokenProvider,
     displayName: opts.displayName,
@@ -48,4 +49,6 @@ export function createSelfRTC(opts: CreateSelfRTCOptions): SelfRTC {
     notifications: false,
     webPush: false,
   });
+  trackCallService(client);
+  return client;
 }
